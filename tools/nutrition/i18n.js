@@ -1,7 +1,6 @@
 // Strings for the nutrition app. Words every app shares (Home, Save, Date, ...) live in shared/i18n.js.
 // Imports inside this app carry ?v=N: raise it everywhere when a file changes, or a phone can mix new and saved files.
 import { createI18n } from "../../shared/i18n.js";
-
 const STR = {
   en: {
     title: "Nutrition", day: "Day", weight: "Weight", trends: "Trends",
@@ -9,16 +8,14 @@ const STR = {
     effectiveFrom: "Effective from", noGoals: "No goal set yet.", unitSystem: "Units",
     system_metric: "Metric", system_us: "US standard",
     badGoal: "Enter protein, fat and carbs as numbers from 0 to under 100,000, and a date.",
-    calories: "Calories", prevDay: "Previous day", nextDay: "Next day", add: "Add", editEntry: "Edit entry",
+    prevDay: "Previous day", nextDay: "Next day", add: "Add", editEntry: "Edit entry",
     entryName: "Name (optional)", quantity: "Quantity", unit: "Unit", unnamed: "Entry", noEntries: "Nothing logged this day.",
-    markIncomplete: "Mark day incomplete", dayIncomplete: "Day marked incomplete (left out of averages)",
     setGoalPrompt: "Set a goal in settings to see percentages.",
     badMacros: "Protein, fat and carbs must be numbers from 0 to under 100,000, and at least one above 0.",
     badQty: "Quantity must be a number above 0 and under 100,000 with a unit, or both left empty.",
     name: "Name",
     noMatch: "No match.", badName: "Enter a name.",
-    noteOptional: "Note (optional)", badWeight: "Enter a weight above 0 and under 1,000.", noWeights: "No weights logged yet.",
-    trend: "Trend", lastDays: "Last {n} days",
+    badWeight: "Enter a weight above 0 and under 1,000.", noWeights: "No weights logged yet.",
     scaleW: "W", scaleM: "M", scale3M: "3M", scaleAll: "All",
     pctTitle: "Calories and macros · % of goal", noPercent: "No complete days with entries and a goal in this range.",
     weightGraph: "Weight · {unit} (dots: weigh-ins, line: trend)", prevMonth: "Previous month", nextMonth: "Next month",
@@ -29,6 +26,8 @@ const STR = {
     newFood: "+ New saved food", newFoodTitle: "New saved food", editFood: "Edit saved food", editNamed: "Edit {name}",
     searchFoods: "Search foods", noFoods: "No saved foods yet.", foodsHint: "Tap a name to add it. Tap ✎ to change the saved values.",
     nameQty: "Name and quantity (optional)", alsoSave: "Also save to my foods", foodNotSaved: "Added, but not saved to my foods: {msg}",
+    note: "Note", addNote: "+ note", noteSet: "Note ✓", noteNeedsWeight: "Enter a weight before adding a note.",
+    partialDay: "Partial day", quickAdd: "Quick add · recently used", macroColumns: "P / F / C grams",
     saveFail: "Could not save: {msg}",
     unit_g: "g", unit_kg: "kg", unit_oz: "oz", unit_lb: "lb", unit_ml: "ml", unit_l: "l",
     unit_tsp: "tsp", unit_tbsp: "tbsp", unit_cup: "cup", unit_fl_oz: "fl oz", unit_piece: "piece", unit_serving: "serving",
@@ -39,16 +38,14 @@ const STR = {
     effectiveFrom: "生效日期", noGoals: "尚未设置目标。", unitSystem: "单位",
     system_metric: "公制", system_us: "美制",
     badGoal: "请输入蛋白质、脂肪和碳水（0 到 100,000 以内的数字）以及日期。",
-    calories: "热量", prevDay: "前一天", nextDay: "后一天", add: "添加", editEntry: "编辑记录",
+    prevDay: "前一天", nextDay: "后一天", add: "添加", editEntry: "编辑记录",
     entryName: "名称（可选）", quantity: "数量", unit: "单位", unnamed: "记录", noEntries: "这一天还没有记录。",
-    markIncomplete: "标记为不完整", dayIncomplete: "已标记为不完整（不计入平均值）",
     setGoalPrompt: "在设置中设定目标后可查看百分比。",
     badMacros: "蛋白质、脂肪和碳水须为 0 到 100,000 以内的数字，且至少一项大于 0。",
     badQty: "数量须为大于 0 且小于 100,000 的数字并选择单位，或两者都留空。",
     name: "名称",
     noMatch: "没有匹配项。", badName: "请输入名称。",
-    noteOptional: "备注（可选）", badWeight: "请输入大于 0 且小于 1,000 的体重。", noWeights: "还没有体重记录。",
-    trend: "趋势", lastDays: "最近 {n} 天",
+    badWeight: "请输入大于 0 且小于 1,000 的体重。", noWeights: "还没有体重记录。",
     scaleW: "周", scaleM: "月", scale3M: "3个月", scaleAll: "全部",
     pctTitle: "热量与营养素 · 目标百分比", noPercent: "这段时间没有完整、有记录且有目标的日子。",
     weightGraph: "体重 · {unit}（点：称重，线：趋势）", prevMonth: "上个月", nextMonth: "下个月",
@@ -59,10 +56,11 @@ const STR = {
     newFood: "+ 新建常用食物", newFoodTitle: "新建常用食物", editFood: "编辑常用食物", editNamed: "编辑 {name}",
     searchFoods: "搜索食物", noFoods: "还没有常用食物。", foodsHint: "点名称添加，点 ✎ 修改保存的数值。",
     nameQty: "名称和数量（可选）", alsoSave: "同时保存到常用食物", foodNotSaved: "已添加，但未能保存到常用食物：{msg}",
+    note: "备注", addNote: "+ 备注", noteSet: "备注 ✓", noteNeedsWeight: "请先输入体重，再添加备注。",
+    partialDay: "没记全", quickAdd: "快速添加 · 最近使用", macroColumns: "蛋白质 / 脂肪 / 碳水（克）",
     saveFail: "无法保存：{msg}",
     unit_g: "克", unit_kg: "千克", unit_oz: "盎司", unit_lb: "磅", unit_ml: "毫升", unit_l: "升",
     unit_tsp: "茶匙", unit_tbsp: "汤匙", unit_cup: "杯", unit_fl_oz: "液量盎司", unit_piece: "个", unit_serving: "份",
   },
 };
-
 export const { t, getLang, applyStatic } = createI18n({ strings: STR });

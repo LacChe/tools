@@ -33,18 +33,3 @@ export const weightTrend = (weights) => {
     return { entry_date: w.entry_date, weight_kg: w.weight_kg, trend_kg: trend };
   });
 };
-
-// The last point on or before a date, or null.
-const lastOnOrBefore = (trend, date) => {
-  let found = null;
-  for (const p of trend) if (p.entry_date <= date) found = p;
-  return found;
-};
-
-// trend_kg at endDate minus trend_kg at the last point on or before endDate minus `days`.
-// Null when no point is that old (or there is none at endDate).
-export const weightChange = (trend, endDate, days) => {
-  const end = lastOnOrBefore(trend, endDate);
-  const start = lastOnOrBefore(trend, addDays(endDate, -days));
-  return end && start ? end.trend_kg - start.trend_kg : null;
-};

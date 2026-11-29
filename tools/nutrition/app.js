@@ -1,12 +1,11 @@
 // Boot and wiring only: auth, access check, tabs. No data logic and no DOM beyond the shell.
 import { sb, requireAuth } from "../../auth.js";
-import { t, applyStatic } from "./i18n.js?v=8";
+import { t, applyStatic } from "./i18n.js?v=9";
 import { createStore } from "./store.js?v=6";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=3";
-import { mount as mountDay } from "./day.js?v=5";
-import { mount as mountWeight } from "./weight.js?v=5";
-import { mount as mountTrends } from "./trends.js?v=4";
+import { mount as mountDay } from "./day.js?v=6";
+import { mount as mountTrends } from "./trends.js?v=5";
 import { today } from "../../shared/dates.js";
 
 applyStatic();
@@ -24,14 +23,14 @@ else {
     // Views get this context. changed() marks every view stale; a stale view is refreshed the next time it is shown.
     const views = {};
     const stale = new Set();
-    const ctx = { store, t, prefs, today, openDay: (date) => openDay(date), changed: () => { for (const v of Object.keys(views)) stale.add(v); } };
+    const dayNav = document.getElementById("dayNav");
+    const ctx = { store, t, prefs, today, dayNav, openDay: (date) => openDay(date), changed: () => { for (const v of Object.keys(views)) stale.add(v); } };
     views.day = mountDay(document.getElementById("dayView"), ctx);
-    views.weight = mountWeight(document.getElementById("weightView"), ctx);
     views.trends = mountTrends(document.getElementById("trendsView"), ctx);
     const settings = mountSettings(document.getElementById("settingsBody"), ctx);
 
     // Tabs: all views live in this page; the current one is kept in the URL hash.
-    const VIEWS = ["day", "weight", "trends"];
+    const VIEWS = ["day", "trends"];
     let current = "day";
     const viewFromHash = () => {
       const v = location.hash.slice(1).split("?")[0];
@@ -45,6 +44,8 @@ else {
         document.getElementById(`${v}View`).hidden = v !== view;
         document.getElementById(`tab_${v}`).setAttribute("aria-pressed", String(v === view));
       }
+      dayNav.hidden = view !== "day"; // the header shows the date on Day and the page name on Trends
+      document.getElementById("viewTitle").hidden = view === "day";
       load();
     };
     const remember = (view) => { try { history.replaceState(null, "", `#${view}`); } catch { /* ignore */ } };
@@ -59,7 +60,6 @@ else {
       remember("day");
       stale.delete("day");
       showView("day", () => views.day.open(date));
-      window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", () => showView(viewFromHash()));
     showView(viewFromHash());
