@@ -1,8 +1,8 @@
 // The day view: percent-of-goal bars, the day's entries, add and edit, the incomplete toggle.
 // Gets the store through ctx; must not import the store or any other view.
 import { sumMacros, goalFor, percentOfGoal, scaleFields } from "./macros.js?v=2";
-import { formatQty } from "./units.js?v=1";
-import { el, field, entryFields, modal } from "./fields.js?v=1";
+import { formatQty } from "./units.js?v=2";
+import { el, field, entryFields, modal } from "./fields.js?v=2";
 import { parseNum, round } from "../../shared/numbers.js";
 import { addDays } from "../../shared/dates.js";
 
