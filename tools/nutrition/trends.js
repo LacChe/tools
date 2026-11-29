@@ -1,10 +1,10 @@
 // The trends view: percent-of-goal lines and the weight graph over one chosen range, and a month calendar.
 // Gets the store through ctx; must not import the store or any other view.
 import { displayWeight } from "./units.js?v=2";
-import { lastDays, daysBetween, dailyPercent, weightTrend } from "./stats.js?v=4";
+import { lastDays, daysBetween, dailyPercent, weightTrend } from "./stats.js?v=5";
 import { percentChart, weightChart } from "./charts.js?v=2";
-import { drawCalendar } from "./calendar.js?v=2";
-import { getLang } from "./i18n.js?v=8";
+import { drawCalendar } from "./calendar.js?v=3";
+import { getLang } from "./i18n.js?v=9";
 import { el } from "./fields.js?v=3";
 import { addDays, parseISO } from "../../shared/dates.js";
 

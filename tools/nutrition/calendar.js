@@ -1,5 +1,5 @@
 // One month, Monday first. Draws what it is given; choosing a day or a month is the caller's job.
-import { t, getLang } from "./i18n.js?v=8";
+import { t, getLang } from "./i18n.js?v=9";
 import { el } from "./fields.js?v=3";
 import { localISO, parseISO } from "../../shared/dates.js";
 

@@ -1,15 +1,17 @@
-// The day view: percent-of-goal bars, quick add, the day's entries and the incomplete toggle.
-// Gets the store through ctx; imports only its own parts (the sheets), never the store or another view.
-import { sumMacros, goalFor, percentOfGoal } from "./macros.js?v=3";
+// The day view: date header, totals, weight and Partial day, the day's entries, and the docked add buttons.
+// Gets the store through ctx; imports only its own parts, never the store or another view.
+import { goalFor } from "./macros.js?v=3";
 import { formatQty } from "./units.js?v=2";
 import { el, guard } from "./fields.js?v=3";
+import { drawSummary } from "./summary.js?v=1";
+import { mountWeightRow } from "./weight-row.js?v=1";
 import { createAmountSheet } from "./amount.js?v=1";
 import { createFoods } from "./foods.js?v=1";
 import { createEntrySheet } from "./entry.js?v=1";
+import { getLang } from "./i18n.js?v=9";
 import { round } from "../../shared/numbers.js";
-import { addDays } from "../../shared/dates.js";
+import { addDays, parseISO } from "../../shared/dates.js";
 
-const KEYS = ["kcal", "protein", "fat", "carbs"];
 const QUICK = 6; // quick-add buttons
 
 export function mount(root, ctx) {
@@ -18,22 +20,28 @@ export function mount(root, ctx) {
   let seen = date; // the day this view last saw, so a page left open overnight moves on to the new today
   let entries = [], foods = [], goals = [], incomplete = false, loaded = false, req = 0;
 
-  // Day navigation
+  // Date navigation lives in the page header. The date input is invisible over the label, so a tap opens the picker.
   const prev = el("button", { type: "button", className: "nav-btn", textContent: "‹", ariaLabel: t("prevDay") });
   const next = el("button", { type: "button", className: "nav-btn", textContent: "›", ariaLabel: t("nextDay") });
+  const dateText = el("span");
   const dateInput = el("input", { type: "date", required: true, ariaLabel: t("date") });
-  const nav = el("div", { className: "day-nav" }, prev, dateInput, next);
+  ctx.dayNav.replaceChildren(prev, el("label", { className: "date-pick" }, dateText, dateInput), next);
 
   const summary = el("div", { className: "summary" });
-  const toggle = el("button", { type: "button", className: "toggle-btn" });
+  const weightBox = el("div", { className: "weight-box" });
+  const partial = el("input", { type: "checkbox" });
   const readError = el("p", { className: "error", role: "alert" });
-
+  const list = el("div", { className: "entries" });
   const quick = el("div", { className: "quick-grid" });
   const allBtn = el("button", { type: "button", className: "all-btn", textContent: t("allFoods") });
   const manualBtn = el("button", { type: "button", className: "primary", textContent: t("manual") });
-  const adding = el("div", { className: "adding" }, quick, el("div", { className: "add-row" }, allBtn, manualBtn));
-  const list = el("div", { className: "entries" });
+  const dock = el("div", { className: "dock" }, el("p", { className: "caption", textContent: t("quickAdd") }), quick,
+    el("div", { className: "add-row" }, allBtn, manualBtn));
+  root.replaceChildren(summary,
+    el("div", { className: "day-row" }, weightBox, el("label", { className: "check" }, partial, t("partialDay"))),
+    readError, list, dock);
 
+  const weightRow = mountWeightRow(weightBox, ctx);
   const parts = { getDate: () => date, onAdded: () => refresh(), onChanged: () => refresh() };
   const amount = createAmountSheet(ctx, parts);
   const allFoods = createFoods(ctx, { onPick: amount.open, onChanged: parts.onChanged });
@@ -41,31 +49,16 @@ export function mount(root, ctx) {
   allBtn.addEventListener("click", () => allFoods.open());
   manualBtn.addEventListener("click", () => entrySheet.openNew());
 
-  root.replaceChildren(nav, summary, toggle, readError, adding, list);
-
-  function drawSummary() {
-    const totals = sumMacros(entries);
-    const goal = goalFor(goals, date);
-    const pct = percentOfGoal(totals, goal);
-    const rows = KEYS.map((k) => {
-      const amount = k === "kcal" ? `${Math.round(totals.kcal)} ${t("kcal")}` : `${round(totals[k], 1)} ${t("unit_g")}`;
-      const r = pct?.[k] ?? null; // null: no goal, or a goal of 0 for this macro
-      const row = el("div", { className: `sum-row m-${k}` },
-        el("div", { className: "sum-text" }, el("span", { textContent: t(k === "kcal" ? "calories" : k) }),
-          el("span", { textContent: r === null ? amount : `${amount} · ${Math.round(r * 100)}%` })));
-      if (r !== null) {
-        const fill = el("div", { className: "fill" });
-        fill.style.width = `${Math.min(r, 1) * 100}%`; // capped; the exact percent is the text
-        row.append(el("div", { className: "track" }, fill));
-      }
-      return row;
-    });
-    summary.replaceChildren(...rows, ...(goal ? [] : [el("p", { className: "empty", textContent: t("setGoalPrompt") })]));
+  function drawDate() {
+    const year = date.slice(0, 4) === today().slice(0, 4) ? undefined : "numeric";
+    dateText.textContent = parseISO(date).toLocaleDateString(getLang() === "zh" ? "zh-CN" : "en-GB",
+      { weekday: "short", day: "numeric", month: "short", year });
+    dateInput.value = date;
   }
 
   function drawList() {
     if (!entries.length) { list.replaceChildren(el("p", { className: "empty", textContent: t("noEntries") })); return; }
-    list.replaceChildren(...entries.map((e) => {
+    list.replaceChildren(el("p", { className: "caption list-head", textContent: t("macroColumns") }), ...entries.map((e) => {
       const label = e.name || t("unnamed");
       const qty = e.qty_value == null ? "" : ` · ${formatQty(e.qty_value, e.qty_unit, t)}`;
       const row = el("button", { type: "button", className: "entry-row" },
@@ -86,10 +79,9 @@ export function mount(root, ctx) {
   }
 
   const draw = () => {
-    dateInput.value = date;
-    toggle.textContent = t(incomplete ? "dayIncomplete" : "markIncomplete");
-    toggle.setAttribute("aria-pressed", String(incomplete));
-    drawSummary();
+    drawDate();
+    partial.checked = incomplete;
+    drawSummary(summary, { entries, goal: goalFor(goals, date) }, t);
     drawQuick();
     drawList();
   };
@@ -98,14 +90,17 @@ export function mount(root, ctx) {
     const now = today();
     if (date === seen) date = now;
     seen = now;
-    dateInput.value = date;
+    drawDate();
+    weightRow.show(date); // loads on its own and reports its own errors
     const mine = ++req; // a slower, older load must not overwrite a newer one
+    partial.disabled = true; // until it shows this date's mark
     try {
       const [rows, g, inc, saved] = await Promise.all([
         store.entriesBetween(date, date), store.goals(), store.incompleteDays(date, date), store.presets()]);
       if (mine !== req) return;
       entries = rows; foods = saved; goals = g; incomplete = inc.has(date); loaded = true;
       readError.textContent = "";
+      partial.disabled = false;
       draw();
     } catch (e) {
       if (mine === req) readError.textContent = e.message;
@@ -115,12 +110,17 @@ export function mount(root, ctx) {
   prev.addEventListener("click", () => go(addDays(date, -1)));
   next.addEventListener("click", () => go(addDays(date, 1)));
   dateInput.addEventListener("change", () => { if (dateInput.value) go(dateInput.value); });
+  // Desktop browsers open the picker only from their own icon, which is invisible here.
+  dateInput.addEventListener("click", () => { try { dateInput.showPicker?.(); } catch { /* the native tap still works */ } });
 
-  toggle.addEventListener("click", () => guard(t, toggle, readError, async () => {
-    await store.setIncomplete(date, !incomplete);
-    ctx.changed();
-    await refresh();
-  }));
+  partial.addEventListener("change", async () => {
+    await guard(t, partial, readError, async () => {
+      await store.setIncomplete(date, partial.checked);
+      incomplete = partial.checked;
+      ctx.changed();
+    });
+    partial.checked = incomplete; // back to the saved state if the write failed
+  });
 
   // open(d) shows a date chosen elsewhere; marking today as seen stops refresh() from moving it.
   const open = (d) => { seen = today(); return go(d); };
