@@ -54,3 +54,19 @@ div.stack input, div.stack select, .search {
 .weight-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 6px; padding: 4px 4px 4px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .del-btn { flex: none; min-height: 44px; padding: 0 12px; font-size: 13px; background: none; }
 #weightView .summary { margin-top: 12px; }
+
+/* Trends */
+.trend-section { margin-bottom: 24px; }
+.trend-section h3 { margin: 0 0 10px; font-size: 16px; }
+#trendsView .sum-row { margin-bottom: 10px; }
+#trendsView .view-toggle { margin-bottom: 12px; }
+#trendsView .view-toggle button { min-height: 44px; }
+.cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16px, 1fr)); gap: 4px; }
+.cal { display: block; aspect-ratio: 1; min-width: 12px; border-radius: 3px; box-sizing: border-box; }
+.cal-logged { background: var(--accent); }
+.cal-incomplete { border: 2px dashed var(--accent); }
+.cal-empty { background: var(--surface); border: 1px solid var(--border); }
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.legend { display: flex; align-items: center; gap: 6px; }
+.legend .cal { width: 14px; min-width: 14px; }
+#trendsView .chart-labels { margin-bottom: 12px; }

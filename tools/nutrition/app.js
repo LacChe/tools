@@ -1,12 +1,13 @@
 // Boot and wiring only: auth, access check, tabs. No data logic and no DOM beyond the shell.
 import { sb, requireAuth } from "../../auth.js";
-import { t, applyStatic } from "./i18n.js?v=5";
+import { t, applyStatic } from "./i18n.js?v=6";
 import { createStore } from "./store.js?v=5";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=2";
 import { mount as mountDay } from "./day.js?v=2";
 import { mount as mountPresets } from "./presets.js?v=1";
-import { mount as mountWeight } from "./weight.js?v=1";
+import { mount as mountWeight } from "./weight.js?v=2";
+import { mount as mountTrends } from "./trends.js?v=1";
 import { today } from "../../shared/dates.js";
 
 applyStatic();
@@ -28,6 +29,7 @@ else {
     views.day = mountDay(document.getElementById("dayView"), ctx);
     views.presets = mountPresets(document.getElementById("presetsView"), ctx);
     views.weight = mountWeight(document.getElementById("weightView"), ctx);
+    views.trends = mountTrends(document.getElementById("trendsView"), ctx);
     const settings = mountSettings(document.getElementById("settingsBody"), ctx);
 
     // Tabs: all views live in this page; the current one is kept in the URL hash.
