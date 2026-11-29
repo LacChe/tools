@@ -1,9 +1,9 @@
 // The weight view: log a weight, the daily list, the smoothed trend and its change over 7, 30 and 90 days.
 // Gets the store through ctx; must not import the store or any other view.
-import { displayWeight, toKg } from "./units.js?v=1";
+import { displayWeight, toKg } from "./units.js?v=2";
 import { weightTrend, weightChange } from "./stats.js?v=2";
 import { lineChart } from "./charts.js?v=1";
-import { el, field } from "./fields.js?v=1";
+import { el, field } from "./fields.js?v=2";
 import { parseNum } from "../../shared/numbers.js";
 import { addDays } from "../../shared/dates.js";
 

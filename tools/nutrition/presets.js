@@ -1,8 +1,8 @@
 // The presets view: fixed values to add in one tap, most recently used first.
 // Adding an entry from a preset happens in the day view's picker, not here.
 // Gets the store through ctx; must not import the store or any other view.
-import { formatQty } from "./units.js?v=1";
-import { el, entryFields, modal } from "./fields.js?v=1";
+import { formatQty } from "./units.js?v=2";
+import { el, entryFields, modal } from "./fields.js?v=2";
 import { round } from "../../shared/numbers.js";
 
 const LONG = 8; // a list longer than this gets a search box

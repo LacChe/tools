@@ -1,6 +1,6 @@
 // DOM helpers shared by the views that edit entries and presets: element builder, labelled field,
 // the entry/preset form with its validation, and a modal. No data logic, no store; imports only units and numbers.
-import { UNITS } from "./units.js?v=1";
+import { UNITS, formatAmount, parseAmount } from "./units.js?v=2";
 import { parseNum } from "../../shared/numbers.js";
 
 const MAX = 100000; // a macro or quantity must be below this
@@ -31,14 +31,14 @@ export function entryFields(t, { nameRequired = false } = {}) {
       m[k] = n ?? 0;
     }
     if (!(m.protein > 0 || m.fat > 0 || m.carbs > 0)) return { error: t("badMacros") };
-    const q = parseNum(qty.value);
+    const q = parseAmount(qty.value);
     if (Number.isNaN(q) || (q !== null && (q <= 0 || q >= MAX)) || (q === null) !== (unit.value === "")) return { error: t("badQty") };
     return { fields: { name: name.value.trim() || null, qty_value: q, qty_unit: q === null ? null : unit.value, ...m } };
   };
   const set = (row) => {
     name.value = row?.name ?? "";
     for (const [k, input] of Object.entries(macro)) input.value = row ? String(row[k]) : "";
-    qty.value = row?.qty_value == null ? "" : String(row.qty_value);
+    qty.value = row?.qty_value == null ? "" : formatAmount(row.qty_value, row.qty_unit);
     unit.value = row?.qty_unit ?? "";
   };
   return { nodes, read, set };

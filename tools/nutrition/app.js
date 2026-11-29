@@ -4,10 +4,10 @@ import { t, applyStatic } from "./i18n.js?v=6";
 import { createStore } from "./store.js?v=5";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=2";
-import { mount as mountDay } from "./day.js?v=2";
-import { mount as mountPresets } from "./presets.js?v=1";
-import { mount as mountWeight } from "./weight.js?v=2";
-import { mount as mountTrends } from "./trends.js?v=1";
+import { mount as mountDay } from "./day.js?v=3";
+import { mount as mountPresets } from "./presets.js?v=2";
+import { mount as mountWeight } from "./weight.js?v=3";
+import { mount as mountTrends } from "./trends.js?v=2";
 import { today } from "../../shared/dates.js";
 
 applyStatic();

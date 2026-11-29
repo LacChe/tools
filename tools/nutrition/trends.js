@@ -1,9 +1,9 @@
 // The trends view: averages, a daily chart, hit rate, a calendar strip and the weight line for 7, 30 or 90 days.
 // Gets the store through ctx; must not import the store or any other view.
-import { displayWeight } from "./units.js?v=1";
+import { displayWeight } from "./units.js?v=2";
 import { lastDays, qualifyingDays, averagePercent, hitRate, dailyPercent, calendarStrip, weightTrend, weightChange } from "./stats.js?v=2";
 import { barChart, lineChart } from "./charts.js?v=1";
-import { el } from "./fields.js?v=1";
+import { el } from "./fields.js?v=2";
 import { addDays } from "../../shared/dates.js";
 
 const PERIODS = [7, 30, 90];
