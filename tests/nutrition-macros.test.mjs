@@ -61,3 +61,26 @@ test("kcal percent is null when every goal is 0", () => {
   const p = percentOfGoal({ protein: 1, fat: 1, carbs: 1 }, goal("2026-01-01", 0, 0, 0));
   assert.equal(p.kcal, null);
 });
+
+import { scaleFields } from "../tools/nutrition/macros.js";
+
+const oats = { qty_value: 0.25, qty_unit: "cup", protein: 6.5, fat: 2.5, carbs: 27 };
+
+test("scaleFields at 2x doubles the quantity and all three macros", () => {
+  assert.deepEqual(scaleFields(oats, 2), { qty_value: 0.5, qty_unit: "cup", protein: 13, fat: 5, carbs: 54 });
+});
+
+test("scaleFields at 1x returns the same values", () => {
+  assert.deepEqual(scaleFields(oats, 1), oats);
+});
+
+test("scaleFields leaves a missing quantity empty", () => {
+  const r = scaleFields({ qty_value: null, qty_unit: null, protein: 10, fat: 0, carbs: 0 }, 3);
+  assert.deepEqual(r, { qty_value: null, qty_unit: null, protein: 30, fat: 0, carbs: 0 });
+});
+
+test("scaleFields rounds macros to 2 decimals and the quantity to 3", () => {
+  const r = scaleFields({ qty_value: 1, qty_unit: "g", protein: 1, fat: 1, carbs: 1 }, 1 / 3);
+  assert.equal(r.protein, 0.33);
+  assert.equal(r.qty_value, 0.333);
+});

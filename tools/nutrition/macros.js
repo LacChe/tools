@@ -28,3 +28,14 @@ export const percentOfGoal = (totals, goal) => {
     kcal: ratio(kcal(totals), kcal(goal)),
   };
 };
+
+// Quantity and all three macros scaled together. Macros are rounded to 2 decimals and the quantity to 3,
+// the scale of the database columns, so a 2x add stores exactly what the column would keep anyway.
+const fixed = (n, d) => Number(n.toFixed(d));
+export const scaleFields = (row, factor) => ({
+  qty_value: row.qty_value == null ? null : fixed(row.qty_value * factor, 3),
+  qty_unit: row.qty_unit ?? null,
+  protein: fixed(row.protein * factor, 2),
+  fat: fixed(row.fat * factor, 2),
+  carbs: fixed(row.carbs * factor, 2),
+});
