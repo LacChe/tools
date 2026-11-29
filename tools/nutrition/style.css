@@ -45,3 +45,12 @@ div.stack input, div.stack select, .search {
 .search { width: 100%; margin-bottom: 10px; }
 .search[hidden] { display: none; }
 #presetsView .entries { margin-top: 10px; }
+
+/* Weight and charts */
+.chart { margin-bottom: 16px; }
+.chart-svg { display: block; width: 100%; height: auto; }
+.chart-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.weight-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 6px; padding: 4px 4px 4px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.del-btn { flex: none; min-height: 44px; padding: 0 12px; font-size: 13px; background: none; }
+#weightView .summary { margin-top: 12px; }

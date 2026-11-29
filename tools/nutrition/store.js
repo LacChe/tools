@@ -4,6 +4,7 @@
 const PAGE = 1000; // Supabase's default row limit per request
 const ENTRY = "id, entry_date, name, qty_value, qty_unit, protein, fat, carbs, created_at";
 const PRESET = "id, name, qty_value, qty_unit, protein, fat, carbs, last_used_at";
+const WEIGHT = "entry_date, weight_kg, note";
 const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 export function createStore(sb) {
@@ -51,6 +52,28 @@ export function createStore(sb) {
     // Goal[] ascending by effective_from.
     async goals() {
       return check(await sb.from("nutrition_goals").select("effective_from, protein, fat, carbs").order("effective_from"));
+    },
+
+    // Weight[] ascending, inclusive; pages of 1000 inside.
+    async weights(from, to) {
+      const rows = [];
+      for (let i = 0; ; i += PAGE) {
+        const page = check(await sb.from("nutrition_body_metrics").select(WEIGHT)
+          .gte("entry_date", from).lte("entry_date", to).order("entry_date").range(i, i + PAGE - 1));
+        rows.push(...page);
+        if (page.length < PAGE) return rows;
+      }
+    },
+
+    // One weight per day: logging again for the same date replaces it.
+    async setWeight(entry_date, weight_kg, note) {
+      return check(await sb.from("nutrition_body_metrics")
+        .upsert({ entry_date, weight_kg, note: note || null }, { onConflict: "user_id,entry_date" })
+        .select(WEIGHT).single());
+    },
+
+    async deleteWeight(entry_date) {
+      check(await sb.from("nutrition_body_metrics").delete().eq("entry_date", entry_date));
     },
 
     // Preset[], most recently used first.
