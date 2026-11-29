@@ -1,13 +1,13 @@
 // Boot and wiring only: auth, access check, tabs. No data logic and no DOM beyond the shell.
 import { sb, requireAuth } from "../../auth.js";
-import { t, applyStatic } from "./i18n.js?v=6";
+import { t, applyStatic } from "./i18n.js?v=7";
 import { createStore } from "./store.js?v=5";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=2";
-import { mount as mountDay } from "./day.js?v=3";
+import { mount as mountDay } from "./day.js?v=4";
 import { mount as mountPresets } from "./presets.js?v=2";
-import { mount as mountWeight } from "./weight.js?v=3";
-import { mount as mountTrends } from "./trends.js?v=2";
+import { mount as mountWeight } from "./weight.js?v=4";
+import { mount as mountTrends } from "./trends.js?v=3";
 import { today } from "../../shared/dates.js";
 
 applyStatic();
@@ -25,7 +25,7 @@ else {
     // Views get this context. changed() marks every view stale; a stale view is refreshed the next time it is shown.
     const views = {};
     const stale = new Set();
-    const ctx = { store, t, prefs, today, changed: () => { for (const v of Object.keys(views)) stale.add(v); } };
+    const ctx = { store, t, prefs, today, openDay: (date) => openDay(date), changed: () => { for (const v of Object.keys(views)) stale.add(v); } };
     views.day = mountDay(document.getElementById("dayView"), ctx);
     views.presets = mountPresets(document.getElementById("presetsView"), ctx);
     views.weight = mountWeight(document.getElementById("weightView"), ctx);
@@ -41,20 +41,28 @@ else {
     };
     // A view that is not built yet has nothing to show.
     const activate = (name) => (stale.delete(name) ? views[name]?.refresh() : views[name]?.show());
-    const showView = (view) => {
+    const showView = (view, load = () => activate(view)) => {
       current = view;
       for (const v of VIEWS) {
         document.getElementById(`${v}View`).hidden = v !== view;
         document.getElementById(`tab_${v}`).setAttribute("aria-pressed", String(v === view));
       }
-      activate(view);
+      load();
     };
+    const remember = (view) => { try { history.replaceState(null, "", `#${view}`); } catch { /* ignore */ } };
     for (const v of VIEWS) {
       document.getElementById(`tab_${v}`).addEventListener("click", () => {
-        try { history.replaceState(null, "", `#${v}`); } catch { /* ignore */ }
+        remember(v);
         showView(v);
       });
     }
+    // Switches to Day and shows that date, loading it fresh.
+    const openDay = (date) => {
+      remember("day");
+      stale.delete("day");
+      showView("day", () => views.day.open(date));
+      window.scrollTo(0, 0);
+    };
     window.addEventListener("hashchange", () => showView(viewFromHash()));
     showView(viewFromHash());
 

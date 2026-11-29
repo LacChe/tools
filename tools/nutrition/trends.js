@@ -1,113 +1,106 @@
-// The trends view: averages, a daily chart, hit rate, a calendar strip and the weight line for 7, 30 or 90 days.
+// The trends view: percent-of-goal lines and the weight graph over one chosen range, and a month calendar.
 // Gets the store through ctx; must not import the store or any other view.
 import { displayWeight } from "./units.js?v=2";
-import { lastDays, qualifyingDays, averagePercent, hitRate, dailyPercent, calendarStrip, weightTrend, weightChange } from "./stats.js?v=2";
-import { barChart, lineChart } from "./charts.js?v=1";
+import { lastDays, daysBetween, dailyPercent, weightTrend } from "./stats.js?v=3";
+import { percentChart, weightChart } from "./charts.js?v=2";
+import { drawCalendar } from "./calendar.js?v=1";
+import { getLang } from "./i18n.js?v=7";
 import { el } from "./fields.js?v=2";
-import { addDays } from "../../shared/dates.js";
+import { addDays, parseISO } from "../../shared/dates.js";
 
-const PERIODS = [7, 30, 90];
+const SCALES = [["W", 7], ["M", 30], ["3M", 90], ["All", null]]; // null: back to the first record
 const KEYS = ["kcal", "protein", "fat", "carbs"];
-const BAND = [0.9, 1.1]; // "on target": 90 to 110% of goal
-const MAX = 90; // days loaded in one go; the period buttons only choose how many to show
-const CHART_MAX = 1.5; // the daily bars stop at 150%
+const EPOCH = "1970-01-01";
 
 export function mount(root, ctx) {
   const { store, t, prefs, today } = ctx;
-  let period = 30, macro = "kcal", loaded = false, req = 0;
+  let days = 30, month = today().slice(0, 7), loaded = false, req = 0;
   let entriesByDate = new Map(), incomplete = new Set(), goals = [], weights = [];
+  const hidden = new Set(); // macro lines switched off
 
-  // A row of exclusive buttons; the chosen one is aria-pressed.
-  const group = (items, get, set) => {
-    const nav = el("nav", { className: "view-toggle" });
-    const buttons = items.map(([value, text]) => {
-      const b = el("button", { type: "button", textContent: text });
-      b.addEventListener("click", () => { set(value); sync(); draw(); });
-      return [value, b];
-    });
-    const sync = () => buttons.forEach(([v, b]) => b.setAttribute("aria-pressed", String(v === get())));
-    nav.append(...buttons.map(([, b]) => b));
-    sync();
-    return nav;
+  const button = (text, onClick, className = "") => {
+    const b = el("button", { type: "button", textContent: text, className });
+    b.addEventListener("click", onClick);
+    return b;
   };
-  const section = (title, ...kids) => el("section", { className: "trend-section" }, el("h3", { textContent: title }), ...kids);
-  const box = () => el("div", {});
 
-  const avgBox = box(), dailyChart = box(), hitBox = box(), calBox = box(), weightBox = box(), weightChart = box();
+  const scales = SCALES.map(([name, n]) => [n, button(t(`scale${name}`), () => { days = n; draw(); })]);
+  const lines = KEYS.map((k) => [k, button(t(k === "kcal" ? "kcal" : k), () => {
+    if (!hidden.delete(k)) hidden.add(k);
+    draw();
+  }, `line-btn m-${k}`)]);
+
+  const pctBox = el("div"), weightTitle = el("p", { className: "chart-title" }), weightBox = el("div"), calBox = el("div");
   const readError = el("p", { className: "error", role: "alert" });
   root.replaceChildren(
-    group(PERIODS.map((n) => [n, t("daysShort", { n })]), () => period, (v) => { period = v; }),
+    el("nav", { className: "view-toggle" }, ...scales.map(([, b]) => b)),
     readError,
-    section(t("avgTitle"), avgBox),
-    section(t("dailyTitle"), group(KEYS.map((k) => [k, t(k === "kcal" ? "calories" : k)]), () => macro, (v) => { macro = v; }),
-      dailyChart, el("p", { className: "empty", textContent: t("chartNote") })),
-    section(t("hitTitle", { lo: Math.round(BAND[0] * 100), hi: Math.round(BAND[1] * 100) }), hitBox),
-    section(t("calTitle"), calBox),
-    section(t("weightTitle"), weightChart, weightBox));
+    el("section", { className: "trend-section" }, el("p", { className: "chart-title", textContent: t("pctTitle") }),
+      pctBox, el("div", { className: "line-row" }, ...lines.map(([, b]) => b))),
+    el("section", { className: "trend-section" }, weightTitle, weightBox),
+    calBox);
 
-  const row = (label, text, key, ratio) => {
-    const r = el("div", { className: `sum-row${key ? ` m-${key}` : ""}` },
-      el("div", { className: "sum-text" }, el("span", { textContent: label }), el("span", { textContent: text })));
-    if (ratio != null) {
-      const fill = el("div", { className: "fill" });
-      fill.style.width = `${Math.min(ratio, 1) * 100}%`; // capped; the exact percent is the text
-      r.append(el("div", { className: "track" }, fill));
-    }
-    return r;
+  // First, middle and last date, with years only when the range crosses one.
+  const dateLabels = (dates) => {
+    if (!dates.length) return [];
+    const year = dates[0].slice(0, 4) !== dates.at(-1).slice(0, 4) ? "2-digit" : undefined;
+    const format = (d) => parseISO(d).toLocaleDateString(getLang() === "zh" ? "zh-CN" : "en-GB", { day: "numeric", month: "short", year });
+    return [...new Set([dates[0], dates[Math.floor((dates.length - 1) / 2)], dates.at(-1)])].map(format);
   };
-  const label = (k) => t(k === "kcal" ? "calories" : k);
+
+  // The days before today that the range covers; today's food is not finished, so it is never one of them.
+  const pastDates = (now) => {
+    const first = [...entriesByDate.keys(), ...weights.map((w) => w.entry_date)].sort()[0] ?? now;
+    return lastDays(now, days ?? Math.max(0, daysBetween(first, now)));
+  };
+
+  function drawPercent(dates) {
+    const percents = dailyPercent({ dates, entriesByDate, goals, incomplete });
+    if (!percents.some((d) => d.percent)) {
+      pctBox.replaceChildren(el("p", { className: "empty", textContent: t("noPercent") }));
+      return;
+    }
+    percentChart(pctBox, {
+      count: dates.length,
+      labels: dateLabels(dates),
+      series: KEYS.filter((k) => !hidden.has(k)).reverse().map((k) => ( // reversed: calories is drawn on top
+        { values: percents.map((d) => d.percent?.[k] ?? null), color: `var(--macro-${k})`, width: k === "kcal" ? 3 : 1.5 })),
+    });
+  }
+
+  // Unlike the percent graph this one includes today, and partial days still count.
+  function drawWeight(now) {
+    const system = prefs.getSystem();
+    weightTitle.textContent = t("weightGraph", { unit: t(system === "us" ? "unit_lb" : "unit_kg") });
+    const trend = weightTrend(weights).filter((p) => p.entry_date <= now); // smoothed over all history, then cut
+    const from = days === null ? trend[0]?.entry_date ?? now : addDays(now, 1 - days);
+    const dates = [...lastDays(now, daysBetween(from, now)), now];
+    const points = trend.filter((p) => p.entry_date >= from).map((p) => ({
+      x: daysBetween(from, p.entry_date), value: displayWeight(p.weight_kg, system), trend: displayWeight(p.trend_kg, system) }));
+    if (!points.length) { weightBox.replaceChildren(el("p", { className: "empty", textContent: t("noWeights") })); return; }
+    weightChart(weightBox, { count: dates.length, points, labels: dateLabels(dates) });
+  }
 
   function draw() {
     const now = today();
-    const system = prefs.getSystem();
-    const dates = lastDays(now, period);
-    const days = qualifyingDays({ dates, entriesByDate, incomplete });
-    const input = { days, entriesByDate, goals };
-
-    // Averages over the days that qualify
-    const avg = averagePercent(input);
-    avgBox.replaceChildren(
-      ...(avg.percent ? KEYS.map((k) => {
-        const r = avg.percent[k];
-        return row(label(k), r === null ? "—" : `${Math.round(r * 100)}%`, k, r);
-      }) : []),
-      el("p", { className: "empty", textContent: avg.percent ? t("basedOn", { n: avg.days }) : t("noQualifying") }));
-
-    // Daily percent for the chosen macro: every day shown, not only qualifying ones
-    const bars = dailyPercent({ dates, entriesByDate, goals }).map((d) => ({ label: d.date, value: d.percent?.[macro] ?? null }));
-    barChart(dailyChart, bars, { color: `var(--macro-${macro})`, max: CHART_MAX, guide: 1 });
-
-    // Hit rate within the band
-    const hits = hitRate({ ...input, band: BAND });
-    hitBox.replaceChildren(...KEYS.map((k) => row(label(k), hits[k].total ? t("hitCount", hits[k]) : "—")));
-
-    // Calendar strip
-    const cells = calendarStrip({ dates, entriesByDate, incomplete }).map((c) =>
-      el("span", { className: `cal cal-${c.state}`, title: c.date }));
-    const legend = ["logged", "incomplete", "empty"].map((s) =>
-      el("span", { className: "legend" }, el("span", { className: `cal cal-${s}` }), t(`cal_${s}`)));
-    calBox.replaceChildren(el("div", { className: "cal-grid" }, ...cells), el("div", { className: "legend-row" }, ...legend));
-
-    // Weight line and the changes
-    const trend = weightTrend(weights);
-    const unit = t(system === "us" ? "unit_lb" : "unit_kg");
-    lineChart(weightChart, trend.filter((p) => p.entry_date >= addDays(now, -period))
-      .map((p) => ({ date: p.entry_date, value: displayWeight(p.trend_kg, system) })), { color: "var(--accent)" });
-    weightBox.replaceChildren(...PERIODS.map((n) => {
-      const c = weightChange(trend, now, n);
-      const d = c === null ? null : displayWeight(c, system);
-      return row(t("lastDays", { n }), d === null ? "—" : `${d > 0 ? "+" : ""}${d} ${unit}`);
-    }));
+    for (const [n, b] of scales) b.setAttribute("aria-pressed", String(n === days));
+    for (const [k, b] of lines) b.setAttribute("aria-pressed", String(!hidden.has(k)));
+    drawPercent(pastDates(now));
+    drawWeight(now);
+    drawCalendar(calBox, {
+      month, entriesByDate, incomplete, today: now,
+      onPick: ctx.openDay,
+      onMonth: (m) => { month = m; draw(); },
+    });
   }
 
-  // One load covers every period: the last 90 days before today, grouped by date for stats.js.
+  // Loads everything once; the scale and the month only choose what to show.
   async function refresh() {
     const now = today();
-    const from = addDays(now, -MAX), to = addDays(now, -1);
     const mine = ++req;
     try {
       const [rows, inc, g, w] = await Promise.all([
-        store.entriesBetween(from, to), store.incompleteDays(from, to), store.goals(), store.weights("1970-01-01", "9999-12-31")]);
+        store.entriesBetween(EPOCH, now), store.incompleteDays(EPOCH, now), store.goals(), store.weights(EPOCH, now)]);
       if (mine !== req) return;
       entriesByDate = new Map();
       for (const r of rows) entriesByDate.set(r.entry_date, [...(entriesByDate.get(r.entry_date) ?? []), r]);

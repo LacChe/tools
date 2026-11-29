@@ -47,7 +47,6 @@ div.stack input, div.stack select, .search {
 #presetsView .entries { margin-top: 10px; }
 
 /* Weight and charts */
-.chart { margin-bottom: 16px; }
 .chart-svg { display: block; width: 100%; height: auto; }
 .chart-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
 .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -57,16 +56,17 @@ div.stack input, div.stack select, .search {
 
 /* Trends */
 .trend-section { margin-bottom: 24px; }
-.trend-section h3 { margin: 0 0 10px; font-size: 16px; }
-#trendsView .sum-row { margin-bottom: 10px; }
-#trendsView .view-toggle { margin-bottom: 12px; }
-#trendsView .view-toggle button { min-height: 44px; }
-.cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16px, 1fr)); gap: 4px; }
-.cal { display: block; aspect-ratio: 1; min-width: 12px; border-radius: 3px; box-sizing: border-box; }
-.cal-logged { background: var(--accent); }
-.cal-incomplete { border: 2px dashed var(--accent); }
-.cal-empty { background: var(--surface); border: 1px solid var(--border); }
-.legend-row { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
-.legend { display: flex; align-items: center; gap: 6px; }
-.legend .cal { width: 14px; min-width: 14px; }
-#trendsView .chart-labels { margin-bottom: 12px; }
+.chart-title { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.tick { font-size: 11px; fill: var(--muted); }
+.grid { stroke: var(--border); stroke-width: 1; }
+.line-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.line-btn { min-width: 0; min-height: 44px; padding: 0 4px; font-size: 13px; color: var(--c); border-color: var(--c); }
+.line-btn[aria-pressed="false"] { color: var(--muted); border-color: var(--border); text-decoration: line-through; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-weekday { text-align: center; font-size: 12px; color: var(--muted); }
+.cal-day { min-width: 0; min-height: 44px; padding: 0; font-size: 14px; border-radius: var(--radius); }
+.cal-day.cal-logged { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); }
+.cal-day.cal-partial { background: none; border: 2px dashed var(--accent); color: var(--text); }
+.cal-day.cal-empty { background: none; border: 1px solid var(--border); color: var(--muted); }
+.cal-day:disabled { opacity: 0.4; }

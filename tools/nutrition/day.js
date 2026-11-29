@@ -184,5 +184,7 @@ export function mount(root, ctx) {
     pickModal.open();
   });
 
-  return { show() { return loaded ? undefined : refresh(); }, refresh };
+  // open(d) shows a date chosen elsewhere; marking today as seen stops refresh() from moving it.
+  const open = (d) => { seen = today(); return go(d); };
+  return { show() { return loaded ? undefined : refresh(); }, refresh, open };
 }
