@@ -3,6 +3,7 @@
 
 const PAGE = 1000; // Supabase's default row limit per request
 const ENTRY = "id, entry_date, name, qty_value, qty_unit, protein, fat, carbs, created_at";
+const PRESET = "id, name, qty_value, qty_unit, protein, fat, carbs, last_used_at";
 const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 export function createStore(sb) {
@@ -50,6 +51,26 @@ export function createStore(sb) {
     // Goal[] ascending by effective_from.
     async goals() {
       return check(await sb.from("nutrition_goals").select("effective_from, protein, fat, carbs").order("effective_from"));
+    },
+
+    // Preset[], most recently used first.
+    async presets() {
+      return check(await sb.from("nutrition_presets").select(PRESET).order("last_used_at", { ascending: false }).order("id", { ascending: false }));
+    },
+
+    // Insert, or update when id is given.
+    async savePreset(fields, id) {
+      const q = sb.from("nutrition_presets");
+      return check(await (id == null ? q.insert(fields) : q.update(fields).eq("id", id)).select(PRESET).single());
+    },
+
+    async deletePreset(id) {
+      check(await sb.from("nutrition_presets").delete().eq("id", id));
+    },
+
+    // Sets last_used_at to now.
+    async touchPreset(id) {
+      check(await sb.from("nutrition_presets").update({ last_used_at: new Date().toISOString() }).eq("id", id));
     },
 
     // Upsert on (user_id, effective_from): a second save for the same date replaces the first.
