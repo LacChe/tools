@@ -389,6 +389,134 @@ CREATE TABLE IF NOT EXISTS "public"."hub_push_subscriptions" (
 ALTER TABLE "public"."hub_push_subscriptions" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."nutrition_body_metrics" (
+    "id" bigint NOT NULL,
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "entry_date" "date" NOT NULL,
+    "weight_kg" numeric(6,3) NOT NULL,
+    "note" "text",
+    CONSTRAINT "nutrition_body_metrics_weight_kg_check" CHECK (("weight_kg" > (0)::numeric))
+);
+
+
+ALTER TABLE "public"."nutrition_body_metrics" OWNER TO "postgres";
+
+
+ALTER TABLE "public"."nutrition_body_metrics" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME "public"."nutrition_body_metrics_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."nutrition_entries" (
+    "id" bigint NOT NULL,
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "entry_date" "date" NOT NULL,
+    "name" "text",
+    "qty_value" numeric(9,3),
+    "qty_unit" "text",
+    "protein" numeric(7,2) DEFAULT 0 NOT NULL,
+    "fat" numeric(7,2) DEFAULT 0 NOT NULL,
+    "carbs" numeric(7,2) DEFAULT 0 NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "nutrition_entries_carbs_check" CHECK (("carbs" >= (0)::numeric)),
+    CONSTRAINT "nutrition_entries_fat_check" CHECK (("fat" >= (0)::numeric)),
+    CONSTRAINT "nutrition_entries_protein_check" CHECK (("protein" >= (0)::numeric)),
+    CONSTRAINT "nutrition_entries_qty_check" CHECK ((("qty_value" IS NULL) = ("qty_unit" IS NULL))),
+    CONSTRAINT "nutrition_entries_qty_value_check" CHECK ((("qty_value" IS NULL) OR ("qty_value" > (0)::numeric)))
+);
+
+
+ALTER TABLE "public"."nutrition_entries" OWNER TO "postgres";
+
+
+ALTER TABLE "public"."nutrition_entries" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME "public"."nutrition_entries_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."nutrition_goals" (
+    "id" bigint NOT NULL,
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "effective_from" "date" NOT NULL,
+    "protein" numeric(7,2) NOT NULL,
+    "fat" numeric(7,2) NOT NULL,
+    "carbs" numeric(7,2) NOT NULL,
+    CONSTRAINT "nutrition_goals_carbs_check" CHECK (("carbs" >= (0)::numeric)),
+    CONSTRAINT "nutrition_goals_fat_check" CHECK (("fat" >= (0)::numeric)),
+    CONSTRAINT "nutrition_goals_protein_check" CHECK (("protein" >= (0)::numeric))
+);
+
+
+ALTER TABLE "public"."nutrition_goals" OWNER TO "postgres";
+
+
+ALTER TABLE "public"."nutrition_goals" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME "public"."nutrition_goals_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."nutrition_incomplete_days" (
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "entry_date" "date" NOT NULL
+);
+
+
+ALTER TABLE "public"."nutrition_incomplete_days" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."nutrition_presets" (
+    "id" bigint NOT NULL,
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "name" "text" NOT NULL,
+    "qty_value" numeric(9,3),
+    "qty_unit" "text",
+    "protein" numeric(7,2) DEFAULT 0 NOT NULL,
+    "fat" numeric(7,2) DEFAULT 0 NOT NULL,
+    "carbs" numeric(7,2) DEFAULT 0 NOT NULL,
+    "last_used_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "last_amount" numeric(8,3),
+    CONSTRAINT "nutrition_presets_carbs_check" CHECK (("carbs" >= (0)::numeric)),
+    CONSTRAINT "nutrition_presets_fat_check" CHECK (("fat" >= (0)::numeric)),
+    CONSTRAINT "nutrition_presets_last_amount_check" CHECK (("last_amount" > (0)::numeric)),
+    CONSTRAINT "nutrition_presets_protein_check" CHECK (("protein" >= (0)::numeric)),
+    CONSTRAINT "nutrition_presets_qty_check" CHECK ((("qty_value" IS NULL) = ("qty_unit" IS NULL))),
+    CONSTRAINT "nutrition_presets_qty_value_check" CHECK ((("qty_value" IS NULL) OR ("qty_value" > (0)::numeric)))
+);
+
+
+ALTER TABLE "public"."nutrition_presets" OWNER TO "postgres";
+
+
+ALTER TABLE "public"."nutrition_presets" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME "public"."nutrition_presets_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+
 CREATE TABLE IF NOT EXISTS "public"."wachter_items" (
     "id" integer NOT NULL,
     "book" "text" NOT NULL,
@@ -529,6 +657,41 @@ ALTER TABLE ONLY "public"."hub_push_subscriptions"
 
 
 
+ALTER TABLE ONLY "public"."nutrition_body_metrics"
+    ADD CONSTRAINT "nutrition_body_metrics_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."nutrition_body_metrics"
+    ADD CONSTRAINT "nutrition_body_metrics_user_id_entry_date_key" UNIQUE ("user_id", "entry_date");
+
+
+
+ALTER TABLE ONLY "public"."nutrition_entries"
+    ADD CONSTRAINT "nutrition_entries_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."nutrition_goals"
+    ADD CONSTRAINT "nutrition_goals_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."nutrition_goals"
+    ADD CONSTRAINT "nutrition_goals_user_id_effective_from_key" UNIQUE ("user_id", "effective_from");
+
+
+
+ALTER TABLE ONLY "public"."nutrition_incomplete_days"
+    ADD CONSTRAINT "nutrition_incomplete_days_pkey" PRIMARY KEY ("user_id", "entry_date");
+
+
+
+ALTER TABLE ONLY "public"."nutrition_presets"
+    ADD CONSTRAINT "nutrition_presets_pkey" PRIMARY KEY ("id");
+
+
+
 ALTER TABLE ONLY "public"."wachter_items"
     ADD CONSTRAINT "wachter_items_pkey" PRIMARY KEY ("id");
 
@@ -540,6 +703,10 @@ ALTER TABLE ONLY "public"."wachter_links"
 
 
 CREATE INDEX "exercise_sets_user_exercise_idx" ON "public"."exercise_sets" USING "btree" ("user_id", "exercise_id");
+
+
+
+CREATE INDEX "nutrition_entries_user_id_entry_date_idx" ON "public"."nutrition_entries" USING "btree" ("user_id", "entry_date");
 
 
 
@@ -630,6 +797,31 @@ ALTER TABLE ONLY "public"."hub_profiles"
 
 ALTER TABLE ONLY "public"."hub_push_subscriptions"
     ADD CONSTRAINT "hub_push_subscriptions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."nutrition_body_metrics"
+    ADD CONSTRAINT "nutrition_body_metrics_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."nutrition_entries"
+    ADD CONSTRAINT "nutrition_entries_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."nutrition_goals"
+    ADD CONSTRAINT "nutrition_goals_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."nutrition_incomplete_days"
+    ADD CONSTRAINT "nutrition_incomplete_days_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."nutrition_presets"
+    ADD CONSTRAINT "nutrition_presets_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
 
 
@@ -771,6 +963,41 @@ CREATE POLICY "hub_push_subscriptions_own" ON "public"."hub_push_subscriptions" 
 
 
 
+ALTER TABLE "public"."nutrition_body_metrics" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "nutrition_body_metrics_own" ON "public"."nutrition_body_metrics" TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text"))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text")));
+
+
+
+ALTER TABLE "public"."nutrition_entries" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "nutrition_entries_own" ON "public"."nutrition_entries" TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text"))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text")));
+
+
+
+ALTER TABLE "public"."nutrition_goals" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "nutrition_goals_own" ON "public"."nutrition_goals" TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text"))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text")));
+
+
+
+ALTER TABLE "public"."nutrition_incomplete_days" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "nutrition_incomplete_days_own" ON "public"."nutrition_incomplete_days" TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text"))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text")));
+
+
+
+ALTER TABLE "public"."nutrition_presets" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "nutrition_presets_own" ON "public"."nutrition_presets" TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text"))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('nutrition'::"text")));
+
+
+
 ALTER TABLE "public"."wachter_items" ENABLE ROW LEVEL SECURITY;
 
 
@@ -890,6 +1117,36 @@ GRANT UPDATE("display_name") ON TABLE "public"."hub_profiles" TO "authenticated"
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_push_subscriptions" TO "anon";
 GRANT ALL ON TABLE "public"."hub_push_subscriptions" TO "authenticated";
 GRANT SELECT,REFERENCES,DELETE,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_push_subscriptions" TO "service_role";
+
+
+
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_body_metrics" TO "anon";
+GRANT ALL ON TABLE "public"."nutrition_body_metrics" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_body_metrics" TO "service_role";
+
+
+
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_entries" TO "anon";
+GRANT ALL ON TABLE "public"."nutrition_entries" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_entries" TO "service_role";
+
+
+
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_goals" TO "anon";
+GRANT ALL ON TABLE "public"."nutrition_goals" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_goals" TO "service_role";
+
+
+
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_incomplete_days" TO "anon";
+GRANT ALL ON TABLE "public"."nutrition_incomplete_days" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_incomplete_days" TO "service_role";
+
+
+
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_presets" TO "anon";
+GRANT ALL ON TABLE "public"."nutrition_presets" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_presets" TO "service_role";
 
 
 
