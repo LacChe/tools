@@ -1,8 +1,8 @@
 // The weight view: log a weight, the daily list, the smoothed trend and its change over 7, 30 and 90 days.
 // Gets the store through ctx; must not import the store or any other view.
 import { displayWeight, toKg } from "./units.js?v=2";
-import { weightTrend, weightChange } from "./stats.js?v=2";
-import { lineChart } from "./charts.js?v=1";
+import { daysBetween, weightTrend, weightChange } from "./stats.js?v=3";
+import { weightChart } from "./charts.js?v=2";
 import { el, field } from "./fields.js?v=2";
 import { parseNum } from "../../shared/numbers.js";
 import { addDays } from "../../shared/dates.js";
@@ -45,8 +45,13 @@ export function mount(root, ctx) {
         const d = c === null ? null : displayWeight(c, system);
         return row(t("lastDays", { n }), d === null ? "—" : `${d > 0 ? "+" : ""}${d} ${unit()}`);
       }));
-    lineChart(chart, trend.filter((p) => p.entry_date >= addDays(end, -90))
-      .map((p) => ({ date: p.entry_date, value: displayWeight(p.trend_kg, system) })), { color: "var(--accent)" });
+    const from = addDays(end, -90);
+    weightChart(chart, {
+      count: 91,
+      labels: [from, end],
+      points: trend.filter((p) => p.entry_date >= from && p.entry_date <= end).map((p) => ({
+        x: daysBetween(from, p.entry_date), value: displayWeight(p.weight_kg, system), trend: displayWeight(p.trend_kg, system) })),
+    });
 
     if (!weights.length) { list.replaceChildren(el("p", { className: "empty", textContent: t("noWeights") })); return; }
     list.replaceChildren(...[...weights].reverse().map((w) => {

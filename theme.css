@@ -14,10 +14,10 @@
 
 /* Macro colors, read as var(--macro-<name>) by the nutrition views. A theme redefines these. */
 :root[data-app="nutrition"] {
-  --macro-protein: #6f9fc9;
-  --macro-fat: #d3b65f;
-  --macro-carbs: #7fb07f;
-  --macro-kcal: #bb88c6;
+  --macro-protein: #62a8ea;
+  --macro-fat: #e8925a;
+  --macro-carbs: #7fc47f;
+  --macro-kcal: #c99ae0;
 }
 
 /* Expense type colors: one token per category slug (--cat-<slug>), read through catColor() in tools/expenses/common.js.
