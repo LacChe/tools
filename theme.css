@@ -18,6 +18,11 @@
   --macro-fat: #e8925a;
   --macro-carbs: #7fc47f;
   --macro-kcal: #c99ae0;
+  /* Bottom sheets: lighter than the page, with darker fields, so fields stand out. */
+  --sheet-bg: #2a3140;
+  --sheet-scrim: rgba(2, 3, 5, 0.86);
+  --field-bg: #10131a;
+  --field-border: #7b849a;
 }
 
 /* Expense type colors: one token per category slug (--cat-<slug>), read through catColor() in tools/expenses/common.js.

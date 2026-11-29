@@ -1,19 +1,22 @@
-// The day view: percent-of-goal bars, the day's entries, add and edit, the incomplete toggle.
-// Gets the store through ctx; must not import the store or any other view.
-import { sumMacros, goalFor, percentOfGoal, scaleFields } from "./macros.js?v=2";
+// The day view: percent-of-goal bars, quick add, the day's entries and the incomplete toggle.
+// Gets the store through ctx; imports only its own parts (the sheets), never the store or another view.
+import { sumMacros, goalFor, percentOfGoal } from "./macros.js?v=3";
 import { formatQty } from "./units.js?v=2";
-import { el, field, entryFields, modal } from "./fields.js?v=2";
-import { parseNum, round } from "../../shared/numbers.js";
+import { el, guard } from "./fields.js?v=3";
+import { createAmountSheet } from "./amount.js?v=1";
+import { createFoods } from "./foods.js?v=1";
+import { createEntrySheet } from "./entry.js?v=1";
+import { round } from "../../shared/numbers.js";
 import { addDays } from "../../shared/dates.js";
 
 const KEYS = ["kcal", "protein", "fat", "carbs"];
-const LONG = 8; // a preset list longer than this gets a search box
+const QUICK = 6; // quick-add buttons
 
 export function mount(root, ctx) {
   const { store, t, today } = ctx;
   let date = today();
   let seen = date; // the day this view last saw, so a page left open overnight moves on to the new today
-  let entries = [], presets = [], goals = [], incomplete = false, loaded = false, editing = null, req = 0, armTimer = null;
+  let entries = [], foods = [], goals = [], incomplete = false, loaded = false, req = 0;
 
   // Day navigation
   const prev = el("button", { type: "button", className: "nav-btn", textContent: "‹", ariaLabel: t("prevDay") });
@@ -25,32 +28,20 @@ export function mount(root, ctx) {
   const toggle = el("button", { type: "button", className: "toggle-btn" });
   const readError = el("p", { className: "error", role: "alert" });
 
-  // Add form
-  const add = entryFields(t);
-  const addBtn = el("button", { type: "submit", textContent: t("add") });
-  const addError = el("p", { className: "error", role: "alert" });
-  const addForm = el("form", { className: "stack", noValidate: true },
-    el("h3", { textContent: t("addEntry") }), ...add.nodes, addBtn, addError);
+  const quick = el("div", { className: "quick-grid" });
+  const allBtn = el("button", { type: "button", className: "all-btn", textContent: t("allFoods") });
+  const manualBtn = el("button", { type: "button", className: "primary", textContent: t("manual") });
+  const adding = el("div", { className: "adding" }, quick, el("div", { className: "add-row" }, allBtn, manualBtn));
   const list = el("div", { className: "entries" });
 
-  // Edit overlay
-  const edit = entryFields(t);
-  const saveBtn = el("button", { type: "submit", textContent: t("save") });
-  const delBtn = el("button", { type: "button", className: "danger-btn", textContent: t("delete") });
-  const editError = el("p", { className: "error", role: "alert" });
-  const editForm = el("form", { className: "stack", noValidate: true }, ...edit.nodes, saveBtn, delBtn, editError);
-  const resetDelete = () => { clearTimeout(armTimer); delete delBtn.dataset.armed; delBtn.textContent = t("delete"); };
-  const editModal = modal(t, t("editEntry"), [editForm], () => { resetDelete(); editing = null; });
+  const parts = { getDate: () => date, onAdded: () => refresh(), onChanged: () => refresh() };
+  const amount = createAmountSheet(ctx, parts);
+  const allFoods = createFoods(ctx, { onPick: amount.open, onChanged: parts.onChanged });
+  const entrySheet = createEntrySheet(ctx, parts);
+  allBtn.addEventListener("click", () => allFoods.open());
+  manualBtn.addEventListener("click", () => entrySheet.openNew());
 
-  // Preset picker: tap a preset to add it to the shown day, scaled by the multiplier.
-  const factor = el("input", { type: "text", inputMode: "decimal", autocomplete: "off", value: "1" });
-  const search = el("input", { type: "search", className: "search", ariaLabel: t("searchPresets"), placeholder: t("searchPresets") });
-  const pickList = el("div", {});
-  const pickError = el("p", { className: "error", role: "alert" });
-  const pickBtn = el("button", { type: "button", className: "toggle-btn", textContent: t("fromPreset") });
-  const pickModal = modal(t, t("fromPreset"), [el("div", { className: "stack" }, field(t("multiplier"), factor), search, pickList, pickError)]);
-
-  root.replaceChildren(nav, summary, toggle, readError, pickBtn, addForm, list);
+  root.replaceChildren(nav, summary, toggle, readError, adding, list);
 
   function drawSummary() {
     const totals = sumMacros(entries);
@@ -80,10 +71,17 @@ export function mount(root, ctx) {
       const row = el("button", { type: "button", className: "entry-row" },
         el("span", { className: "entry-name", textContent: label + qty }),
         el("span", { className: "entry-macros", textContent: `${round(e.protein, 1)} / ${round(e.fat, 1)} / ${round(e.carbs, 1)}` }));
-      row.addEventListener("click", () => {
-        editing = e; edit.set(e); editError.textContent = ""; editModal.open();
-      });
+      row.addEventListener("click", () => entrySheet.openEdit(e));
       return row;
+    }));
+  }
+
+  // The most recently used saved foods; one never used is only in All foods.
+  function drawQuick() {
+    quick.replaceChildren(...foods.filter((p) => p.last_used_at).slice(0, QUICK).map((p) => {
+      const b = el("button", { type: "button", className: "quick-btn" }, el("span", { textContent: `+ ${p.name}` }));
+      b.addEventListener("click", () => amount.open(p));
+      return b;
     }));
   }
 
@@ -92,6 +90,7 @@ export function mount(root, ctx) {
     toggle.textContent = t(incomplete ? "dayIncomplete" : "markIncomplete");
     toggle.setAttribute("aria-pressed", String(incomplete));
     drawSummary();
+    drawQuick();
     drawList();
   };
 
@@ -102,9 +101,10 @@ export function mount(root, ctx) {
     dateInput.value = date;
     const mine = ++req; // a slower, older load must not overwrite a newer one
     try {
-      const [rows, g, inc] = await Promise.all([store.entriesBetween(date, date), store.goals(), store.incompleteDays(date, date)]);
+      const [rows, g, inc, saved] = await Promise.all([
+        store.entriesBetween(date, date), store.goals(), store.incompleteDays(date, date), store.presets()]);
       if (mine !== req) return;
-      entries = rows; goals = g; incomplete = inc.has(date); loaded = true;
+      entries = rows; foods = saved; goals = g; incomplete = inc.has(date); loaded = true;
       readError.textContent = "";
       draw();
     } catch (e) {
@@ -116,73 +116,11 @@ export function mount(root, ctx) {
   next.addEventListener("click", () => go(addDays(date, 1)));
   dateInput.addEventListener("change", () => { if (dateInput.value) go(dateInput.value); });
 
-  // Runs a write with the button disabled, so a double tap cannot add twice.
-  async function write(button, errorEl, job) {
-    errorEl.textContent = "";
-    button.disabled = true;
-    try { await job(); ctx.changed(); await refresh(); } catch (e) { errorEl.textContent = t("saveFail", { msg: e.message }); } finally { button.disabled = false; }
-  }
-
-  addForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const r = add.read();
-    if (r.error) { addError.textContent = r.error; return; }
-    write(addBtn, addError, async () => { await store.addEntry({ entry_date: date, ...r.fields }); add.set(null); });
-  });
-
-  editForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const r = edit.read();
-    if (r.error) { editError.textContent = r.error; return; }
-    write(saveBtn, editError, async () => { await store.updateEntry(editing.id, r.fields); editModal.close(); });
-  });
-
-  // Two taps to delete: the first arms the button for four seconds.
-  delBtn.addEventListener("click", () => {
-    if (!delBtn.dataset.armed) {
-      delBtn.dataset.armed = "1";
-      delBtn.textContent = t("deleteArm");
-      armTimer = setTimeout(resetDelete, 4000);
-      return;
-    }
-    const id = editing.id;
-    resetDelete();
-    write(delBtn, editError, async () => { await store.deleteEntry(id); editModal.close(); });
-  });
-
-  toggle.addEventListener("click", () => {
-    write(toggle, readError, async () => { await store.setIncomplete(date, !incomplete); });
-  });
-
-  function drawPicker() {
-    const q = search.value.trim().toLowerCase();
-    search.hidden = presets.length <= LONG;
-    const shown = presets.filter((p) => p.name.toLowerCase().includes(q));
-    if (!shown.length) { pickList.replaceChildren(el("p", { className: "empty", textContent: t(presets.length ? "noMatch" : "noPresets") })); return; }
-    pickList.replaceChildren(...shown.map((p) => {
-      const qty = p.qty_value == null ? "" : ` · ${formatQty(p.qty_value, p.qty_unit, t)}`;
-      const row = el("button", { type: "button", className: "entry-row" },
-        el("span", { className: "entry-name", textContent: p.name + qty }),
-        el("span", { className: "entry-macros", textContent: `${round(p.protein, 1)} / ${round(p.fat, 1)} / ${round(p.carbs, 1)}` }));
-      row.addEventListener("click", () => {
-        const f = parseNum(factor.value) ?? 1; // empty means 1
-        if (Number.isNaN(f) || f <= 0 || f >= 1000) { pickError.textContent = t("badFactor"); return; }
-        write(row, pickError, async () => {
-          await store.addEntry({ entry_date: date, name: p.name, ...scaleFields(p, f) });
-          await store.touchPreset(p.id);
-          pickModal.close();
-        });
-      });
-      return row;
-    }));
-  }
-  search.addEventListener("input", drawPicker);
-  pickBtn.addEventListener("click", async () => {
-    pickError.textContent = ""; factor.value = "1"; search.value = "";
-    try { presets = await store.presets(); } catch (e) { readError.textContent = e.message; return; }
-    drawPicker();
-    pickModal.open();
-  });
+  toggle.addEventListener("click", () => guard(t, toggle, readError, async () => {
+    await store.setIncomplete(date, !incomplete);
+    ctx.changed();
+    await refresh();
+  }));
 
   // open(d) shows a date chosen elsewhere; marking today as seen stops refresh() from moving it.
   const open = (d) => { seen = today(); return go(d); };

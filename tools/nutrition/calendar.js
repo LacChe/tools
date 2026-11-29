@@ -1,6 +1,6 @@
 // One month, Monday first. Draws what it is given; choosing a day or a month is the caller's job.
-import { t, getLang } from "./i18n.js?v=7";
-import { el } from "./fields.js?v=2";
+import { t, getLang } from "./i18n.js?v=8";
+import { el } from "./fields.js?v=3";
 import { localISO, parseISO } from "../../shared/dates.js";
 
 // month: "YYYY-MM"; today: "YYYY-MM-DD". Days after today cannot be picked.

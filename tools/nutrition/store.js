@@ -3,7 +3,7 @@
 
 const PAGE = 1000; // Supabase's default row limit per request
 const ENTRY = "id, entry_date, name, qty_value, qty_unit, protein, fat, carbs, created_at";
-const PRESET = "id, name, qty_value, qty_unit, protein, fat, carbs, last_used_at";
+const PRESET = "id, name, qty_value, qty_unit, protein, fat, carbs, last_used_at, last_amount";
 const WEIGHT = "entry_date, weight_kg, note";
 const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
@@ -78,22 +78,22 @@ export function createStore(sb) {
 
     // Preset[], most recently used first.
     async presets() {
-      return check(await sb.from("nutrition_presets").select(PRESET).order("last_used_at", { ascending: false }).order("id", { ascending: false }));
+      return check(await sb.from("nutrition_presets").select(PRESET).order("last_used_at", { ascending: false, nullsFirst: false }).order("id", { ascending: false }));
     },
 
-    // Insert, or update when id is given.
+    // Insert, or update when id is given. An edit forgets the last amount: it may no longer fit the new values.
     async savePreset(fields, id) {
       const q = sb.from("nutrition_presets");
-      return check(await (id == null ? q.insert(fields) : q.update(fields).eq("id", id)).select(PRESET).single());
+      return check(await (id == null ? q.insert(fields) : q.update({ ...fields, last_amount: null }).eq("id", id)).select(PRESET).single());
     },
 
     async deletePreset(id) {
       check(await sb.from("nutrition_presets").delete().eq("id", id));
     },
 
-    // Sets last_used_at to now.
-    async touchPreset(id) {
-      check(await sb.from("nutrition_presets").update({ last_used_at: new Date().toISOString() }).eq("id", id));
+    // Remembers the amount just added and sets last_used_at to now.
+    async touchPreset(id, amount) {
+      check(await sb.from("nutrition_presets").update({ last_amount: amount, last_used_at: new Date().toISOString() }).eq("id", id));
     },
 
     // Upsert on (user_id, effective_from): a second save for the same date replaces the first.
