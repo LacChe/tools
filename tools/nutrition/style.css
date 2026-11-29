@@ -34,17 +34,49 @@
 .entry-name { min-width: 0; overflow-wrap: anywhere; }
 .entry-macros { white-space: nowrap; color: var(--muted); font-size: 13px; }
 .danger-btn { color: var(--danger); border-color: var(--danger); }
-form.stack .danger-btn { background: none; color: var(--danger); border: 1px solid var(--danger); font-weight: 400; }
 
-/* Presets and the picker */
+/* Quick add */
+.adding { display: flex; flex-direction: column; gap: 8px; }
+.quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.quick-btn { min-width: 0; min-height: 44px; padding: 0 8px; font-size: 14px; color: var(--text); background: var(--surface-hover); border-radius: var(--radius); }
+.quick-btn span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.add-row button { border-radius: var(--radius); }
+.all-btn { color: var(--accent); border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--on-accent); border: 0; font-weight: 700; }
+
+/* Sheets */
+.sheet-overlay { align-items: flex-end; padding: 0; background: var(--sheet-scrim); }
+.sheet-overlay .sheet { max-height: 92%; padding: 16px 16px 20px; background: var(--sheet-bg); border-radius: 16px 16px 0 0; }
+.sheet .panel-header { align-items: center; margin-bottom: 12px; }
 div.stack { display: flex; flex-direction: column; gap: 12px; }
-div.stack input, div.stack select, .search {
-  min-height: 44px; padding: 0 12px; font: inherit;
-  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+/* 16px text stops iOS zooming into a focused field. */
+.overlay .sheet input:not([type="checkbox"]), .overlay .sheet select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px;
+  color: var(--text); background: var(--field-bg); border: 1px solid var(--field-border); border-radius: var(--radius);
 }
-.search { width: 100%; margin-bottom: 10px; }
-.search[hidden] { display: none; }
-#presetsView .entries { margin-top: 10px; }
+.sheet .field, .sheet .hint, .sheet .empty { color: var(--text-soft); }
+.sheet button { border-radius: var(--radius); color: var(--text); border: 1px solid var(--field-border); }
+.sheet form.stack button, .sheet .shortcuts button { background: var(--field-bg); color: var(--text); border: 1px solid var(--field-border); font-weight: 400; }
+.sheet button.primary, .sheet form.stack button.primary { flex: none; background: var(--accent); color: var(--on-accent); border: 0; font-weight: 700; }
+.sheet form.stack button.danger-btn { background: none; color: var(--danger); border-color: var(--danger); }
+/* The main button stays in sight when the sheet has to scroll, as with the keyboard open. */
+.sheet .primary { position: sticky; bottom: 0; }
+.amount-row { display: flex; align-items: center; gap: 10px; }
+.amount-row input { flex: 1; }
+.amount-unit { font-size: 16px; }
+.shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sheet .shortcuts button[aria-pressed="true"] { background: var(--text); color: var(--on-accent); }
+.preview { margin: 0; min-height: 1.4em; font-size: 14px; }
+.hint { margin: 0; font-size: 13px; }
+.sheet summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); cursor: pointer; }
+.sheet details > * + * { margin-top: 12px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.check input { width: 22px; height: 22px; accent-color: var(--accent); }
+.food-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--field-border); }
+.sheet .food-row button { min-height: 48px; background: none; border: 0; }
+.sheet .food-row .food-pick { flex: 1; min-width: 0; padding: 4px 0; text-align: left; overflow-wrap: anywhere; }
+.sheet .food-row .food-edit { width: 48px; padding: 0; color: var(--accent); font-size: 18px; }
 
 /* Weight and charts */
 .chart-svg { display: block; width: 100%; height: auto; }

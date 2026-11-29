@@ -39,3 +39,6 @@ export const scaleFields = (row, factor) => ({
   fat: fixed(row.fat * factor, 2),
   carbs: fixed(row.carbs * factor, 2),
 });
+
+// A saved food at a chosen amount, in the food's own unit; for a food without a quantity the amount is a multiplier.
+export const scalePreset = (preset, amount) => scaleFields(preset, preset.qty_value == null ? amount : amount / preset.qty_value);

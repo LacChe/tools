@@ -1,6 +1,6 @@
 // The settings overlay: add a goal, read the goal history, pick the unit system.
 // Gets everything through ctx; must not import the store or any other view.
-import { kcal } from "./macros.js?v=2";
+import { kcal } from "./macros.js?v=3";
 import { parseNum } from "../../shared/numbers.js";
 
 const MAX = 100000; // a macro goal must be below this

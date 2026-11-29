@@ -3,7 +3,7 @@
 // entriesByDate: Map<date, Entry[]>   incomplete: Set<date>   goals: Goal[]
 // Percent values are ratios (1 = 100%). A date with no entries, or with no goal in force, has no percent.
 import { addDays } from "../../shared/dates.js";
-import { sumMacros, goalFor, percentOfGoal } from "./macros.js?v=2";
+import { sumMacros, goalFor, percentOfGoal } from "./macros.js?v=3";
 
 const KEYS = ["protein", "fat", "carbs", "kcal"];
 const EPS = 1e-9; // a ratio such as 198/180 may land a hair off 1.1; the band is inclusive

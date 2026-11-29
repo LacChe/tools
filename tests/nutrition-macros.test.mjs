@@ -62,7 +62,7 @@ test("kcal percent is null when every goal is 0", () => {
   assert.equal(p.kcal, null);
 });
 
-import { scaleFields } from "../tools/nutrition/macros.js";
+import { scaleFields, scalePreset } from "../tools/nutrition/macros.js";
 
 const oats = { qty_value: 0.25, qty_unit: "cup", protein: 6.5, fat: 2.5, carbs: 27 };
 
@@ -83,4 +83,18 @@ test("scaleFields rounds macros to 2 decimals and the quantity to 3", () => {
   const r = scaleFields({ qty_value: 1, qty_unit: "g", protein: 1, fat: 1, carbs: 1 }, 1 / 3);
   assert.equal(r.protein, 0.33);
   assert.equal(r.qty_value, 0.333);
+});
+
+test("scalePreset scales by the amount over the saved quantity", () => {
+  assert.deepEqual(scalePreset(oats, 0.5), { qty_value: 0.5, qty_unit: "cup", protein: 13, fat: 5, carbs: 54 });
+  assert.deepEqual(scalePreset(oats, 0.25), oats);
+});
+
+test("scalePreset multiplies a food saved without a quantity", () => {
+  const bar = { qty_value: null, qty_unit: null, protein: 10, fat: 4, carbs: 20 };
+  assert.deepEqual(scalePreset(bar, 0.5), { qty_value: null, qty_unit: null, protein: 5, fat: 2, carbs: 10 });
+});
+
+test("scalePreset returns only entry fields", () => {
+  assert.deepEqual(Object.keys(scalePreset({ ...oats, id: 1, name: "Oats", last_amount: 1 }, 1)), ["qty_value", "qty_unit", "protein", "fat", "carbs"]);
 });
