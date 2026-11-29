@@ -1,10 +1,52 @@
 // The only module that talks to Supabase. Returns plain rows, throws on error, never touches the DOM.
 // Client queries never filter by user_id: the column default and row-level security handle it.
 
+const PAGE = 1000; // Supabase's default row limit per request
+const ENTRY = "id, entry_date, name, qty_value, qty_unit, protein, fat, carbs, created_at";
 const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 export function createStore(sb) {
   return {
+    // Entry[], inclusive, ordered by entry_date then created_at; pages of 1000 inside.
+    async entriesBetween(from, to) {
+      const rows = [];
+      for (let i = 0; ; i += PAGE) {
+        const page = check(await sb.from("nutrition_entries").select(ENTRY)
+          .gte("entry_date", from).lte("entry_date", to)
+          .order("entry_date").order("created_at").order("id").range(i, i + PAGE - 1));
+        rows.push(...page);
+        if (page.length < PAGE) return rows;
+      }
+    },
+
+    // fields: entry_date, name?, qty_value?, qty_unit?, protein, fat, carbs
+    async addEntry(fields) {
+      return check(await sb.from("nutrition_entries").insert(fields).select(ENTRY).single());
+    },
+
+    async updateEntry(id, fields) {
+      return check(await sb.from("nutrition_entries").update(fields).eq("id", id).select(ENTRY).single());
+    },
+
+    async deleteEntry(id) {
+      check(await sb.from("nutrition_entries").delete().eq("id", id));
+    },
+
+    // Set<date> of days marked incomplete.
+    async incompleteDays(from, to) {
+      const rows = check(await sb.from("nutrition_incomplete_days").select("entry_date")
+        .gte("entry_date", from).lte("entry_date", to));
+      return new Set(rows.map((r) => r.entry_date));
+    },
+
+    async setIncomplete(entry_date, isIncomplete) {
+      if (isIncomplete) {
+        check(await sb.from("nutrition_incomplete_days").upsert({ entry_date }, { onConflict: "user_id,entry_date" }));
+      } else {
+        check(await sb.from("nutrition_incomplete_days").delete().eq("entry_date", entry_date));
+      }
+    },
+
     // Goal[] ascending by effective_from.
     async goals() {
       return check(await sb.from("nutrition_goals").select("effective_from, protein, fat, carbs").order("effective_from"));

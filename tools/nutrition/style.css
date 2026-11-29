@@ -1,3 +1,37 @@
 /* Nutrition-specific rules. Variables only: no hex or rgb outside theme.css. */
 .view-toggle { justify-content: center; gap: 8px; margin-bottom: 12px; }
 .view-toggle button { flex: 1 1 0; min-width: 0; min-height: 44px; font-size: 13px; }
+
+/* Day view */
+.day-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.day-nav input {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.nav-btn { width: 44px; height: 44px; padding: 0; flex: none; font-size: 22px; }
+
+.summary { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.m-protein { --c: var(--macro-protein); }
+.m-fat { --c: var(--macro-fat); }
+.m-carbs { --c: var(--macro-carbs); }
+.m-kcal { --c: var(--macro-kcal); }
+.sum-text { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 4px; }
+.sum-text span:last-child { color: var(--muted); }
+.track { height: 10px; border-radius: 5px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+.fill { height: 100%; background: var(--c); }
+
+.toggle-btn { width: 100%; min-height: 44px; margin-bottom: 14px; font-size: 14px; }
+.toggle-btn[aria-pressed="true"] { background: var(--surface-hover); color: var(--text); }
+
+#dayView h3 { margin: 4px 0 0; font-size: 16px; }
+.entries { margin-top: 20px; }
+.entry-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 44px; margin-bottom: 6px; padding: 8px 14px; text-align: left;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.entry-row:hover { background: var(--surface-hover); }
+.entry-name { min-width: 0; overflow-wrap: anywhere; }
+.entry-macros { white-space: nowrap; color: var(--muted); font-size: 13px; }
+.danger-btn { color: var(--danger); border-color: var(--danger); }
+form.stack .danger-btn { background: none; color: var(--danger); border: 1px solid var(--danger); font-weight: 400; }
