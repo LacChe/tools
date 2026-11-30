@@ -17,3 +17,15 @@
 11. **Shared code lives in `shared/`.** `shared/dates.js` has the local-date helpers; `shared/i18n.js` has the language machinery. Do not copy either into an app.
 12. **Language.** The language is chosen only in the hub's settings and saved per device (`localStorage` key `hub.lang`); every app and the login page just read it, so apps have no language control and nothing to re-render on a change (the page is loaded fresh in the chosen language). UI text lives in code: each app's `i18n.js` holds its own strings and builds its translator with `createI18n({ strings })`; words every app needs (Home, Save, Close, ...) are in `shared/i18n.js` and an app string with the same key overrides them. Text that comes from the database has `_en` / `_zh` columns and is shown with `nameOf` / `labelOf`, never translated in code.
 13. **Install and push.** The hub is the one installable app: `manifest.webmanifest` and `sw.js` sit at the site root, and the service worker covers every tool, so a tool needs no install or push code of its own. Only the hub and login pages carry the manifest and `apple-touch-icon` tags. Notifications are switched on in the hub's settings (`push.js`) and sent by a Supabase function as `{ title, body, url }`, where `url` is relative to the hub root (e.g. `tools/expenses/`). The PNGs in `icons/` (`icon-192`, `icon-512`, `apple-touch-icon`) are `icons/hub.svg` drawn at 84% on a `--bg` square, because iOS cannot use SVG for the home screen. To change the app icon, edit `hub.svg` and render the three PNGs again.
+
+## Design philosophy
+
+These are goals for all new work. Where older code falls short, bring it in line when you touch it.
+
+- **Dark only.** There is no light mode, and the system light/dark setting is ignored.
+- **Each app has its own identity** and its own themes. Do not assume apps look alike.
+- **Repainting is easy.** A theme changes the whole look and feel by changing values only, never markup, layout code or scripts. That covers colors, fonts, text sizes, border widths and radii, spacing, shadows, motion and any other experiential setting.
+- **Values are named by their job** (accent, danger, panel border), not by what they look like.
+- **Icons belong to their app** and reflect its colors.
+- **A theme must stay usable.** Text is readable, colors that carry meaning are easy to tell apart, and controls are easy to see and tap.
+
