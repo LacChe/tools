@@ -21,6 +21,7 @@ const items = await Promise.all(visible.map(async (tool) => {
   a.href = tool.path;
   const icon = document.createElement("span");
   icon.className = "icon";
+  window.applyTheme(icon, tool.id); // the icon takes its own app's colors, not the hub's
   icon.setAttribute("aria-hidden", "true");
   try {
     const r = await fetch(tool.icon);
