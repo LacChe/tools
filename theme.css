@@ -43,7 +43,13 @@
 }
 
 [data-app="exercise"] {
-  --accent: var(--accent-2);
+  --bg: #0b1011;
+  --surface: #131b1c;
+  --surface-hover: #1d2a2b;
+  --border: #2a3a3b;
+  --accent: #5cc9ad;
+  --accent-2: #e5b567;
+  --on-accent: #06140f;
   --exercise-archived-opacity: 0.6;
   --exercise-disabled-label-opacity: 0.4;
   --exercise-warmup-opacity: 0.7;
