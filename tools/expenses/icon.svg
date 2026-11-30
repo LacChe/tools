@@ -1,11 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    .c1 { stroke: var(--accent, #c9a24b); }
-    .c2 { stroke: var(--accent-2, #4f9d8a); }
-    .t1 { fill: color-mix(in srgb, var(--accent, #c9a24b) 24%, transparent); }
-    .t2 { fill: color-mix(in srgb, var(--accent-2, #4f9d8a) 24%, transparent); }
+    .exp-c1 { stroke: var(--accent, #c9a24b); }
+    .exp-t1 { fill: color-mix(in srgb, var(--accent, #c9a24b) 24%, transparent); }
+    .exp-c2 { stroke: var(--cat-food, #e8894a); }
+    .exp-t2 { fill: color-mix(in srgb, var(--cat-food, #e8894a) 24%, transparent); }
+    .exp-c3 { stroke: var(--cat-drink, #3f8fd8); }
+    .exp-t3 { fill: color-mix(in srgb, var(--cat-drink, #3f8fd8) 24%, transparent); }
+    .exp-c4 { stroke: var(--cat-housing, #7fdc9c); }
+    .exp-t4 { fill: color-mix(in srgb, var(--cat-housing, #7fdc9c) 24%, transparent); }
   </style>
-  <path class="c1 t1" d="M8 14 H36 C38 14 40 16 40 18 V38 C40 40 38 42 36 42 H12 C9.8 42 8 40.2 8 38 Z"/>
-  <path class="c1" d="M8 14 L30 6 V14"/>
-  <circle class="c2 t2" cx="31" cy="28" r="4"/>
+  <path class="exp-c3 exp-t3" d="M11 20 V9 C11 7.9 11.9 7 13 7 H15 C16.1 7 17 7.9 17 9 V20"/>
+  <path class="exp-c4 exp-t4" d="M21 20 V12 C21 10.9 21.9 10 23 10 H25 C26.1 10 27 10.9 27 12 V20"/>
+  <path class="exp-c2 exp-t2" d="M31 20 V15 C31 13.9 31.9 13 33 13 H35 C36.1 13 37 13.9 37 15 V20"/>
+  <rect class="exp-c1 exp-t1" x="7" y="20" width="34" height="22" rx="4"/>
+  <circle class="exp-c1" cx="33" cy="31" r="2.5"/>
 </svg>

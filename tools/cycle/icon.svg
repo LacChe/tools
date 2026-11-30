@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    .c1 { stroke: var(--accent, #c9a24b); }
-    .c2 { stroke: var(--accent-2, #4f9d8a); }
-    .t1 { fill: color-mix(in srgb, var(--accent, #c9a24b) 24%, transparent); }
-    .t2 { fill: color-mix(in srgb, var(--accent-2, #4f9d8a) 24%, transparent); }
+    .cyc-s1 { stop-color: var(--cycle-near, #5B82D6); }
+    .cyc-s2 { stop-color: var(--cycle-between-2, #46B3B4); }
+    .cyc-s3 { stop-color: var(--cycle-mid, #62BC7E); }
+    .cyc-c1 { stroke: url(#cyc-moon); fill: url(#cyc-moon); fill-opacity: .24; }
+    .cyc-c2 { stroke: var(--cycle-bleed, #EE6C85); fill: color-mix(in srgb, var(--cycle-bleed, #EE6C85) 24%, transparent); }
   </style>
-  <path class="c1 t1" d="M27 6 A18 18 0 1 0 42 33 A15 15 0 0 1 27 6 Z"/><path class="c2 t2" d="M35 10 C35 10 29.5 16.5 29.5 20 A5.5 5.5 0 0 0 40.5 20 C40.5 16.5 35 10 35 10 Z"/>
+  <linearGradient id="cyc-moon" gradientUnits="userSpaceOnUse" x1="14" y1="8" x2="34" y2="42">
+    <stop class="cyc-s1" offset="0"/><stop class="cyc-s2" offset=".55"/><stop class="cyc-s3" offset="1"/>
+  </linearGradient>
+  <path class="cyc-c1" d="M27 6 A18 18 0 1 0 42 33 A15 15 0 0 1 27 6 Z"/><path class="cyc-c2" d="M35 10 C35 10 29.5 16.5 29.5 20 A5.5 5.5 0 0 0 40.5 20 C40.5 16.5 35 10 35 10 Z"/>
 </svg>
