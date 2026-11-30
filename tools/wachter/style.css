@@ -7,8 +7,6 @@ h1 { font-size: calc(24px * var(--text-scale)); letter-spacing: var(--wachter-ti
 
 .legend { display: flex; gap: calc(22px * var(--space-scale)); margin-bottom: calc(16px * var(--space-scale)); font-size: calc(13px * var(--text-scale)); color: var(--muted); flex-wrap: wrap; align-items: center; }
 .legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: calc(6px * var(--space-scale)); vertical-align: middle; }
-.legend .dot.wf { background: var(--accent); }
-.legend .dot.sw { background: var(--accent-2); }
 .legend .line { display: inline-block; width: 22px; height: 0; border-top: var(--wachter-node-border-width) solid var(--muted); margin-right: calc(6px * var(--space-scale)); vertical-align: middle; }
 .legend .line.dash { border-top-style: dashed; }
 .hint { margin-left: auto; }
