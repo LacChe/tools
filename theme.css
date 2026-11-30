@@ -23,19 +23,19 @@
 
 [data-app="expenses"] {
   /* One color per category slug (--cat-<slug>), read through catColor(); a slug without one uses --muted. */
-  --cat-food: #d9896a;
-  --cat-drink: #6f9fc9;
-  --cat-transport: #9bb872;
-  --cat-supplies: #8f9ad6;
-  --cat-clothes: #bb88c6;
-  --cat-gift: #d3b65f;
-  --cat-maintenance: #a89a8a;
-  --cat-entertainment: #5fb8b0;
-  --cat-health: #d9777f;
-  --cat-housing: #7fb07f;
-  --cat-utilities: #c880ae;
-  --cat-education: #e3a05c;
-  --cat-travel: #86c3e3;
+  --cat-food: #e8894a;
+  --cat-drink: #3f8fd8;
+  --cat-transport: #a8c24a;
+  --cat-supplies: #b3a6f5;
+  --cat-clothes: #9a6cc8;
+  --cat-gift: #f0d264;
+  --cat-maintenance: #a8866a;
+  --cat-entertainment: #25a08c;
+  --cat-health: #e4606c;
+  --cat-housing: #7fdc9c;
+  --cat-utilities: #e384bd;
+  --cat-education: #f5b895;
+  --cat-travel: #7fd3ee;
   --cat-other: #9aa0ad;
   --expenses-stripe-width: 4px;
   --expenses-donut-width: 16;
