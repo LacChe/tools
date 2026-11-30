@@ -67,8 +67,8 @@
   --cycle-between-1: #4F9FD0;
   --cycle-between-2: #46B3B4;
   --cycle-mid: #62BC7E;
-  --cycle-pain: #4B1766;      /* pain on bleeding days */
-  --cycle-pain-off: #0F3550;  /* pain on other days: stays blue */
+  --cycle-pain: #9436C9;      /* pain on bleeding days */
+  --cycle-pain-off: #2F45B0;  /* pain on other days: stays blue */
   --cycle-focus-width: 3;
   --cycle-future-width: 2;
   --cycle-future-opacity: 0.5;
