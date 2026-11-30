@@ -1,5 +1,6 @@
 /* Structure only. The look is variables; theme.css overrides them. */
 :root {
+  color-scheme: dark; /* the browser draws its own controls dark too */
   --bg: #0d0f14;
   --bg2: #14171e;
   --surface: #161a22;

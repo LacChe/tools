@@ -1,90 +1,9 @@
-/* Themes redefine the variables from base.css and the per-app blocks below. */
-:root[data-app="exercise"] { --accent: var(--accent-2); }
+/* One block per app is its default theme. A named theme is one more block that lists only what differs:
+     [data-app="cycle"][data-theme="<name>"] { --accent: ...; }
+   It can redefine anything from base.css or the app's default block. shared/theme.js sets data-theme.
+   The selectors have no :root, so the hub can apply an app's theme to that app's tile icon. */
 
-/* Cycle day colours, read through tools/cycle/colors.js. */
-:root[data-app="cycle"] {
-  --cycle-bleed: #EE6C85;
-  --cycle-near: #5B82D6;
-  --cycle-between-1: #4F9FD0;
-  --cycle-between-2: #46B3B4;
-  --cycle-mid: #62BC7E;
-  --cycle-pain: #4B1766;      /* pain on bleeding days */
-  --cycle-pain-off: #0F3550;  /* pain on other days: stays blue */
-}
-
-/* Macro colors, read as var(--macro-<name>) by the nutrition views. A theme redefines these. */
-:root[data-app="nutrition"] {
-  --macro-protein: #62a8ea;
-  --macro-fat: #e8925a;
-  --macro-carbs: #7fc47f;
-  --macro-kcal: #c99ae0;
-  /* Bottom sheets: lighter than the page, with darker fields, so fields stand out. */
-  --sheet-bg: #2a3140;
-  --sheet-scrim: rgba(2, 3, 5, 0.86);
-  --field-bg: #10131a;
-  --field-border: #7b849a;
-}
-
-/* Expense type colors: one token per category slug (--cat-<slug>), read through catColor() in tools/expenses/common.js.
-   A slug with no token here falls back to --muted. A theme redefines these. */
-:root[data-app="expenses"] {
-  --cat-food: #d9896a;
-  --cat-drink: #6f9fc9;
-  --cat-transport: #9bb872;
-  --cat-supplies: #8f9ad6;
-  --cat-clothes: #bb88c6;
-  --cat-gift: #d3b65f;
-  --cat-maintenance: #a89a8a;
-  --cat-entertainment: #5fb8b0;
-  --cat-health: #d9777f;
-  --cat-housing: #7fb07f;
-  --cat-utilities: #c880ae;
-  --cat-education: #e3a05c;
-  --cat-travel: #86c3e3;
-  --cat-other: #9aa0ad;
-}
-
-/* cycle: look and feel only this app uses. */
-:root[data-app="cycle"] {
-  --cycle-focus-width: 3;
-  --cycle-future-width: 2;
-  --cycle-future-opacity: 0.5;
-  --cycle-expected-width: 2.5;
-  --cycle-disabled-opacity: 0.3;
-}
-
-/* exercise: look and feel only this app uses. */
-:root[data-app="exercise"] {
-  --exercise-archived-opacity: 0.6;
-  --exercise-disabled-label-opacity: 0.4;
-  --exercise-warmup-opacity: 0.7;
-  --exercise-disabled-opacity: 0.35;
-  --exercise-grid-width: 1;
-  --exercise-line-width: 2;
-  --exercise-dot-width: 2;
-  --exercise-focus-width: 3;
-}
-
-/* expenses: look and feel only this app uses. */
-:root[data-app="expenses"] {
-  --expenses-stripe-width: 4px;
-  --expenses-donut-width: 16;
-  --expenses-dim-opacity: 0.35;
-}
-
-/* nutrition: look and feel only this app uses. */
-:root[data-app="nutrition"] {
-  --nutrition-line-width: 1.5;
-  --nutrition-kcal-line-width: 3;
-  --nutrition-weight-line-width: 2;
-  --nutrition-guide-width: 1;
-  --nutrition-guide-dash: 3 3;
-  --nutrition-grid-width: 1;
-  --nutrition-disabled-opacity: 0.4;
-}
-
-/* wachter: look and feel only this app uses. */
-:root[data-app="wachter"] {
+[data-app="wachter"] {
   --wachter-edge-opacity: 0.7;
   --wachter-optional-opacity: 0.5;
   --wachter-optional-dash: 4 5;
@@ -100,4 +19,73 @@
   --wachter-node-active-border-width: 2.2px;
   --wachter-label-tracking: 0.1em;
   --wachter-heading-tracking: 0.02em;
+}
+
+[data-app="expenses"] {
+  /* One color per category slug (--cat-<slug>), read through catColor(); a slug without one uses --muted. */
+  --cat-food: #d9896a;
+  --cat-drink: #6f9fc9;
+  --cat-transport: #9bb872;
+  --cat-supplies: #8f9ad6;
+  --cat-clothes: #bb88c6;
+  --cat-gift: #d3b65f;
+  --cat-maintenance: #a89a8a;
+  --cat-entertainment: #5fb8b0;
+  --cat-health: #d9777f;
+  --cat-housing: #7fb07f;
+  --cat-utilities: #c880ae;
+  --cat-education: #e3a05c;
+  --cat-travel: #86c3e3;
+  --cat-other: #9aa0ad;
+  --expenses-stripe-width: 4px;
+  --expenses-donut-width: 16;
+  --expenses-dim-opacity: 0.35;
+}
+
+[data-app="exercise"] {
+  --accent: var(--accent-2);
+  --exercise-archived-opacity: 0.6;
+  --exercise-disabled-label-opacity: 0.4;
+  --exercise-warmup-opacity: 0.7;
+  --exercise-disabled-opacity: 0.35;
+  --exercise-grid-width: 1;
+  --exercise-line-width: 2;
+  --exercise-dot-width: 2;
+  --exercise-focus-width: 3;
+}
+
+[data-app="cycle"] {
+  /* Cycle day colours, read through tools/cycle/colors.js. */
+  --cycle-bleed: #EE6C85;
+  --cycle-near: #5B82D6;
+  --cycle-between-1: #4F9FD0;
+  --cycle-between-2: #46B3B4;
+  --cycle-mid: #62BC7E;
+  --cycle-pain: #4B1766;      /* pain on bleeding days */
+  --cycle-pain-off: #0F3550;  /* pain on other days: stays blue */
+  --cycle-focus-width: 3;
+  --cycle-future-width: 2;
+  --cycle-future-opacity: 0.5;
+  --cycle-expected-width: 2.5;
+  --cycle-disabled-opacity: 0.3;
+}
+
+[data-app="nutrition"] {
+  /* Macro colors, read as var(--macro-<name>). The sheet tokens make bottom sheets lighter than the page. */
+  --macro-protein: #62a8ea;
+  --macro-fat: #e8925a;
+  --macro-carbs: #7fc47f;
+  --macro-kcal: #c99ae0;
+  /* Bottom sheets: lighter than the page, with darker fields, so fields stand out. */
+  --sheet-bg: #2a3140;
+  --sheet-scrim: rgba(2, 3, 5, 0.86);
+  --field-bg: #10131a;
+  --field-border: #7b849a;
+  --nutrition-line-width: 1.5;
+  --nutrition-kcal-line-width: 3;
+  --nutrition-weight-line-width: 2;
+  --nutrition-guide-width: 1;
+  --nutrition-guide-dash: 3 3;
+  --nutrition-grid-width: 1;
+  --nutrition-disabled-opacity: 0.4;
 }
