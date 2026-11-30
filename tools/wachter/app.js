@@ -3,8 +3,16 @@ import { t, getLang, applyStatic } from "./i18n.js";
 import { safeFragment } from "./sanitize.js";
 
 const NS = "http://www.w3.org/2000/svg";
-const COLOR = { wf: "var(--accent)", sw: "var(--accent-2)" };
-const BOOK_KEY = { wf: "bookWf", sw: "bookSw" };
+// The books, in legend order. The nth book is drawn in --book-<n> (theme.css, which has spare slots).
+// A new book needs a line here, its two strings in i18n.js and the database check on wachter_items.book.
+const BOOKS = {
+  wf: { name: "bookWf", legend: "legendWF" },
+  sw: { name: "bookSw", legend: "legendSW" },
+};
+const bookColor = (id) => {
+  const n = Object.keys(BOOKS).indexOf(id) + 1;
+  return n ? `var(--book-${n}, var(--muted))` : "var(--muted)";
+};
 
 // Layout: a node's centre is at (X0 + col * COL_W, Y0 + row * ROW_H). The canvas is at least the size of the
 // original layout and grows if the data reaches further, so a new column or row is never cut off.
@@ -17,6 +25,18 @@ let selectedEdge = null;
 const byId = new Map();
 const $ = (id) => document.getElementById(id);
 const field = (r, name) => r[`${name}_${getLang()}`];
+
+// Legend entries for the books go before the line styles.
+document.querySelector(".legend").prepend(...Object.entries(BOOKS).map(([id, book]) => {
+  const item = document.createElement("div");
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  dot.style.background = bookColor(id);
+  const name = document.createElement("span");
+  name.dataset.i18n = book.legend;
+  item.append(dot, name);
+  return item;
+}));
 
 applyStatic(); // so "Loading…" and the title are already in the saved language
 await requireAuth();
@@ -74,7 +94,7 @@ for (const l of links) {
   const line = document.createElementNS(NS, "path");
   line.setAttribute("class", "edge-line");
   line.setAttribute("d", d);
-  line.style.stroke = COLOR[a.book] ?? "var(--muted)";
+  line.style.stroke = bookColor(a.book);
   const optional = l.kind === "optional";
   if (optional) line.classList.add("optional");
   g.append(hit, line);
@@ -91,7 +111,7 @@ for (const r of ex.data) {
   el.setAttribute("role", "button");
   el.style.left = p.x + "px";
   el.style.top = p.y + "px";
-  el.style.setProperty("--node-accent", COLOR[r.book] ?? "var(--muted)");
+  el.style.setProperty("--node-accent", bookColor(r.book));
   const num = document.createElement("span");
   num.className = "node-num";
   num.textContent = r.id;
@@ -108,7 +128,7 @@ const panelBody = $("panelBody");
 
 function renderPanel(id) {
   const r = byId.get(Number(id));
-  panelBook.textContent = BOOK_KEY[r.book] ? t(BOOK_KEY[r.book]) : r.book;
+  panelBook.textContent = BOOKS[r.book] ? t(BOOKS[r.book].name) : r.book;
   panelTitle.textContent = field(r, "title");
   // The body is HTML from the database; only known-safe tags and attributes get through (see sanitize.js).
   panelBody.replaceChildren(safeFragment(field(r, "body")));

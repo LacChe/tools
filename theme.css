@@ -4,6 +4,25 @@
    The selectors have no :root, so the hub can apply an app's theme to that app's tile icon. */
 
 [data-app="wachter"] {
+  --bg: #100e16;
+  --bg2: #191622;
+  --surface: #1c1926;
+  --surface-hover: #2a2538;
+  --border: #37314a;
+  --accent: #e8b64c;
+  --accent-2: #52b7d4;
+  --on-accent: #100e16;
+  --panel-bg-top: #201c2c;
+  --panel-bg-bottom: #14121c;
+  --panel-border: #3d3752;
+  --surface-2: #242031;
+  /* One color per book, in the order of BOOKS in tools/wachter/app.js; 3 to 6 are spare. */
+  --book-1: #e8b64c;
+  --book-2: #52b7d4;
+  --book-3: #e8806f;
+  --book-4: #8fcb7a;
+  --book-5: #b79cf0;
+  --book-6: #e58bbd;
   --wachter-edge-opacity: 0.7;
   --wachter-optional-opacity: 0.5;
   --wachter-optional-dash: 4 5;
