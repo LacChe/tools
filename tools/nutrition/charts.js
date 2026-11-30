@@ -26,7 +26,9 @@ const frame = (height, count, lo, hi, ticks) => {
 };
 
 const dot = (cx, cy, r, color) => {
-  const c = svg("circle", { cx, cy, r });
+  const c = svg("circle", { cx, cy });
+  if (typeof r === "number") c.setAttribute("r", r);
+  else c.style.r = r;
   c.style.fill = color;
   return c;
 };
@@ -36,10 +38,11 @@ const drawLine = (root, points, color, width) => {
   let run = [];
   for (const p of [...points, null]) {
     if (p) { run.push(p); continue; }
-    if (run.length === 1) root.append(dot(...run[0], width + 0.5, color));
+    if (run.length === 1) root.append(dot(...run[0], `calc(var(${width}) * 1px + 0.5px)`, color));
     if (run.length > 1) {
-      const line = svg("polyline", { points: run.join(" "), fill: "none", "stroke-width": width, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      const line = svg("polyline", { points: run.join(" "), fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round" });
       line.style.stroke = color;
+      line.style.strokeWidth = `var(${width})`;
       root.append(line);
     }
     run = [];
@@ -53,7 +56,7 @@ const labelRow = (texts) => {
   return row;
 };
 
-// series: [{ values: (ratio | null)[], color, width }], 1 = 100% of goal. Values above `max` are clipped to it.
+// series: [{ values: (ratio | null)[], color, width }] (width: name of a CSS variable), 1 = 100% of goal. Values above `max` are clipped to it.
 export const percentChart = (node, { count, series, labels, max = 1.5 }) => {
   const { root, x, y } = frame(200, count, 0, max * 100, [0, 50, 100, 150]);
   root.append(svg("line", { x1: LEFT, x2: W - RIGHT, y1: y(100), y2: y(100), class: "guide" }));
@@ -72,6 +75,6 @@ export const weightChart = (node, { count, points, labels }) => {
   const { root, x, y } = frame(100, count, lo, hi, [...new Set([lo, hi])]);
   for (const p of points) root.append(dot(x(p.x), y(p.value), 2.5, "var(--muted)"));
   const line = points.map((p) => [x(p.x), y(p.trend)]);
-  if (line.length > 1) drawLine(root, line, "var(--text)", 2); // one point already has its dot
+  if (line.length > 1) drawLine(root, line, "var(--text)", "--nutrition-weight-line-width"); // one point already has its dot
   node.replaceChildren(root, labelRow(labels));
 };

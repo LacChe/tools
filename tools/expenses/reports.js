@@ -120,7 +120,6 @@ const drawDonut = (pos, posSum) => {
   track.setAttribute("cy", "60");
   track.setAttribute("r", String(R));
   track.setAttribute("fill", "none");
-  track.setAttribute("stroke-width", "16");
   track.style.stroke = "var(--surface)";
   svg.append(track);
   // Gap between slices: exactly 1 screen pixel (viewBox is 120 units wide).
@@ -135,7 +134,6 @@ const drawDonut = (pos, posSum) => {
     c.setAttribute("cy", "60");
     c.setAttribute("r", String(R));
     c.setAttribute("fill", "none");
-    c.setAttribute("stroke-width", "16");
     c.setAttribute("transform", "rotate(-90 60 60)");
     c.setAttribute("stroke-dasharray", `${Math.max(len - gap, 0.01)} ${C}`);
     c.setAttribute("stroke-dashoffset", String(-acc));

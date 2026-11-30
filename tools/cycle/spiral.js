@@ -83,7 +83,7 @@ export function renderSpiral(box, entries, today, onPick) {
     const outer = (day) => thickness * (1 - 0.5 * faded(day));
     const shape = band(step, k - 0.5, k + 0.5, outer, { inset: entry ? 0 : 1.25 });
     const path = add(shape, { class: "day", "data-date": date, tabindex: 0, role: "button", "aria-label": shortDate(date) },
-      entry ? { fill: color } : { fill: `color-mix(in srgb, ${color} 48%, transparent)`, stroke: color, strokeWidth: "2.5" });
+      entry ? { fill: color } : { fill: `color-mix(in srgb, ${color} 48%, transparent)`, stroke: color, strokeWidth: "var(--cycle-expected-width)" });
     path.style.opacity = String(1 - 0.95 * faded(k));
     path.addEventListener("click", () => onPick(date));
     path.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(date); } });

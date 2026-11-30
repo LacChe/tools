@@ -1,4 +1,4 @@
-/* Placeholder for the future theme overlay: redefine the variables from base.css here. */
+/* Themes redefine the variables from base.css and the per-app blocks below. */
 :root[data-app="exercise"] { --accent: var(--accent-2); }
 
 /* Cycle day colours, read through tools/cycle/colors.js. */
@@ -42,4 +42,62 @@
   --cat-education: #e3a05c;
   --cat-travel: #86c3e3;
   --cat-other: #9aa0ad;
+}
+
+/* cycle: look and feel only this app uses. */
+:root[data-app="cycle"] {
+  --cycle-focus-width: 3;
+  --cycle-future-width: 2;
+  --cycle-future-opacity: 0.5;
+  --cycle-expected-width: 2.5;
+  --cycle-disabled-opacity: 0.3;
+}
+
+/* exercise: look and feel only this app uses. */
+:root[data-app="exercise"] {
+  --exercise-archived-opacity: 0.6;
+  --exercise-disabled-label-opacity: 0.4;
+  --exercise-warmup-opacity: 0.7;
+  --exercise-disabled-opacity: 0.35;
+  --exercise-grid-width: 1;
+  --exercise-line-width: 2;
+  --exercise-dot-width: 2;
+  --exercise-focus-width: 3;
+}
+
+/* expenses: look and feel only this app uses. */
+:root[data-app="expenses"] {
+  --expenses-stripe-width: 4px;
+  --expenses-donut-width: 16;
+  --expenses-dim-opacity: 0.35;
+}
+
+/* nutrition: look and feel only this app uses. */
+:root[data-app="nutrition"] {
+  --nutrition-line-width: 1.5;
+  --nutrition-kcal-line-width: 3;
+  --nutrition-weight-line-width: 2;
+  --nutrition-guide-width: 1;
+  --nutrition-guide-dash: 3 3;
+  --nutrition-grid-width: 1;
+  --nutrition-disabled-opacity: 0.4;
+}
+
+/* wachter: look and feel only this app uses. */
+:root[data-app="wachter"] {
+  --wachter-edge-opacity: 0.7;
+  --wachter-optional-opacity: 0.5;
+  --wachter-optional-dash: 4 5;
+  --wachter-title-tracking: 0.03em;
+  --wachter-node-border-width: 1.6px;
+  --wachter-edge-hit-width: 14;
+  --wachter-edge-width: 1.8;
+  --wachter-dim-opacity: 0.08;
+  --wachter-edge-selected-width: 3.4;
+  --wachter-edge-glow: drop-shadow(0 0 5px color-mix(in srgb, var(--text) 55%, transparent));
+  --wachter-node-radius: 9px;
+  --wachter-node-glow: 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
+  --wachter-node-active-border-width: 2.2px;
+  --wachter-label-tracking: 0.1em;
+  --wachter-heading-tracking: 0.02em;
 }
