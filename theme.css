@@ -78,10 +78,11 @@
 
 [data-app="nutrition"] {
   /* Macro colors, read as var(--macro-<name>). The sheet tokens make bottom sheets lighter than the page. */
+  --accent: #e8e0c8; /* cream, so only the macros are strong colors */
   --macro-protein: #62a8ea;
   --macro-fat: #e8925a;
   --macro-carbs: #7fc47f;
-  --macro-kcal: #c99ae0;
+  --macro-kcal: #e087cf;
   /* Bottom sheets: lighter than the page, with darker fields, so fields stand out. */
   --sheet-bg: #2a3140;
   --sheet-scrim: rgba(2, 3, 5, 0.86);
