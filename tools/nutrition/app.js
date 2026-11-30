@@ -5,7 +5,7 @@ import { createStore } from "./store.js?v=6";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=3";
 import { mount as mountDay } from "./day.js?v=6";
-import { mount as mountTrends } from "./trends.js?v=5";
+import { mount as mountTrends } from "./trends.js?v=6";
 import { today } from "../../shared/dates.js";
 
 applyStatic();

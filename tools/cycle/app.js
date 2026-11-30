@@ -4,7 +4,7 @@ import { t, getLang, applyStatic } from "./i18n.js?v=6";
 import { createStore } from "./store.js?v=1";
 import { createEditor } from "./editor.js?v=7";
 import { renderDetails } from "./details.js?v=6";
-import { renderSpiral } from "./spiral.js?v=6";
+import { renderSpiral } from "./spiral.js?v=7";
 import { addDays, parseISO, today } from "../../shared/dates.js";
 
 applyStatic();

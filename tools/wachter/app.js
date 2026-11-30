@@ -76,8 +76,7 @@ for (const l of links) {
   line.setAttribute("d", d);
   line.style.stroke = COLOR[a.book] ?? "var(--muted)";
   const optional = l.kind === "optional";
-  line.setAttribute("opacity", optional ? "0.5" : "0.7");
-  if (optional) line.setAttribute("stroke-dasharray", "4 5");
+  if (optional) line.classList.add("optional");
   g.append(hit, line);
   svg.append(g);
 }

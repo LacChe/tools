@@ -2,7 +2,7 @@
 // Gets the store through ctx; must not import the store or any other view.
 import { displayWeight } from "./units.js?v=2";
 import { lastDays, daysBetween, dailyPercent, weightTrend } from "./stats.js?v=5";
-import { percentChart, weightChart } from "./charts.js?v=2";
+import { percentChart, weightChart } from "./charts.js?v=3";
 import { drawCalendar } from "./calendar.js?v=3";
 import { getLang } from "./i18n.js?v=9";
 import { el } from "./fields.js?v=3";
@@ -64,7 +64,7 @@ export function mount(root, ctx) {
       count: dates.length,
       labels: dateLabels(dates),
       series: KEYS.filter((k) => !hidden.has(k)).reverse().map((k) => ( // reversed: calories is drawn on top
-        { values: percents.map((d) => d.percent?.[k] ?? null), color: `var(--macro-${k})`, width: k === "kcal" ? 3 : 1.5 })),
+        { values: percents.map((d) => d.percent?.[k] ?? null), color: `var(--macro-${k})`, width: k === "kcal" ? "--nutrition-kcal-line-width" : "--nutrition-line-width" })),
     });
   }
 
