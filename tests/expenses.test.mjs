@@ -43,8 +43,8 @@ test("E4.3 no entries gives nothing to chart", () => {
   assert.deepEqual(reportTotals([]).list, []);
 });
 
-test("E4.4 the default period is the past 30 days, including today", () => {
-  assert.deepEqual(defaultRange(new Date(2026, 11, 1)), { from: "2026-11-02", to: "2026-12-01" });
+test("E4.4 the default period is one calendar month back, up to today", () => {
+  assert.deepEqual(defaultRange(new Date(2026, 11, 1)), { from: "2026-11-01", to: "2026-12-01" });
 });
 
 test("E4.6 total is 40, and transport has a segment: food 75%, transport 25%", () => {
