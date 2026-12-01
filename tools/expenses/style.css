@@ -54,6 +54,7 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
   fill: none; stroke-width: var(--expenses-donut-width); cursor: pointer;
   transform: rotate(-90deg); transform-origin: 60px 60px; transition: opacity var(--motion-fast);
 }
+.donut-slice.neg { stroke-opacity: var(--expenses-neg-opacity); } /* a negative net (refund): shaded, not solid */
 .donut-slice.dim { opacity: var(--expenses-dim-opacity); }
 #typeList .row[hidden] { display: none; }
 #typeList .detail { margin: 0 0 calc(10px * var(--space-scale)) calc(16px * var(--space-scale)); }

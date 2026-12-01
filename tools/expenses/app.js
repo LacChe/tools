@@ -2,7 +2,7 @@ import { sb, requireAuth } from "../../auth.js";
 import { today } from "../../shared/dates.js";
 import { fmt, money, catColor } from "./common.js";
 import { t, applyStatic, catName, curName } from "./i18n.js";
-import { parseAmount, pickCurrency, groupByDay, daySums } from "./logic.js?v=1";
+import { parseAmount, pickCurrency, groupByDay, daySums, isFutureDate, isZero } from "./logic.js?v=2";
 
 applyStatic();
 await requireAuth();
@@ -95,6 +95,7 @@ const fillSelects = () => {
 };
 fillSelects();
 $("fDate").value = today();
+$("fDate").max = today();
 $("fCurrency").value = defaultCurrency;
 
 // List ------------------------------------------------------------------
@@ -249,6 +250,7 @@ $("addForm").addEventListener("submit", async (e) => {
   ok.textContent = "";
   const category = $("fCategory").value;
   if (!category) { err.textContent = t("chooseType"); return; }
+  if (isFutureDate($("fDate").value, today())) { err.textContent = t("futureDate"); return; }
   const a = parseAmount($("fAmount").value);
   if (a.error) { err.textContent = t(a.error); return; }
   const currency = $("fCurrency").value;
@@ -263,7 +265,14 @@ $("addForm").addEventListener("submit", async (e) => {
   ok.textContent = t("added", { amt: fmt(a.value), cur: currency, cat: lab(category) });
   clearTimeout(okTimer);
   okTimer = setTimeout(() => { ok.textContent = ""; }, 3000);
-  await applyUpsert(Array.isArray(data) ? data[0] : data);
+  let row = Array.isArray(data) ? data[0] : data;
+  if (row && isZero(row.amount)) { // the entry now adds up to zero: it disappears
+    await sb.from("expenses_entries").delete().eq("id", row.id);
+    entries = entries.filter((x) => x.id !== row.id);
+    row = null;
+    render();
+    updateEnd();
+  } else await applyUpsert(row);
   changed();
 });
 
@@ -289,13 +298,16 @@ $("editForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const err = $("editError");
   err.textContent = "";
-  const a = parseAmount($("eAmount").value);
+  const a = parseAmount($("eAmount").value, { allowZero: true });
   if (a.error) { err.textContent = t(a.error); return; }
   $("saveBtn").disabled = true;
-  const { error } = await sb.from("expenses_entries").update({ amount: a.value }).eq("id", editing.id);
+  const { error } = a.value === 0
+    ? await sb.from("expenses_entries").delete().eq("id", editing.id) // zero: the row disappears
+    : await sb.from("expenses_entries").update({ amount: a.value }).eq("id", editing.id);
   $("saveBtn").disabled = false;
   if (error) { err.textContent = error.message; return; }
   closeAll();
+  if (a.value === 0) entries = entries.filter((x) => x.id !== editing.id);
   editing.amount = a.value;
   render();
   updateEnd();

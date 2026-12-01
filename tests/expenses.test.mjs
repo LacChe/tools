@@ -2,7 +2,7 @@
 // Expected results come from the confirmed examples (IDs) in the user stories doc, not from the code.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAmount, pickCurrency, groupByDay, daySums, defaultRange, reportTotals } from "../tools/expenses/logic.js";
+import { parseAmount, pickCurrency, groupByDay, daySums, defaultRange, reportTotals, isFutureDate, isZero } from "../tools/expenses/logic.js";
 
 const e = (category, amount, entry_date = "2026-12-01", currency = "CNY") => ({ category, amount, entry_date, currency });
 const order = new Map([["food", 1], ["transport", 2]]);
@@ -36,7 +36,7 @@ test("E3.2 a day has a separate net per currency, unconverted", () => {
 test("E4.1 total 100, food 60% listed above transport 40%", () => {
   const r = reportTotals([e("transport", 40), e("food", 60)]);
   assert.equal(r.net, 100);
-  assert.deepEqual(r.pos.map(([c, v]) => [c, v / r.posSum]), [["food", 0.6], ["transport", 0.4]]);
+  assert.deepEqual(r.slices.map(([c, v]) => [c, v / r.absSum]), [["food", 0.6], ["transport", 0.4]]);
 });
 
 test("E4.3 no entries gives nothing to chart", () => {
@@ -50,6 +50,30 @@ test("E4.4 the default period is one calendar month back, up to today", () => {
 test("E4.6 total is 40, and transport has a segment: food 75%, transport 25%", () => {
   const r = reportTotals([e("food", 60), e("transport", -20)]);
   assert.equal(r.net, 40);
-  // The donut draws its segments from `pos`, sized against `posSum`.
-  assert.deepEqual(r.pos.map(([c, v]) => [c, Math.abs(v) / r.posSum]), [["food", 0.75], ["transport", 0.25]]);
+  // The donut draws every slice, sized by amount ignoring sign; negative ones are shaded.
+  assert.deepEqual(r.slices.map(([c, v]) => [c, Math.abs(v) / r.absSum]), [["food", 0.75], ["transport", 0.25]]);
+  assert.deepEqual(r.slices.map(([, v]) => v < 0), [false, true]);
+});
+
+test("E1.8 a date after today is not allowed", () => {
+  assert.equal(isFutureDate("2026-12-02", "2026-12-01"), true);
+  assert.equal(isFutureDate("2026-12-01", "2026-12-01"), false);
+  assert.equal(isFutureDate("2026-11-30", "2026-12-01"), false);
+});
+
+test("E2.4 an edit to 0 is accepted, and a zero row is recognised so it can disappear", () => {
+  assert.deepEqual(parseAmount("0", { allowZero: true }), { value: 0 });
+  assert.equal(isZero(0), true);
+  assert.equal(isZero("0.00"), true);
+  assert.equal(isZero(0.01), false);
+});
+
+test("E3.3 food 50 plus food -50 adds up to a row that is not listed", () => {
+  assert.deepEqual(groupByDay([e("food", 0), e("transport", 3)], order).map((d) => d.rows.map((r) => r.category)), [["transport"]]);
+  assert.deepEqual(groupByDay([e("food", 0)], order), []);
+});
+
+test("E3.5 a negative amount is listed", () => {
+  const [day] = groupByDay([e("transport", -20)], order);
+  assert.equal(day.rows[0].amount, -20);
 });

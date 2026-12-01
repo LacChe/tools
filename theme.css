@@ -59,6 +59,7 @@
   --expenses-stripe-width: 4px;
   --expenses-donut-width: 16;
   --expenses-dim-opacity: 0.35;
+  --expenses-neg-opacity: 0.45;
 }
 
 [data-app="exercise"] {
