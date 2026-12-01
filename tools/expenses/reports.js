@@ -1,7 +1,8 @@
 import { sb, requireAuth } from "../../auth.js";
 import { pad, localISO, parseISO } from "../../shared/dates.js";
-import { monthBack, money, catColor } from "./common.js";
+import { money, catColor } from "./common.js";
 import { t, catName } from "./i18n.js";
+import { pickCurrency, defaultRange, reportTotals } from "./logic.js?v=2";
 
 await requireAuth();
 const $ = (id) => document.getElementById(id);
@@ -24,10 +25,7 @@ const currencies = cur.data;
 const catBySlug = new Map(cat.data.map((c) => [c.slug, c]));
 const lab = (slug) => (catBySlug.has(slug) ? catName(catBySlug.get(slug)) : slug);
 const catOrder = new Map(cat.data.map((c) => [c.slug, c.sort_order]));
-const defaultCurrency =
-  set.data && currencies.some((c) => c.code === set.data.default_currency)
-    ? set.data.default_currency
-    : currencies[0]?.code;
+const defaultCurrency = pickCurrency(set.data?.default_currency, currencies);
 
 for (const c of currencies) {
   const o = document.createElement("option");
@@ -36,9 +34,9 @@ for (const c of currencies) {
   $("rCurrency").append(o);
 }
 $("rCurrency").value = defaultCurrency;
-const now = new Date();
-$("rTo").value = localISO(now);
-$("rFrom").value = localISO(monthBack(now));
+const range = defaultRange(new Date());
+$("rTo").value = range.to;
+$("rFrom").value = range.from;
 
 // Data ------------------------------------------------------------------
 // The API returns at most 1000 rows per request, so read the range in pages.
@@ -58,7 +56,7 @@ const fetchRange = async (from, to, currency) => {
 const SVG = "http://www.w3.org/2000/svg";
 const R = 48;
 const C = 2 * Math.PI * R;
-let view = null; // what is on screen: nets, posSum, net, currency
+let view = null; // what is on screen: nets, absSum, net, currency
 let selected = null;
 
 const pctText = (p) => (p >= 10 ? `${Math.round(p)}%` : `${Math.round(p * 10) / 10}%`);
@@ -79,7 +77,7 @@ const paintSelection = () => {
   if (selected && v !== undefined) {
     $("donutAmt").textContent = money(v, view.currency);
     $("donutSub").textContent = lab(selected) +
-      (v > 0 && view.posSum > 0 ? ` · ${pctText((v / view.posSum) * 100)}` : "");
+      (view.absSum > 0 ? ` · ${pctText((Math.abs(v) / view.absSum) * 100)}` : "");
   } else {
     $("donutAmt").textContent = money(view.net, view.currency);
     $("donutSub").textContent = "";
@@ -111,7 +109,7 @@ const drawDetail = (slug) => {
 };
 const select = (slug) => { selected = selected === slug ? null : slug; paintSelection(); };
 
-const drawDonut = (pos, posSum) => {
+const drawDonut = (slices, absSum) => {
   const svg = $("donut");
   svg.replaceChildren();
   const track = document.createElementNS(SVG, "circle");
@@ -124,12 +122,12 @@ const drawDonut = (pos, posSum) => {
   svg.append(track);
   // Gap between slices: exactly 1 screen pixel (viewBox is 120 units wide).
   const px = 120 / (svg.getBoundingClientRect().width || 120);
-  const gap = pos.length > 1 ? px : 0;
+  const gap = slices.length > 1 ? px : 0;
   let acc = 0;
-  for (const [slug, v] of pos) {
-    const len = (v / posSum) * C;
+  for (const [slug, v] of slices) {
+    const len = (Math.abs(v) / absSum) * C;
     const c = document.createElementNS(SVG, "circle");
-    c.setAttribute("class", "donut-slice");
+    c.setAttribute("class", v < 0 ? "donut-slice neg" : "donut-slice");
     c.setAttribute("cx", "60");
     c.setAttribute("cy", "60");
     c.setAttribute("r", String(R));
@@ -145,10 +143,10 @@ const drawDonut = (pos, posSum) => {
   }
 };
 
-const drawList = (pos, neg, posSum, currency) => {
+const drawList = (slices, absSum, currency) => {
   const list = $("typeList");
   list.replaceChildren();
-  for (const [slug, v] of [...pos, ...neg]) {
+  for (const [slug, v] of slices) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "row";
@@ -158,10 +156,10 @@ const drawList = (pos, neg, posSum, currency) => {
     l.textContent = lab(slug);
     const r = document.createElement("span");
     r.className = "amt";
-    if (v > 0 && posSum > 0) {
+    if (absSum > 0) {
       const p = document.createElement("span");
       p.className = "pct";
-      p.textContent = pctText((v / posSum) * 100);
+      p.textContent = pctText((Math.abs(v) / absSum) * 100);
       r.append(p);
     }
     r.append(document.createTextNode(money(v, currency)));
@@ -236,22 +234,15 @@ const drawTrend = (rows, from, to, currency) => {
 let last = null; // last drawn data, kept so a language change can redraw without refetching
 const draw = (rows, from, to, currency) => {
   last = [rows, from, to, currency];
-  const nets = new Map();
-  for (const r of rows) nets.set(r.category, (nets.get(r.category) ?? 0) + Number(r.amount));
-  const list = [...nets].filter(([, v]) => Math.abs(v) >= 0.005);
+  const { nets, list, slices, absSum, net } = reportTotals(rows);
   $("reportEmpty").hidden = list.length > 0;
   $("reportBody").hidden = list.length === 0;
   // Keep the selection across redraws (edit, delete, language) while that type is still in the range.
   if (!list.some(([slug]) => slug === selected)) selected = null;
   if (!list.length) { view = null; return; }
-  // Slices are the positive nets; a type with a negative net (refunds) is listed but has no slice.
-  const pos = list.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  const neg = list.filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]);
-  const posSum = pos.reduce((a, [, v]) => a + v, 0);
-  const net = list.reduce((a, [, v]) => a + v, 0);
-  view = { nets, posSum, net, currency, rows };
-  drawDonut(pos, posSum);
-  drawList(pos, neg, posSum, currency);
+  view = { nets, absSum, net, currency, rows };
+  drawDonut(slices, absSum);
+  drawList(slices, absSum, currency);
   drawTrend(rows, from, to, currency);
   paintSelection();
 };
