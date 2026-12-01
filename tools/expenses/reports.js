@@ -1,7 +1,8 @@
 import { sb, requireAuth } from "../../auth.js";
 import { pad, localISO, parseISO } from "../../shared/dates.js";
-import { monthBack, money, catColor } from "./common.js";
+import { money, catColor } from "./common.js";
 import { t, catName } from "./i18n.js";
+import { pickCurrency, defaultRange, reportTotals } from "./logic.js?v=1";
 
 await requireAuth();
 const $ = (id) => document.getElementById(id);
@@ -24,10 +25,7 @@ const currencies = cur.data;
 const catBySlug = new Map(cat.data.map((c) => [c.slug, c]));
 const lab = (slug) => (catBySlug.has(slug) ? catName(catBySlug.get(slug)) : slug);
 const catOrder = new Map(cat.data.map((c) => [c.slug, c.sort_order]));
-const defaultCurrency =
-  set.data && currencies.some((c) => c.code === set.data.default_currency)
-    ? set.data.default_currency
-    : currencies[0]?.code;
+const defaultCurrency = pickCurrency(set.data?.default_currency, currencies);
 
 for (const c of currencies) {
   const o = document.createElement("option");
@@ -36,9 +34,9 @@ for (const c of currencies) {
   $("rCurrency").append(o);
 }
 $("rCurrency").value = defaultCurrency;
-const now = new Date();
-$("rTo").value = localISO(now);
-$("rFrom").value = localISO(monthBack(now));
+const range = defaultRange(new Date());
+$("rTo").value = range.to;
+$("rFrom").value = range.from;
 
 // Data ------------------------------------------------------------------
 // The API returns at most 1000 rows per request, so read the range in pages.
@@ -236,19 +234,12 @@ const drawTrend = (rows, from, to, currency) => {
 let last = null; // last drawn data, kept so a language change can redraw without refetching
 const draw = (rows, from, to, currency) => {
   last = [rows, from, to, currency];
-  const nets = new Map();
-  for (const r of rows) nets.set(r.category, (nets.get(r.category) ?? 0) + Number(r.amount));
-  const list = [...nets].filter(([, v]) => Math.abs(v) >= 0.005);
+  const { nets, list, pos, neg, posSum, net } = reportTotals(rows);
   $("reportEmpty").hidden = list.length > 0;
   $("reportBody").hidden = list.length === 0;
   // Keep the selection across redraws (edit, delete, language) while that type is still in the range.
   if (!list.some(([slug]) => slug === selected)) selected = null;
   if (!list.length) { view = null; return; }
-  // Slices are the positive nets; a type with a negative net (refunds) is listed but has no slice.
-  const pos = list.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  const neg = list.filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]);
-  const posSum = pos.reduce((a, [, v]) => a + v, 0);
-  const net = list.reduce((a, [, v]) => a + v, 0);
   view = { nets, posSum, net, currency, rows };
   drawDonut(pos, posSum);
   drawList(pos, neg, posSum, currency);

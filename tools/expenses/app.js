@@ -2,6 +2,7 @@ import { sb, requireAuth } from "../../auth.js";
 import { today } from "../../shared/dates.js";
 import { fmt, money, catColor } from "./common.js";
 import { t, applyStatic, catName, curName } from "./i18n.js";
+import { parseAmount, pickCurrency, groupByDay, daySums } from "./logic.js?v=1";
 
 applyStatic();
 await requireAuth();
@@ -52,10 +53,7 @@ const catBySlug = new Map(categories.map((c) => [c.slug, c]));
 const lab = (slug) => (catBySlug.has(slug) ? catName(catBySlug.get(slug)) : slug);
 const catOrder = new Map(categories.map((c) => [c.slug, c.sort_order]));
 let entries = take(ent.data);
-let defaultCurrency =
-  set.data && currencies.some((c) => c.code === set.data.default_currency)
-    ? set.data.default_currency
-    : currencies[0]?.code;
+let defaultCurrency = pickCurrency(set.data?.default_currency, currencies);
 
 status.remove();
 $("app").hidden = false;
@@ -99,13 +97,6 @@ fillSelects();
 $("fDate").value = today();
 $("fCurrency").value = defaultCurrency;
 
-const parseAmount = (raw) => {
-  const v = Number(raw);
-  if (raw.trim() === "" || !Number.isFinite(v)) return { error: t("badAmount") };
-  if (Math.abs(v) >= 1e12) return { error: t("bigAmount") };
-  return { value: Math.round(v * 100) / 100 };
-};
-
 // List ------------------------------------------------------------------
 const render = () => {
   const list = $("list");
@@ -117,25 +108,10 @@ const render = () => {
     list.append(p);
     return;
   }
-  const days = new Map();
-  for (const e of entries) {
-    if (!days.has(e.entry_date)) days.set(e.entry_date, []);
-    days.get(e.entry_date).push(e);
-  }
-  const dates = [...days.keys()].sort().reverse();
-  for (const date of dates) {
+  for (const { date, rows } of groupByDay(entries, catOrder)) {
     const [y, m, d] = date.split("-").map(Number);
     const section = document.createElement("section");
     section.className = "day";
-    const rows = days.get(date).sort((a, b) => (catOrder.get(a.category) ?? 0) - (catOrder.get(b.category) ?? 0));
-
-    // Per currency: net amount per category (ratios across currencies would be meaningless).
-    const byCur = new Map();
-    for (const e of rows) {
-      if (!byCur.has(e.currency)) byCur.set(e.currency, new Map());
-      const perCat = byCur.get(e.currency);
-      perCat.set(e.category, (perCat.get(e.category) ?? 0) + Number(e.amount));
-    }
 
     const h = document.createElement("h2");
     h.className = "day-header";
@@ -144,10 +120,8 @@ const render = () => {
     label.textContent = `${date} · ${t("weekdays")[new Date(y, m - 1, d).getDay()]}`;
     const sums = document.createElement("span");
     sums.className = "day-sums";
-    for (const [currency, perCat] of byCur) {
-      const net = [...perCat.values()].reduce((a, v) => a + v, 0);
-      const segs = [...perCat].filter(([, v]) => Math.abs(v) >= 0.005);
-      const absSum = segs.reduce((a, [, v]) => a + Math.abs(v), 0);
+    // Per currency: ratios across currencies would be meaningless.
+    for (const { currency, net, segs, absSum } of daySums(rows)) {
       const sum = document.createElement("span");
       sum.className = "day-sum";
       if (absSum > 0) {
@@ -276,7 +250,7 @@ $("addForm").addEventListener("submit", async (e) => {
   const category = $("fCategory").value;
   if (!category) { err.textContent = t("chooseType"); return; }
   const a = parseAmount($("fAmount").value);
-  if (a.error) { err.textContent = a.error; return; }
+  if (a.error) { err.textContent = t(a.error); return; }
   const currency = $("fCurrency").value;
   const btn = $("addBtn");
   btn.disabled = true;
@@ -316,7 +290,7 @@ $("editForm").addEventListener("submit", async (ev) => {
   const err = $("editError");
   err.textContent = "";
   const a = parseAmount($("eAmount").value);
-  if (a.error) { err.textContent = a.error; return; }
+  if (a.error) { err.textContent = t(a.error); return; }
   $("saveBtn").disabled = true;
   const { error } = await sb.from("expenses_entries").update({ amount: a.value }).eq("id", editing.id);
   $("saveBtn").disabled = false;
