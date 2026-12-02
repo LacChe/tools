@@ -14,6 +14,7 @@ const STR = {
     footnote: "Loop-shaped dashed lines below a pair indicate a back-reference (e.g. Walking the Corridor ↔ The Fever Stone).",
     bookWf: "Weaving Fate",
     bookSw: "Six Ways",
+    bodyFail: "This entry could not be shown.",
   },
   zh: {
     title: "练习依赖关系图",
@@ -26,6 +27,7 @@ const STR = {
     footnote: "回环状虚线表示一种反向引用（例如「行于甬道」与「热病石」互相引用）。",
     bookWf: "编织命运",
     bookSw: "六合",
+    bodyFail: "无法显示此条目。",
   },
 };
 

@@ -1,6 +1,6 @@
 import { sb, requireAuth } from "../../auth.js";
 import { t, getLang, applyStatic } from "./i18n.js";
-import { safeFragment } from "./sanitize.js";
+import { safeFragment } from "./sanitize.js?v=2";
 
 const NS = "http://www.w3.org/2000/svg";
 // The books, in legend order. The nth book is drawn in --book-<n> (theme.css, which has spare slots).
@@ -131,7 +131,16 @@ function renderPanel(id) {
   panelBook.textContent = BOOKS[r.book] ? t(BOOKS[r.book].name) : r.book;
   panelTitle.textContent = field(r, "title");
   // The body is HTML from the database; only known-safe tags and attributes get through (see sanitize.js).
-  panelBody.replaceChildren(safeFragment(field(r, "body")));
+  // Anything unusable is stripped out by the sanitizer; if it fails outright, show a message instead of the body.
+  try {
+    panelBody.replaceChildren(safeFragment(field(r, "body")));
+  } catch (err) {
+    console.error("entry body failed", err);
+    const p = document.createElement("p");
+    p.className = "error";
+    p.textContent = t("bodyFail");
+    panelBody.replaceChildren(p);
+  }
 }
 
 // Everything that depends on the language and is not a plain [data-i18n] element.
