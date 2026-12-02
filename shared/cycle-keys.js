@@ -38,7 +38,15 @@ export async function loadKeys(userId) {
   const keys = await withStore("readonly", (s) => s.get("current"));
   return keys?.userId === userId ? keys : null;
 }
-const saveKeys = (keys) => withStore("readwrite", (s) => s.put(keys, "current"));
+// Device storage that never answers must not leave the sign-in page waiting forever.
+const STORAGE_WAIT = 5000;
+const saveKeys = (keys) => {
+  let timer;
+  const stuck = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("device storage is not responding")), STORAGE_WAIT);
+  });
+  return Promise.race([withStore("readwrite", (s) => s.put(keys, "current")), stuck]).finally(() => clearTimeout(timer));
+};
 // Never throws or hangs: signing in and out must work even where storage does not.
 export const clearKeys = () => Promise.race([
   withStore("readwrite", (s) => s.delete("current")).catch((e) => console.warn("cycle keys:", e)),

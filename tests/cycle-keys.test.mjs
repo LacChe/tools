@@ -228,14 +228,15 @@ test("K4.2 signing in with blocked storage reports an error instead of hanging",
   await assert.rejects(signIn(device("blocked"), db.sb, A, "pw-one"));
 });
 
-test("K4.2 signing in with storage that does not answer does not hang", async () => {
+test("K4.2 signing in with storage that does not answer reports an error after a few seconds", async () => {
   const db = database();
   const never = Symbol("hung");
   const result = await Promise.race([
-    signIn(device("hang"), db.sb, A, "pw-one").then(() => "settled", () => "settled"),
-    new Promise((resolve) => setTimeout(() => resolve(never), 3000)),
+    signIn(device("hang"), db.sb, A, "pw-one").then(() => "signed in", (e) => e.message),
+    new Promise((resolve) => setTimeout(() => resolve(never), 8000)),
   ]);
   assert.notEqual(result, never);
+  assert.match(result, /not responding/);
 });
 
 test("K4.3 one user's keys are not used for another user on the same device", async () => {
