@@ -141,6 +141,12 @@ test("a weight of 0 is accepted, but reps must be given", () => {
   assert.equal(parseSet([field("reps", "", { required: true }), field("weight", "0")]).error, "needValue");
 });
 
+test("0 reps, 0 duration and 0 distance are refused: something must be done", () => {
+  assert.deepEqual(parseSet([field("reps", "0", { required: true })]), { error: "needValue", metric: "reps" });
+  assert.equal(parseSet([field("reps", "5", { required: true }), field("distance", "0")]).error, "needValue");
+  assert.equal(parseSet([field("duration", "0", { required: true })]).error, "needValue");
+});
+
 test("a hidden optional field is ignored, and a hidden required one is refused", () => {
   assert.equal(parseSet([field("reps", "10", { required: true }), field("distance", "500", { shown: false })]).values.distance_m, null);
   assert.equal(parseSet([field("reps", "10", { required: true, shown: false })]).error, "needValue");

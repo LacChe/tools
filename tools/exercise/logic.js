@@ -51,15 +51,19 @@ export const parseSet = (fields, { unilateral = false, side = "", warmup = false
     }
     if (metric === "reps") {
       if (!/^\d+$/.test(raw)) return { error: "badNumber", metric };
+      if (Number(raw) === 0) return { error: "needValue", metric };
       v.reps = Number(raw);
     } else if (metric === "duration") {
       const s = parseDuration(raw);
       if (s == null) return { error: "badNumber", metric };
+      if (s === 0) return { error: "needValue", metric };
       v.duration_sec = s;
     } else {
       const n = parseNum(raw);
       if (n == null || Number.isNaN(n)) return { error: "badNumber", metric };
-      if (metric === "weight") v.weight = fromDisplayWeight(n); else v.distance_m = fromDisplayDistance(n);
+      if (metric === "weight") v.weight = fromDisplayWeight(n); // 0 is allowed: done at body weight
+      else if (n === 0) return { error: "needValue", metric };
+      else v.distance_m = fromDisplayDistance(n);
     }
   }
   v.side = unilateral && side ? side : null;
