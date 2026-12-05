@@ -4,6 +4,7 @@ import { catalogById } from "./state.js";
 import { t, nameOf, getLang } from "./i18n.js";
 import { parseISO } from "../../shared/dates.js";
 import { fmtWeight, fmtDistance, fmtDuration } from "./common.js";
+import { workSets } from "./logic.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 40;
@@ -66,11 +67,11 @@ const fillScreen = () => {
 
 // Rendering ------------------------------------------------------------------------------------
 const summary = (sets) => {
-  const work = sets.filter((s) => !s.is_warmup);
+  const work = workSets(sets);
   const volume = work.reduce((a, s) => a + (s.reps != null && s.weight != null ? s.reps * s.weight : 0), 0);
   const time = work.reduce((a, s) => a + (s.duration_sec ?? 0), 0);
   const dist = work.reduce((a, s) => a + (s.distance_m ?? 0), 0);
-  const parts = [sets.length === 1 ? t("oneSet") : t("setCount", { n: sets.length })];
+  const parts = [work.length === 1 ? t("oneSet") : t("setCount", { n: work.length })];
   if (volume > 0) parts.push(fmtWeight(volume));
   if (time > 0) parts.push(fmtDuration(time));
   if (dist > 0) parts.push(fmtDistance(dist));

@@ -3,6 +3,7 @@
 import { sb } from "../../auth.js";
 import { state, catalogById } from "./state.js";
 import { t, nameOf } from "./i18n.js";
+import { twoTap } from "../../shared/two-tap.js";
 import { pickExercise } from "./picker.js";
 
 const $ = (id) => document.getElementById(id);
@@ -62,8 +63,11 @@ const renderList = () => {
 // Form ----------------------------------------------------------------------------------------
 // form.mode: "create" | "edit" | "view". form.items: [{ exercise_id, sets }] being edited.
 const form = { mode: "create", row: null, items: [] };
-let armTimer = null;
-const resetArm = () => { clearTimeout(armTimer); armTimer = null; $("rtDelete").textContent = t("delete"); };
+const del = twoTap({
+  onArm: () => { $("rtDelete").textContent = t("deleteArm"); },
+  onDisarm: () => { $("rtDelete").textContent = t("delete"); },
+});
+const resetArm = del.reset;
 const showError = (msg) => { $("rtError").textContent = msg; };
 
 const renderItems = () => {
@@ -195,12 +199,7 @@ $("rtArchive").addEventListener("click", async () => {
 // Two-tap delete: the first tap arms it, the second within 4 seconds confirms.
 $("rtDelete").addEventListener("click", async () => {
   showError("");
-  if (!armTimer) {
-    $("rtDelete").textContent = t("deleteArm");
-    armTimer = setTimeout(resetArm, 4000);
-    return;
-  }
-  resetArm();
+  if (!del.tap()) return;
   $("rtDelete").disabled = true;
   const { error } = await sb.from("exercise_routines").delete().eq("id", form.row.id);
   $("rtDelete").disabled = false;

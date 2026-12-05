@@ -2,6 +2,7 @@
 import { sb } from "../../auth.js";
 import { state, catalogById } from "./state.js";
 import { t, nameOf, labelOf } from "./i18n.js";
+import { twoTap } from "../../shared/two-tap.js";
 
 const $ = (id) => document.getElementById(id);
 const METRICS = ["reps", "weight", "duration", "distance"];
@@ -135,12 +136,11 @@ function syncMetrics() {
 // Form --------------------------------------------------------------------------------------
 // form.mode: "create" | "edit" | "view"; form.row: the exercise being edited or viewed.
 const form = { mode: "create", row: null, existing: null, onSaved: null };
-let armTimer = null;
-const resetArm = () => {
-  clearTimeout(armTimer);
-  armTimer = null;
-  $("exDelete").textContent = t("delete");
-};
+const del = twoTap({
+  onArm: () => { $("exDelete").textContent = t("deleteArm"); },
+  onDisarm: () => { $("exDelete").textContent = t("delete"); },
+});
+const resetArm = del.reset;
 
 const fillParents = (current, selfId, hasChildren) => {
   const opts = [new Option(t("noParent"), "")];
@@ -260,12 +260,7 @@ $("exArchive").addEventListener("click", async () => {
 // Two-tap delete: the first tap arms it, the second within 4 seconds confirms.
 $("exDelete").addEventListener("click", async () => {
   showError("");
-  if (!armTimer) {
-    $("exDelete").textContent = t("deleteArm");
-    armTimer = setTimeout(resetArm, 4000);
-    return;
-  }
-  resetArm();
+  if (!del.tap()) return;
   $("exDelete").disabled = true;
   const { error } = await sb.from("exercise_catalog").delete().eq("id", form.row.id);
   $("exDelete").disabled = false;
