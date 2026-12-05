@@ -6,17 +6,18 @@ import { t, nameOf, getLang } from "./i18n.js";
 import { pickExercise } from "./picker.js";
 import { today, addDays, parseISO } from "../../shared/dates.js";
 import { toDisplayWeight, fmtWeight, fmtDistance, fmtDuration } from "./common.js";
+import { buildSeries, trend, rangeFrom } from "./rules.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const exName = (e) => nameOf(e) || t("unnamed");
 const NS = "http://www.w3.org/2000/svg";
 
-// How each metric is read from the daily rows, combined across exercises, and shown.
+// How each metric is shown. Reading and combining the daily rows is in rules.js.
 const METRIC = {
-  weight: { col: "top_weight", combine: Math.max, fmt: fmtWeight, title: "prWeight", axis: (v) => String(toDisplayWeight(v)) },
-  volume: { col: "volume", combine: (a, b) => a + b, fmt: fmtWeight, title: "prVolume", axis: (v) => String(toDisplayWeight(v)) },
-  duration: { col: "max_duration_sec", combine: Math.max, fmt: (v) => fmtDuration(Math.round(v)), title: "prDuration", axis: (v) => fmtDuration(Math.round(v)) },
-  distance: { col: "total_distance_m", combine: (a, b) => a + b, fmt: fmtDistance, title: "prDistance", axis: (v) => String(Number(fmtDistance(v).split(" ")[0])) },
+  weight: { fmt: fmtWeight, title: "prWeight", axis: (v) => String(toDisplayWeight(v)) },
+  volume: { fmt: fmtWeight, title: "prVolume", axis: (v) => String(toDisplayWeight(v)) },
+  duration: { fmt: (v) => fmtDuration(Math.round(v)), title: "prDuration", axis: (v) => fmtDuration(Math.round(v)) },
+  distance: { fmt: fmtDistance, title: "prDistance", axis: (v) => String(Number(fmtDistance(v).split(" ")[0])) },
 };
 
 let exercise = null; // selected catalog row
@@ -55,25 +56,7 @@ const load = async () => {
     $("prRetry").hidden = false;
     return;
   }
-  // Group exercises by primary metric; within a group combine per day.
-  const byId = catalogById();
-  const groups = new Map(); // metric -> { ids: Set, days: Map(date -> value) }
-  for (const row of data) {
-    const metric = byId.get(row.exercise_id)?.primary_metric;
-    if (!METRIC[metric]) continue;
-    const raw = row[METRIC[metric].col];
-    if (raw == null) continue;
-    const v = Number(raw);
-    if (!groups.has(metric)) groups.set(metric, { ids: new Set(), days: new Map() });
-    const g = groups.get(metric);
-    g.ids.add(row.exercise_id);
-    g.days.set(row.entry_date, g.days.has(row.entry_date) ? METRIC[metric].combine(g.days.get(row.entry_date), v) : v);
-  }
-  results = [...groups].map(([metric, g]) => ({
-    metric,
-    ids: [...g.ids],
-    points: [...g.days].map(([date, value]) => ({ date, value })).sort((a, b) => (a.date < b.date ? -1 : 1)),
-  }));
+  results = buildSeries(data, (id) => catalogById().get(id)?.primary_metric);
   render();
 };
 
@@ -140,10 +123,7 @@ const drawChart = (host, r) => {
 
 const summary = (r) => {
   const m = METRIC[r.metric];
-  const vals = r.points.map((p) => p.value);
-  const latest = vals.at(-1);
-  const best = Math.max(...vals);
-  const delta = latest - vals[0];
+  const { latest, best, change: delta } = trend(r.points);
   const sign = delta > 0 ? "+" : delta < 0 ? "−" : "";
   return [
     `${t("prLatest")}: ${m.fmt(latest)}`,
@@ -195,7 +175,7 @@ for (const b of document.querySelectorAll("[data-range]")) {
   b.addEventListener("click", () => {
     const days = Number(b.dataset.range);
     $("prTo").value = today();
-    $("prFrom").value = days ? addDays(today(), -days) : "2000-01-01";
+    $("prFrom").value = rangeFrom(today(), days);
     load();
   });
 }

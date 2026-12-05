@@ -6,9 +6,11 @@ import { pickExercise, resetRecents } from "./picker.js";
 import { openCreateRoutine } from "./routines.js";
 import { today, localISO, parseISO } from "../../shared/dates.js";
 import {
-  units, toDisplayWeight, fromDisplayWeight, toDisplayDistance, fromDisplayDistance,
-  fmtWeight, fmtDistance, fmtDuration, parseDuration, parseNum,
+  units, toDisplayWeight, fromDisplayWeight, toDisplayDistance,
+  fmtDuration, parseNum,
 } from "./common.js";
+import { clampToToday, setText as setTextOf, summarize as summarizeOf, copySource, parseSet } from "./logic.js?v=1";
+import { twoTap } from "../../shared/two-tap.js";
 
 const $ = (id) => document.getElementById(id);
 const METRICS = ["reps", "weight", "duration", "distance"];
@@ -46,34 +48,10 @@ const setHash = (date) => {
 const shiftDate = (date, days) => { const d = parseISO(date); d.setDate(d.getDate() + days); return localISO(d); };
 
 // Formatting -----------------------------------------------------------------------------------
-// One compact value: "10", "10 @ 45 kg", "0:30", "50 m @ 50 kg".
-const compact = (s) => {
-  let main = "";
-  if (s.reps != null) main = String(s.reps);
-  else if (s.duration_sec != null) main = fmtDuration(s.duration_sec);
-  else if (s.distance_m != null) main = fmtDistance(s.distance_m);
-  if (s.reps != null && s.duration_sec != null) main += ` · ${fmtDuration(s.duration_sec)}`;
-  if (s.reps != null && s.distance_m != null) main += ` · ${fmtDistance(s.distance_m)}`;
-  if (s.weight != null) main = main ? `${main} @ ${fmtWeight(s.weight)}` : fmtWeight(s.weight);
-  return main || "–";
-};
 const sideLabel = (side) => (side === "left" ? t("sideLeft") : side === "right" ? t("sideRight") : "");
-const setText = (s) => {
-  const bits = [s.reps != null && s.weight != null ? `${s.reps} × ${fmtWeight(s.weight)}` : compact(s)];
-  if (s.side) bits.push(sideLabel(s.side));
-  if (s.is_warmup) bits.push(t("warmupTag"));
-  return bits.join(" · ");
-};
-// "3 × 10 @ 45 kg" for identical sets, otherwise the sets one after another.
-const summarize = (sets) => {
-  const out = [];
-  for (const s of sets) {
-    const key = JSON.stringify([s.reps, s.weight, s.duration_sec, s.distance_m, s.side]);
-    const last = out[out.length - 1];
-    if (last && last.key === key) last.n += 1; else out.push({ key, n: 1, text: compact(s) + (s.side ? ` ${sideLabel(s.side)}` : "") });
-  }
-  return out.map((g) => (g.n > 1 ? `${g.n} × ${g.text}` : g.text)).join(", ");
-};
+const words = () => ({ side: sideLabel, warmup: t("warmupTag") });
+const setText = (s) => setTextOf(s, words());
+const summarize = (sets) => summarizeOf(sets, words());
 
 // Data -----------------------------------------------------------------------------------------
 // The user's previous session of an exercise before `date`: its sets, or [] when there is none.
@@ -91,10 +69,13 @@ const lastSession = async (exId, date) => {
 };
 
 const load = async (date) => {
+  date = clampToToday(date, today()); // no logging in the future
   const seq = ++loadSeq;
   cur = { date, session: null, sets: [], drafts: [] };
   draftSeq++;
   $("logDate").value = date;
+  $("logDate").max = today();
+  $("logNext").disabled = date >= today();
   $("logWeekday").textContent = new Intl.DateTimeFormat(getLang() === "zh" ? "zh-CN" : "en", { weekday: "long" }).format(parseISO(date));
   setHash(date);
   showError("");
@@ -222,8 +203,11 @@ const addSetRpc = async (date, exId, v) => {
 // Set form (add and edit) ----------------------------------------------------------------------
 const fields = {}; // metric -> { wrap, input, toggle }
 let sf = null; // { mode, ex, date, set, copy }
-let armTimer = null;
-const resetArm = () => { clearTimeout(armTimer); armTimer = null; $("setDelete").textContent = t("delete"); };
+const del = twoTap({
+  onArm: () => { $("setDelete").textContent = t("deleteArm"); },
+  onDisarm: () => { $("setDelete").textContent = t("delete"); },
+});
+const resetArm = del.reset;
 
 const labelFor = (m) => {
   if (m === "weight") return `${metricName(m)} (${units.weight})`;
@@ -280,8 +264,6 @@ const fillFrom = (s) => {
   $("setWarm").checked = !!s.is_warmup;
 };
 
-const todaysLastSet = (exId) => cur.sets.filter((s) => s.exercise_id === exId).at(-1) ?? null;
-
 async function openSetForm({ mode, exId, set, prefill, fill }) {
   const ex = catalogById().get(mode === "edit" ? set.exercise_id : exId);
   if (!ex) return showError(t("missingExercise"));
@@ -303,8 +285,8 @@ async function openSetForm({ mode, exId, set, prefill, fill }) {
 
   // "Copy last set": the previous set of this exercise today, else from its last session.
   if (mode === "add") {
-    sf.copy = todaysLastSet(ex.id);
-    if (!sf.copy) { const prev = await lastSession(ex.id, sf.date); sf.copy = prev.at(-1) ?? null; }
+    sf.copy = copySource(cur.sets, ex.id, []);
+    if (!sf.copy) sf.copy = copySource([], ex.id, await lastSession(ex.id, sf.date));
     $("setCopy").hidden = !sf.copy;
     if (fill) fillFrom(fill);
     else if (prefill && sf.copy) fillFrom(sf.copy);
@@ -316,31 +298,12 @@ $("setCopy").addEventListener("click", () => { if (sf?.copy) fillFrom(sf.copy); 
 
 // Reads the form. Returns { values } or { error }.
 const readForm = () => {
-  const v = { reps: null, weight: null, duration_sec: null, distance_m: null };
-  for (const [m, f] of Object.entries(fields)) {
-    const raw = f.input.value.trim();
-    const shown = !f.wrap.hidden;
-    if (!shown || raw === "") {
-      if (f.required) return { error: t("needValue", { metric: metricName(m) }) };
-      continue;
-    }
-    const bad = { error: t("badNumber", { metric: metricName(m) }) };
-    if (m === "reps") {
-      if (!/^\d+$/.test(raw)) return bad;
-      v.reps = Number(raw);
-    } else if (m === "duration") {
-      const s = parseDuration(raw);
-      if (s == null) return bad;
-      v.duration_sec = s;
-    } else {
-      const n = parseNum(raw);
-      if (n == null || Number.isNaN(n)) return bad;
-      if (m === "weight") v.weight = fromDisplayWeight(n); else v.distance_m = fromDisplayDistance(n);
-    }
-  }
-  v.side = sf.ex.unilateral && $("setSide").value ? $("setSide").value : null;
-  v.is_warmup = $("setWarm").checked;
-  return { values: v };
+  const r = parseSet(
+    Object.entries(fields).map(([metric, f]) => ({ metric, raw: f.input.value, shown: !f.wrap.hidden, required: f.required })),
+    { unilateral: sf.ex.unilateral, side: $("setSide").value, warmup: $("setWarm").checked },
+  );
+  if (r.error) return { error: t(r.error, { metric: metricName(r.metric) }) };
+  return r;
 };
 
 const refreshSession = async () => {
@@ -375,12 +338,7 @@ $("setForm").addEventListener("submit", async (ev) => {
 // Two-tap delete: the first tap arms it, the second within 4 seconds confirms.
 $("setDelete").addEventListener("click", async () => {
   if (!sf || sf.mode !== "edit") return;
-  if (!armTimer) {
-    $("setDelete").textContent = t("deleteArm");
-    armTimer = setTimeout(resetArm, 4000);
-    return;
-  }
-  resetArm();
+  if (!del.tap()) return;
   $("setDelete").disabled = true;
   const { error } = await sb.from("exercise_sets").delete().eq("id", sf.set.id);
   if (error) { $("setDelete").disabled = false; $("setError").textContent = t("logFail", { msg: error.message }); return; }

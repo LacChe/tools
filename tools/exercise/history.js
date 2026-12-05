@@ -3,7 +3,7 @@ import { sb } from "../../auth.js";
 import { catalogById } from "./state.js";
 import { t, nameOf, getLang } from "./i18n.js";
 import { parseISO } from "../../shared/dates.js";
-import { fmtWeight, fmtDistance, fmtDuration } from "./common.js";
+import { isListed, daySummary } from "./rules.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 40;
@@ -65,23 +65,13 @@ const fillScreen = () => {
 };
 
 // Rendering ------------------------------------------------------------------------------------
-const summary = (sets) => {
-  const work = sets.filter((s) => !s.is_warmup);
-  const volume = work.reduce((a, s) => a + (s.reps != null && s.weight != null ? s.reps * s.weight : 0), 0);
-  const time = work.reduce((a, s) => a + (s.duration_sec ?? 0), 0);
-  const dist = work.reduce((a, s) => a + (s.distance_m ?? 0), 0);
-  const parts = [sets.length === 1 ? t("oneSet") : t("setCount", { n: sets.length })];
-  if (volume > 0) parts.push(fmtWeight(volume));
-  if (time > 0) parts.push(fmtDuration(time));
-  if (dist > 0) parts.push(fmtDistance(dist));
-  return parts.join(" · ");
-};
+const summary = (sets) => daySummary(sets, { oneSet: t("oneSet"), setCount: (n) => t("setCount", { n }) });
 
 const render = () => {
   const byId = catalogById();
   const fmt = new Intl.DateTimeFormat(getLang() === "zh" ? "zh-CN" : "en", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
   const frag = document.createDocumentFragment();
-  for (const s of sessions.filter((x) => x.sets.length)) { // a routine started but not yet ticked has no sets
+  for (const s of sessions.filter(isListed)) { // a routine started but not yet ticked has no sets and no note
     const sets = s.sets.slice().sort((a, b) => a.position - b.position);
     const names = [];
     for (const x of sets) {
@@ -97,7 +87,7 @@ const render = () => {
     d.textContent = fmt.format(parseISO(s.entry_date));
     const n = document.createElement("span");
     n.className = "hist-names";
-    n.textContent = names.join(" · ");
+    n.textContent = names.length ? names.join(" · ") : s.notes;
     const m = document.createElement("span");
     m.className = "hist-sum";
     m.textContent = summary(sets);
@@ -112,7 +102,7 @@ const render = () => {
 const updateEnd = () => {
   const end = $("histEnd");
   end.classList.toggle("retry", failed);
-  const shown = sessions.filter((x) => x.sets.length).length;
+  const shown = sessions.filter(isListed).length;
   $("histEmpty").hidden = !(!hasMore && !failed && !shown);
   if (failed) end.textContent = shown ? t("moreFail") : t("historyFail", { msg: failMsg });
   else end.textContent = !hasMore && shown ? t("end") : "";
@@ -124,7 +114,8 @@ document.addEventListener("exercise:changed", (ev) => {
   const { date, sets, session } = ev.detail ?? {};
   if (!date) return;
   const i = sessions.findIndex((s) => s.entry_date === date);
-  if (!sets.length) {
+  const listed = isListed({ sets, notes: session ? session.notes : sessions[i]?.notes });
+  if (!listed) {
     if (i >= 0) sessions.splice(i, 1);
   } else if (i >= 0) {
     sessions[i] = { ...sessions[i], id: session?.id ?? sessions[i].id, notes: session ? session.notes : sessions[i].notes, sets };
