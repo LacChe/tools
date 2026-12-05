@@ -3,6 +3,7 @@ import { sb } from "../../auth.js";
 import { state, catalogById } from "./state.js";
 import { t, nameOf, labelOf } from "./i18n.js";
 import { twoTap } from "../../shared/two-tap.js";
+import { filterCatalog, checkExercise, findNameClash, parentChoices, withoutExercise, routinesUsing, canBeVariant, formMode } from "./rules.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const METRICS = ["reps", "weight", "duration", "distance"];
@@ -11,7 +12,6 @@ const metricName = (m) => t("m" + m[0].toUpperCase() + m.slice(1));
 const exName = (e) => nameOf(e) || t("unnamed");
 const sortByName = (a, b) => exName(a).localeCompare(exName(b));
 const changed = () => document.dispatchEvent(new Event("exercise:catalog"));
-const mine = (e) => e.created_by === state.userId;
 
 // Local state updates (no refetch) ------------------------------------------------------------
 const upsertLocal = (row) => {
@@ -20,8 +20,7 @@ const upsertLocal = (row) => {
   changed();
 };
 const removeLocal = (id) => {
-  state.catalog = state.catalog.filter((e) => e.id !== id);
-  for (const e of state.catalog) if (e.parent_id === id) e.parent_id = null; // database does the same (on delete set null)
+  state.catalog = withoutExercise(state.catalog, id); // variants become ordinary exercises, as the database does (on delete set null)
   changed();
 };
 
@@ -31,13 +30,12 @@ const summary = (e) => {
   return e.optional_metrics.length ? `${req}, ${t("optionalSuffix", { names: e.optional_metrics.map(metricName).join("/") })}` : req;
 };
 
-const matches = (e, q) => !q || [e.name_en, e.name_zh].some((n) => n && n.toLowerCase().includes(q));
 
 const renderList = () => {
   const q = $("libSearch").value.trim().toLowerCase();
   const cat = $("libCat").value;
   const showArchived = $("libArchived").checked;
-  const visible = state.catalog.filter((e) => (showArchived || !e.archived) && (!cat || e.category === cat) && matches(e, q));
+  const visible = filterCatalog(state.catalog, { q, cat, showArchived });
   const ids = new Set(visible.map((e) => e.id));
   const byId = catalogById();
   const roots = visible.filter((e) => e.parent_id == null || !ids.has(e.parent_id)).sort(sortByName);
@@ -67,7 +65,7 @@ const renderList = () => {
     m.className = "ex-meta";
     m.textContent = parts.join(" · ");
     b.append(n, m);
-    b.addEventListener("click", () => openForm(e, mine(e) ? "edit" : "view"));
+    b.addEventListener("click", () => openForm(e, formMode(e, state.userId)));
     return b;
   };
 
@@ -144,11 +142,7 @@ const resetArm = del.reset;
 
 const fillParents = (current, selfId, hasChildren) => {
   const opts = [new Option(t("noParent"), "")];
-  for (const e of state.catalog.slice().sort(sortByName)) {
-    if (e.id === selfId || e.parent_id != null) continue; // one level of nesting only
-    if (e.archived && e.id !== current) continue;
-    opts.push(new Option(exName(e), String(e.id)));
-  }
+  for (const e of parentChoices(state.catalog, selfId, current).sort(sortByName)) opts.push(new Option(exName(e), String(e.id)));
   $("exParent").replaceChildren(...opts);
   $("exParent").value = current != null ? String(current) : "";
   $("exParent").disabled = form.mode === "view" || hasChildren; // an exercise with variants can't become one itself
@@ -176,7 +170,7 @@ function openForm(source, mode, blankNames = false, onSaved = null) {
     boxes.opt[m].input.checked = !!source?.optional_metrics.includes(m);
   }
   $("exUnilateral").checked = !!source?.unilateral;
-  const hasChildren = mode === "edit" && state.catalog.some((e) => e.parent_id === source.id);
+  const hasChildren = mode === "edit" && !canBeVariant(state.catalog, source.id);
   fillParents(source?.parent_id ?? null, mode === "edit" || mode === "view" ? source.id : null, hasChildren);
   syncMetrics();
   if (source?.primary_metric && [...$("exPrimary").options].some((o) => o.value === source.primary_metric)) $("exPrimary").value = source.primary_metric;
@@ -200,9 +194,7 @@ const showError = (msg, existing = null) => {
 
 const mapError = (error) => {
   if (error.code === "23505") {
-    const en = $("exNameEn").value.trim().toLowerCase();
-    const zh = $("exNameZh").value.trim().toLowerCase();
-    const hit = state.catalog.find((e) => e.id !== form.row?.id && ((en && e.name_en?.toLowerCase() === en) || (zh && e.name_zh?.toLowerCase() === zh)));
+    const hit = findNameClash(state.catalog, form.row?.id, $("exNameEn").value, $("exNameZh").value);
     if (hit) return showError(t(hit.archived ? "nameTakenArchived" : "nameTaken", { name: exName(hit) }), hit);
     return showError(t("badData"));
   }
@@ -217,9 +209,9 @@ $("exForm").addEventListener("submit", async (ev) => {
   showError("");
   const name_en = $("exNameEn").value.trim() || null; // empty becomes NULL: the database rejects empty strings
   const name_zh = $("exNameZh").value.trim() || null;
-  if (!name_en && !name_zh) return showError(t("needName"));
   const required_metrics = chosen("req");
-  if (!required_metrics.length) return showError(t("needMetric"));
+  const bad = checkExercise({ nameEn: name_en, nameZh: name_zh, required: required_metrics, optional: chosen("opt"), primary: $("exPrimary").value });
+  if (bad) return showError(t(bad));
   const payload = {
     name_en, name_zh,
     category: $("exCategory").value || null,
@@ -243,7 +235,7 @@ $("exForm").addEventListener("submit", async (ev) => {
 
 $("exOpenExisting").addEventListener("click", () => {
   const e = form.existing;
-  if (e) openForm(e, mine(e) ? "edit" : "view");
+  if (e) openForm(e, formMode(e, state.userId));
 });
 $("exDuplicate").addEventListener("click", () => openForm(form.row, "create", true));
 
@@ -260,6 +252,7 @@ $("exArchive").addEventListener("click", async () => {
 // Two-tap delete: the first tap arms it, the second within 4 seconds confirms.
 $("exDelete").addEventListener("click", async () => {
   showError("");
+  if (routinesUsing(state.routines, form.row.id).length) return showError(t("inRoutine")); // routines keep exercise ids in jsonb, so the database cannot refuse this
   if (!del.tap()) return;
   $("exDelete").disabled = true;
   const { error } = await sb.from("exercise_catalog").delete().eq("id", form.row.id);

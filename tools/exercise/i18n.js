@@ -41,6 +41,7 @@ const STR = {
     needName: "Enter a name in English or Chinese.", needMetric: "Pick at least one always-logged metric.",
     nameTaken: "An exercise with this name already exists: {name}.", nameTakenArchived: "An exercise with this name already exists (archived): {name}.",
     badData: "These values were rejected. Check the names and metrics.", hasSets: "This exercise has logged sets. Archive it instead.",
+    inRoutine: "A routine uses this exercise. Archive it instead.", badPrimary: "The chart metric must be one of the metrics you picked.",
     saveFail: "Could not save: {msg}", notYours: "Created by {name}. Only they can edit it; you can duplicate it.",
   },
   zh: {
@@ -82,6 +83,7 @@ const STR = {
     needName: "请输入英文或中文名称。", needMetric: "请至少选择一个必须记录的指标。",
     nameTaken: "已存在同名动作：{name}。", nameTakenArchived: "已存在同名动作（已归档）：{name}。",
     badData: "数据被拒绝，请检查名称和指标。", hasSets: "此动作已有训练记录，请改为归档。",
+    inRoutine: "有训练计划使用了此动作，请改为归档。", badPrimary: "图表指标必须是所选指标之一。",
     saveFail: "无法保存：{msg}", notYours: "由 {name} 创建，只有 TA 可以编辑；你可以复制。",
   },
 };

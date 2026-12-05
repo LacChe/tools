@@ -5,12 +5,12 @@ import { state, catalogById } from "./state.js";
 import { t, nameOf } from "./i18n.js";
 import { twoTap } from "../../shared/two-tap.js";
 import { pickExercise } from "./picker.js";
+import { filterRoutines, checkRoutine, formMode } from "./rules.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const SELECT = "*, creator:hub_profiles!created_by(display_name)";
 const rtName = (r) => nameOf(r) || t("unnamed");
 const exLabel = (id) => { const e = catalogById().get(id); return e ? nameOf(e) || t("unnamed") : t("missingExercise"); };
-const mine = (r) => r.created_by === state.userId;
 const changed = () => document.dispatchEvent(new Event("exercise:routines"));
 const sortByName = (a, b) => rtName(a).localeCompare(rtName(b));
 
@@ -35,9 +35,7 @@ $("libTabRt").addEventListener("click", () => showSub("routines"));
 const renderList = () => {
   const q = $("rtSearch").value.trim().toLowerCase();
   const showArchived = $("rtArchived").checked;
-  const items = state.routines
-    .filter((r) => (showArchived || !r.archived) && (!q || [r.name_en, r.name_zh].some((n) => n && n.toLowerCase().includes(q))))
-    .sort(sortByName);
+  const items = filterRoutines(state.routines, { q, showArchived }).sort(sortByName);
   const frag = document.createDocumentFragment();
   for (const r of items) {
     const b = document.createElement("button");
@@ -53,7 +51,7 @@ const renderList = () => {
     m.className = "ex-meta";
     m.textContent = parts.join(" · ");
     b.append(n, m);
-    b.addEventListener("click", () => openForm(r, mine(r) ? "edit" : "view"));
+    b.addEventListener("click", () => openForm(r, formMode(r, state.userId)));
     frag.append(b);
   }
   $("rtList").replaceChildren(frag);
@@ -163,16 +161,9 @@ $("rtForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   if (form.mode === "view") return;
   showError("");
-  const name_en = $("rtNameEn").value.trim() || null; // empty becomes NULL: the database rejects empty strings
-  const name_zh = $("rtNameZh").value.trim() || null;
-  if (!name_en && !name_zh) return showError(t("needName"));
-  if (!form.items.length) return showError(t("needItem"));
-  const items = [];
-  for (const it of form.items) {
-    const raw = String(it.sets).trim();
-    if (!/^\d+$/.test(raw) || Number(raw) < 1 || Number(raw) > 50) return showError(t("badSets"));
-    items.push({ exercise_id: it.exercise_id, sets: Number(raw) });
-  }
+  const checked = checkRoutine({ nameEn: $("rtNameEn").value, nameZh: $("rtNameZh").value, items: form.items });
+  if (checked.error) return showError(t(checked.error));
+  const { name_en, name_zh, items } = checked.values;
   const payload = { name_en, name_zh, notes: $("rtNotes").value.trim() || null, items };
   $("rtSave").disabled = true;
   const { data, error } = await (form.mode === "edit"
