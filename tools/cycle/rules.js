@@ -8,7 +8,7 @@ export const DEFAULT_LENGTH = 28;
 const RECENT = 6; // averages and ranges use this many
 
 export const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
-const isPeriodFlow = (e) => FLOWS.indexOf(e.flow) >= FLOWS.indexOf("light"); // spotting never counts
+const isPeriodFlow = (e) => FLOWS.indexOf(e.flow) >= FLOWS.indexOf("spotting"); // any flow but none counts, spotting included
 
 // [{ start, end, length }], oldest first.
 export function findPeriods(entries, today) {

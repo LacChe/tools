@@ -2,7 +2,7 @@
 // Bleeding raises the outer edge (flat on top), pain only changes the shade.
 import { addDays, parseISO } from "../../shared/dates.js";
 import { t, getLang } from "./i18n.js?v=6";
-import { analyse, daysBetween, FLOWS } from "./rules.js?v=1";
+import { analyse, daysBetween, FLOWS } from "./rules.js?v=2";
 import { dayColor, positionColor } from "./colors.js?v=2";
 
 const NS = "http://www.w3.org/2000/svg";
