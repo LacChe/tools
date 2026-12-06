@@ -19,7 +19,7 @@ export function findPeriods(entries, today) {
     const quiet = !previous || daysBetween(previous, day) > 3; // none in the 3 days before
     const last = periods.at(-1);
     if (quiet && (!last || daysBetween(last.start, day) >= 10)) periods.push({ start: day, end: day });
-    else if (daysBetween(last.end, day) <= 3) last.end = day; // bridges gaps of up to 2 days
+    else last.end = day; // bridges gaps of up to 2 days; a day under 10 days after the start joins that period
     previous = day;
   }
   for (const p of periods) p.length = daysBetween(p.start, p.end) + 1;
