@@ -17,6 +17,7 @@
 11. **Shared code lives in `shared/`.** `shared/dates.js` has the local-date helpers; `shared/i18n.js` has the language machinery. Do not copy either into an app.
 12. **Language.** The language is chosen only in the hub's settings and saved per device (`localStorage` key `hub.lang`); every app and the login page just read it, so apps have no language control and nothing to re-render on a change (the page is loaded fresh in the chosen language). UI text lives in code: each app's `i18n.js` holds its own strings and builds its translator with `createI18n({ strings })`; words every app needs (Home, Save, Close, ...) are in `shared/i18n.js` and an app string with the same key overrides them. Text that comes from the database has `_en` / `_zh` columns and is shown with `nameOf` / `labelOf`, never translated in code.
 13. **Install and push.** The hub is the one installable app: `manifest.webmanifest` and `sw.js` sit at the site root, and the service worker covers every tool, so a tool needs no install or push code of its own. Only the hub and login pages carry the manifest and `apple-touch-icon` tags. Notifications are switched on in the hub's settings (`push.js`) and sent by a Supabase function as `{ title, body, url }`, where `url` is relative to the hub root (e.g. `tools/expenses/`). The PNGs in `icons/` (`icon-192`, `icon-512`, `apple-touch-icon`) are `icons/hub.svg` drawn at 84% on a `--bg` square, because iOS cannot use SVG for the home screen. To change the app icon, edit `hub.svg` and render the three PNGs again.
+14. **Tests come first.** Before adding or changing behavior (a new app, a new rule, a change to an existing one), design the tests, then write the code. See "Testing" below.
 
 ## Design philosophy
 
@@ -29,3 +30,15 @@ These are goals for all new work. Where older code falls short, bring it in line
 - **Icons belong to their app** and reflect its colors.
 - **A theme must stay usable.** Text is readable, colors that carry meaning are easy to tell apart, and controls are easy to see and tap.
 
+## Testing
+
+New code and new apps are designed test first. The expected results come from the owner, not from the code: a test that only repeats what the code does proves nothing.
+
+1. **Write examples first.** Describe the behavior as situations: *given* a state, *when* something happens, *then* a result (for example "weight unit lb, a set stored as 45 kg, it shows 99.21 lb"). Give each example an id. Keep them in the owner's stories doc (or, for a small change, in the pull request description).
+2. **The owner confirms the expected result.** Claude or a developer may draft the examples, but only examples the owner has marked Confirmed become tests. When the code and a confirmed example disagree, either the code has a bug (fix it) or the rule is unclear (ask the owner, update the example, then change the test). Never change a test just to make it pass.
+3. **Then write the tests, then the code.** Tests fail first and pass once the behavior exists. Name each test after its example id (`test("X2.3 three identical sets show as 3 x 10 @ 45 kg", ...)`).
+4. **Keep rules testable.** Logic goes in plain modules (`logic.js`, `rules.js`, `units.js`) that take values in and return values out, with no page, DOM or database code, so Node can import them. Pages only read input, call the rules, and show the result. Where a rule needs time or storage, pass it in or fake it in the test.
+5. **How tests run.** Plain Node, no dependencies: `node --test tests/*.test.mjs` from the repo root. Files are `tests/<app>.test.mjs`. GitHub runs them on every pull request (`.github/workflows/tests.yml`); a pull request with a failing test is not merged.
+6. **What is not unit tested** (it needs a page or the database, such as saving a row or a click flow) is listed in the pull request as left for end-to-end tests, so the gap is visible.
+7. **A bug fix starts with a test** that fails because of the bug.
+8. **When code changes, bump the `?v=N`** on its imports as usual (rule 8): a new `rules.js` extracted for testing needs the version on every page that imports it.
