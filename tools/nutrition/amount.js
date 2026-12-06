@@ -1,12 +1,11 @@
 // The amount sheet: how much of a saved food to add, with shortcuts and live macros.
-import { kcal, scalePreset } from "./macros.js?v=3";
-import { formatAmount, formatQty, parseAmount } from "./units.js?v=2";
-import { el, field, guard, sheet } from "./fields.js?v=3";
+import { kcal } from "./macros.js?v=3";
+import { formatAmount, formatQty } from "./units.js?v=3";
+import { checkAmount, shortcutAmounts, startAmount } from "./rules.js?v=1";
+import { el, field, guard, sheet } from "./fields.js?v=4";
 import { round } from "../../shared/numbers.js";
 
 const SHORTCUTS = [0.5, 1, 2]; // servings
-const MAX = 100000; // an amount or macro must be below this
-const MAX_TIMES = 1000; // for a food without a quantity, the amount is a multiplier
 
 export function createAmountSheet(ctx, { getDate, onAdded }) {
   const { store, t, today } = ctx;
@@ -25,15 +24,7 @@ export function createAmountSheet(ctx, { getDate, onAdded }) {
 
   const show = (amount) => (preset.qty_value == null ? `${formatAmount(amount, unit())}×` : formatQty(amount, preset.qty_unit, t));
 
-  // The typed amount and the entry it would add, or null when it cannot be added.
-  function read() {
-    const amount = round(parseAmount(input.value) ?? 0, 3); // 3 decimals, as the database keeps
-    if (!(amount > 0) || amount >= (preset.qty_value == null ? MAX_TIMES : MAX)) return null;
-    const fields = scalePreset(preset, amount);
-    const tooBig = [fields.protein, fields.fat, fields.carbs, fields.qty_value ?? 0].some((n) => n >= MAX);
-    return tooBig ? null : { amount, fields };
-  }
-
+  const read = () => checkAmount(preset, input.value); // the typed amount and the entry it would add, or null
   function draw() {
     const r = read();
     for (const b of shortcuts.children) b.setAttribute("aria-pressed", String(r?.amount === Number(b.dataset.amount)));
@@ -43,8 +34,7 @@ export function createAmountSheet(ctx, { getDate, onAdded }) {
       `${t("carbs")} ${round(f.carbs, 1)} · ${Math.round(kcal(f))} ${t("kcal")}`;
   }
 
-  function shortcut(times) {
-    const amount = round((preset.qty_value ?? 1) * times, 3);
+  function shortcut(amount) {
     const text = formatAmount(amount, unit()) + (preset.qty_value == null ? "×" : "");
     const b = el("button", { type: "button", textContent: text });
     b.dataset.amount = amount;
@@ -74,8 +64,8 @@ export function createAmountSheet(ctx, { getDate, onAdded }) {
       const last = preset.last_amount;
       amountField.firstChild.textContent = last == null ? t("amount") : t("amountLast", { amount: show(last) });
       unitText.textContent = preset.qty_value == null ? "×" : t(`unit_${preset.qty_unit}`);
-      input.value = formatAmount(last ?? preset.qty_value ?? 1, unit());
-      shortcuts.replaceChildren(...SHORTCUTS.map(shortcut));
+      input.value = formatAmount(startAmount(preset), unit());
+      shortcuts.replaceChildren(...shortcutAmounts(preset, SHORTCUTS).map(shortcut));
       addBtn.textContent = t(getDate() === today() ? "addToday" : "add");
       error.textContent = "";
       draw();

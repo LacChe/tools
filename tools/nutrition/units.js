@@ -59,5 +59,5 @@ export const parseAmount = (text) => {
 export const formatQty = (value, unit, t) => `${formatAmount(value, unit)} ${t(`unit_${unit}`)}`;
 
 // system is "metric" | "us".
-export const displayWeight = (kg, system) => round(system === "us" ? kg * LB_PER_KG : kg, 1);
+export const displayWeight = (kg, system) => (system === "us" ? round(kg * LB_PER_KG, 2) : round(kg, 1)); // lb to 2 decimals, as in the exercise app
 export const toKg = (value, system) => round(system === "us" ? value / LB_PER_KG : value, 3);

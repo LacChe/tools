@@ -25,10 +25,10 @@ test("X1.1 a new device starts with kg and m", () => {
   assert.deepEqual({ ...units }, { weight: "kg", distance: "m" });
 });
 
-test("X1.2 weight unit lb: 45 kg shows as 99.2 lb", () => {
+test("X1.2 weight unit lb: 45 kg shows as 99.21 lb", () => {
   units.weight = "lb";
-  assert.equal(toDisplayWeight(45), 99.2);
-  assert.equal(fmtWeight(45), "99.2 lb");
+  assert.equal(toDisplayWeight(45), 99.21);
+  assert.equal(fmtWeight(45), "99.21 lb");
   reset();
 });
 
@@ -76,7 +76,7 @@ test("X1.7 each device keeps its own unit choice", async () => {
 test("X1.8 the exercise app and the nutrition app show the same weight in lb", () => {
   units.weight = "lb";
   for (const kg of [45, 70, 82.5, 100]) {
-    assert.equal(toDisplayWeight(kg), Number(convert(kg, "kg", "lb").toFixed(1)), `${kg} kg`);
+    assert.equal(toDisplayWeight(kg), Number(convert(kg, "kg", "lb").toFixed(2)), `${kg} kg`);
   }
   reset();
 });

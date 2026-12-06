@@ -52,8 +52,8 @@ test("formatQty shows the number and the translated unit", () => {
 
 test("weight shows in the chosen system and is stored back as kg", () => {
   assert.equal(displayWeight(70, "metric"), 70);
-  assert.equal(displayWeight(70, "us"), 154.3);
-  assert.equal(toKg(154.3, "us"), 69.989);
+  assert.equal(displayWeight(70, "us"), 154.32);
+  assert.equal(toKg(154.32, "us"), 69.998);
   assert.equal(toKg(70, "metric"), 70);
 });
 

@@ -183,6 +183,6 @@ test("L1.5 an exercise used in any routine, archived ones too, cannot be deleted
 
 test("P1.9 weights show in lb when the unit is lb", () => {
   units.weight = "lb";
-  assert.equal(daySummary([set({ reps: 10, weight: 45 })], words), "1 set · 992.1 lb");
+  assert.equal(daySummary([set({ reps: 10, weight: 45 })], words), "1 set · 992.08 lb");
   units.weight = "kg";
 });

@@ -1,16 +1,17 @@
 // The Day page's totals: calories against goal, then protein, fat and carbs side by side.
 import { sumMacros, percentOfGoal } from "./macros.js?v=3";
-import { el } from "./fields.js?v=3";
+import { el } from "./fields.js?v=4";
+import { barWidth, percentText } from "./rules.js?v=1";
 import { round } from "../../shared/numbers.js";
 
 // A bar capped at 100%; the exact percent is in the text. Nothing when there is no ratio.
 const bar = (ratio) => {
   if (ratio === null) return [];
   const fill = el("div", { className: "fill" });
-  fill.style.width = `${Math.min(ratio, 1) * 100}%`;
+  fill.style.width = `${barWidth(ratio)}%`;
   return [el("div", { className: "track" }, fill)];
 };
-const percent = (ratio) => (ratio === null ? "" : `${Math.round(ratio * 100)}%`);
+const percent = percentText;
 
 export function drawSummary(root, { entries, goal }, t) {
   const totals = sumMacros(entries);

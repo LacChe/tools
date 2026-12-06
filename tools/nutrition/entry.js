@@ -1,5 +1,5 @@
 // The sheets for typing an entry by hand and for editing or deleting a logged one.
-import { el, entryFields, guard, deleteButton, sheet } from "./fields.js?v=3";
+import { el, entryFields, guard, deleteButton, sheet } from "./fields.js?v=4";
 
 export function createEntrySheet(ctx, { getDate, onChanged }) {
   const { store, t, today } = ctx;
