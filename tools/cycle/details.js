@@ -1,7 +1,7 @@
 // The Details tab: last and range figures, the typical period, and past cycles lined up on day 1.
 import { addDays, parseISO } from "../../shared/dates.js";
 import { t, getLang } from "./i18n.js?v=6";
-import { analyse, FLOWS } from "./rules.js?v=2";
+import { analyse, FLOWS } from "./rules.js?v=3";
 import { dayColor, painColor } from "./colors.js?v=2";
 
 const el = (tag, cls, text) => {

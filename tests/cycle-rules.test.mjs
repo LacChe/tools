@@ -41,6 +41,8 @@ test("C1.3 up to 2 unlogged days between period days stay one period; 3 or more 
 
 test("C1.4 a day less than 10 days after the last start never starts a new period", () => {
   assert.deepEqual(starts(log(["2026-03-01", "medium"], ["2026-03-02", "medium"], ["2026-03-08", "medium"])), ["2026-03-01"]);
+  const p = findPeriods(log(["2026-03-01", "medium"], ["2026-03-02", "medium"], ["2026-03-08", "medium"]), "2026-03-30");
+  assert.deepEqual(p, [{ start: "2026-03-01", end: "2026-03-08", length: 8 }]); // it joins the old period
 });
 
 test("C2.7 the start day is cycle day 1", () => {
