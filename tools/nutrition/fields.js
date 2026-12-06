@@ -1,6 +1,6 @@
 // DOM helpers shared by the nutrition views: element builder, labelled field, the entry/food form with its
 // validation, a guarded write, a two-tap delete and a bottom sheet. No data logic, no store.
-import { UNITS, formatAmount, parseAmount } from "./units.js?v=2";
+import { UNITS, formatAmount } from "./units.js?v=3";
 import { parseNum } from "../../shared/numbers.js";
 
 const MAX = 100000; // a macro or quantity must be below this
@@ -24,17 +24,8 @@ export function entryFields(t, { nameRequired = false, fold = false } = {}) {
   const nodes = more ? [macroRow, more] : [nameField, macroRow, qtyRow];
 
   const read = () => {
-    if (nameRequired && !name.value.trim()) return { error: t("badName") };
-    const m = {};
-    for (const [k, input] of Object.entries(macro)) {
-      const n = parseNum(input.value); // empty counts as 0
-      if (Number.isNaN(n) || n < 0 || n >= MAX) return { error: t("badMacros") };
-      m[k] = n ?? 0;
-    }
-    if (!(m.protein > 0 || m.fat > 0 || m.carbs > 0)) return { error: t("badMacros") };
-    const q = parseAmount(qty.value);
-    if (Number.isNaN(q) || (q !== null && (q <= 0 || q >= MAX)) || (q === null) !== (unit.value === "")) return { error: t("badQty") };
-    return { fields: { name: name.value.trim() || null, qty_value: q, qty_unit: q === null ? null : unit.value, ...m } };
+    const r = checkEntry({ name: name.value, protein: macro.protein.value, fat: macro.fat.value, carbs: macro.carbs.value, qty: qty.value, unit: unit.value }, { nameRequired });
+    return r.error ? { error: t(r.error) } : r;
   };
   const set = (row) => {
     name.value = row?.name ?? "";

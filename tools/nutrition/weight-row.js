@@ -1,6 +1,6 @@
 // The Day page's weight input and note for one date. Each change saves; clearing the weight deletes the record.
-import { displayWeight, toKg } from "./units.js?v=2";
-import { el } from "./fields.js?v=3";
+import { displayWeight, toKg } from "./units.js?v=3";
+import { el } from "./fields.js?v=4";
 import { parseNum } from "../../shared/numbers.js";
 
 export function mountWeightRow(root, ctx) {

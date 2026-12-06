@@ -1,11 +1,11 @@
 // The day view: date header, totals, weight and Partial day, the day's entries, and the docked add buttons.
 // Gets the store through ctx; imports only its own parts, never the store or another view.
 import { goalFor } from "./macros.js?v=3";
-import { formatQty } from "./units.js?v=2";
-import { el, guard } from "./fields.js?v=3";
-import { drawSummary } from "./summary.js?v=1";
+import { formatQty } from "./units.js?v=3";
+import { el, guard } from "./fields.js?v=4";
+import { drawSummary } from "./summary.js?v=2";
 import { mountWeightRow } from "./weight-row.js?v=1";
-import { createAmountSheet } from "./amount.js?v=1";
+import { createAmountSheet } from "./amount.js?v=2";
 import { createFoods } from "./foods.js?v=1";
 import { createEntrySheet } from "./entry.js?v=1";
 import { getLang } from "./i18n.js?v=9";

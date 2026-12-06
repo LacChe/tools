@@ -17,7 +17,7 @@ try {
 export const saveUnits = () => { try { localStorage.setItem(UNITS_KEY, JSON.stringify(units)); } catch { /* ignore */ } };
 
 const LB_PER_KG = 2.20462;
-export const toDisplayWeight = (kg) => round(units.weight === "lb" ? kg * LB_PER_KG : kg, 1);
+export const toDisplayWeight = (kg) => (units.weight === "lb" ? round(kg * LB_PER_KG, 2) : round(kg, 1)); // lb to 2 decimals, as in the nutrition app
 export const fromDisplayWeight = (v) => round(units.weight === "lb" ? v / LB_PER_KG : v, 3);
 export const toDisplayDistance = (m) => (units.distance === "km" ? round(m / 1000, 3) : round(m, 1));
 export const fromDisplayDistance = (v) => round(units.distance === "km" ? v * 1000 : v, 3);
