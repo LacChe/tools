@@ -2,6 +2,7 @@
 import { sb, requireAuth, signOut } from "./auth.js";
 import { LANGS, getLang, t, nameOf, applyStatic, setLang } from "./hub-i18n.js";
 import { getState, enable, disable, sendTest } from "./push.js";
+import { visibleTools } from "./hub-rules.js?v=1";
 
 await requireAuth();
 applyStatic();
@@ -10,8 +11,7 @@ document.getElementById("app").hidden = false;
 const $ = (id) => document.getElementById(id);
 const tools = await (await fetch("tools.json")).json();
 const { data: rows, error } = await sb.from("hub_app_access").select("app_id");
-const allowed = error ? null : new Set(rows.map((r) => r.app_id));
-const visible = allowed ? tools.filter((t) => allowed.has(t.id)) : tools;
+const visible = visibleTools(tools, rows, error);
 
 const labels = new Map(); // tool -> its label element, so a language change can rename the tiles
 const items = await Promise.all(visible.map(async (tool) => {
