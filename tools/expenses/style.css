@@ -1,5 +1,6 @@
-#addForm { margin-bottom: calc(28px * var(--space-scale)); }
-#formOk { color: var(--success); }
+#addForm { margin-bottom: calc(12px * var(--space-scale)); }
+/* The success note is hidden; an empty error line takes no space either. */
+#formOk, #formError:empty { display: none; }
 
 .day { margin-bottom: calc(18px * var(--space-scale)); }
 .day-header {
