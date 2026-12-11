@@ -1694,7 +1694,7 @@ export const restrictions = [
   {
     "id": "r-convertcurrency-aggregate",
     "group": "convertCurrency",
-    "text": "convertCurrency can't convert aggregate results;  ISO-coded values fail with aggregates in HAVING.",
+    "text": "convertCurrency can't convert aggregate results; ISO-coded values fail with aggregates in HAVING.",
     "itemIds": [
       "select-convertcurrency",
       "select-sum"
