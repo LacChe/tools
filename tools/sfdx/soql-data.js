@@ -1555,7 +1555,8 @@ export const restrictions = [
     "group": "Date functions",
     "text": "The result of a date function can't be compared with a date literal in WHERE.",
     "itemIds": [
-      "select-date-functions"
+      "select-date-functions",
+      "where-date-function"
     ],
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-date-functions.html",
     "verified": true
@@ -1565,7 +1566,10 @@ export const restrictions = [
     "group": "Date functions",
     "text": "DAY_ONLY() and HOUR_IN_DAY() work only on dateTime fields.",
     "itemIds": [
-      "select-date-functions"
+      "select-date-functions",
+      "df-day-only",
+      "df-hour-in-day",
+      "where-date-function"
     ],
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-date-functions.html",
     "verified": true
@@ -1575,7 +1579,11 @@ export const restrictions = [
     "group": "Date functions",
     "text": "FISCAL_MONTH/QUARTER/YEAR are not supported with custom fiscal years.",
     "itemIds": [
-      "select-date-functions"
+      "select-date-functions",
+      "df-fiscal-month",
+      "df-fiscal-quarter",
+      "df-fiscal-year",
+      "where-date-function"
     ],
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-date-functions.html",
     "verified": true
@@ -1686,7 +1694,7 @@ export const restrictions = [
   {
     "id": "r-convertcurrency-aggregate",
     "group": "convertCurrency",
-    "text": "convertCurrency can't convert aggregate results; aggregate results stay in the org's default currency; ISO-coded values fail with aggregates in HAVING.",
+    "text": "convertCurrency can't convert aggregate results;  ISO-coded values fail with aggregates in HAVING.",
     "itemIds": [
       "select-convertcurrency",
       "select-sum"
@@ -1699,7 +1707,9 @@ export const restrictions = [
     "group": "toLabel",
     "text": "toLabel can't be used with ORDER BY, nor in WHERE for division or currency ISO code picklists; can't filter on translated record type name (use master value or ID).",
     "itemIds": [
-      "select-tolabel"
+      "select-tolabel",
+      "where-tolabel",
+      "orderby-field"
     ],
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-tolabel.html",
     "verified": true
@@ -1709,7 +1719,9 @@ export const restrictions = [
     "group": "DISTANCE",
     "text": "DISTANCE with geolocation supports only < and > in WHERE (not equality); not supported in GROUP BY; geolocation field must come first when combined with GEOLOCATION; units can't be an Apex bind variable.",
     "itemIds": [
-      "select-distance-geolocation"
+      "select-distance-geolocation",
+      "where-distance",
+      "orderby-distance"
     ],
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-geolocate.html",
     "verified": true
@@ -1781,93 +1793,6 @@ export const restrictions = [
     "verified": true
   },
   {
-    "id": "r-where-datefn-literal",
-    "group": "WHERE and functions",
-    "text": "A date function's result can't be compared with a date literal.",
-    "itemIds": [
-      "where-date-function",
-      "dl-yesterday",
-      "dl-today",
-      "dl-tomorrow",
-      "dl-last-90-days",
-      "dl-next-90-days",
-      "dl-last-week",
-      "dl-last-month",
-      "dl-last-quarter",
-      "dl-last-year",
-      "dl-last-fiscal-quarter",
-      "dl-last-fiscal-year",
-      "dl-this-week",
-      "dl-this-month",
-      "dl-this-quarter",
-      "dl-this-year",
-      "dl-this-fiscal-quarter",
-      "dl-this-fiscal-year",
-      "dl-next-week",
-      "dl-next-month",
-      "dl-next-quarter",
-      "dl-next-year",
-      "dl-next-fiscal-quarter",
-      "dl-next-fiscal-year",
-      "dl-last-n-days-n",
-      "dl-last-n-weeks-n",
-      "dl-last-n-months-n",
-      "dl-last-n-quarters-n",
-      "dl-last-n-years-n",
-      "dl-last-n-fiscal-quarters-n",
-      "dl-last-n-fiscal-years-n",
-      "dl-next-n-days-n",
-      "dl-next-n-weeks-n",
-      "dl-next-n-months-n",
-      "dl-next-n-quarters-n",
-      "dl-next-n-years-n",
-      "dl-next-n-fiscal-quarters-n",
-      "dl-next-n-fiscal-years-n",
-      "dl-n-days-ago-n",
-      "dl-n-weeks-ago-n",
-      "dl-n-months-ago-n",
-      "dl-n-quarters-ago-n",
-      "dl-n-years-ago-n",
-      "dl-n-fiscal-quarters-ago-n",
-      "dl-n-fiscal-years-ago-n"
-    ],
-    "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-date-functions.html",
-    "verified": true
-  },
-  {
-    "id": "r-where-dateonly-hour",
-    "group": "WHERE and functions",
-    "text": "DAY_ONLY and HOUR_IN_DAY work only with dateTime fields.",
-    "itemIds": [
-      "df-day-only",
-      "df-hour-in-day"
-    ],
-    "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-date-functions.html",
-    "verified": true
-  },
-  {
-    "id": "r-where-fiscal-fn",
-    "group": "WHERE and functions",
-    "text": "FISCAL_MONTH/QUARTER/YEAR functions are not supported if custom fiscal years are enabled.",
-    "itemIds": [
-      "df-fiscal-month",
-      "df-fiscal-quarter",
-      "df-fiscal-year"
-    ],
-    "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-date-functions.html",
-    "verified": true
-  },
-  {
-    "id": "r-where-distance",
-    "group": "WHERE and functions",
-    "text": "DISTANCE takes only < or > in WHERE; field must precede GEOLOCATION; works in WHERE and ORDER BY, not GROUP BY.",
-    "itemIds": [
-      "where-distance"
-    ],
-    "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-geolocate.html",
-    "verified": true
-  },
-  {
     "id": "r-where-formula",
     "group": "WHERE and functions",
     "text": "FORMULA is WHERE only (not SELECT), supports only + and -; date and dateTime can't be mixed.",
@@ -1885,18 +1810,6 @@ export const restrictions = [
       "where-long-converttimezone"
     ],
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-convert-time-zone.html",
-    "verified": true
-  },
-  {
-    "id": "r-where-tolabel-orderby",
-    "group": "WHERE and functions",
-    "text": "toLabel() cannot be used with ORDER BY.",
-    "itemIds": [
-      "select-tolabel",
-      "where-tolabel",
-      "orderby-field"
-    ],
-    "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-tolabel.html",
     "verified": true
   },
   {
@@ -2173,17 +2086,6 @@ export const restrictions = [
       "end-set-options"
     ],
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-set-options.html",
-    "verified": true
-  },
-  {
-    "id": "r-rel-limits",
-    "group": "Relationships",
-    "text": "A query can include up to 55 child-to-parent and up to 20 parent-to-child relationships. Child-to-parent goes five levels deep; parent-to-child goes five levels from API 58.0 in REST, SOAP and Apex, not in Bulk API or Bulk API 2.0.",
-    "itemIds": [
-      "select-parent-field",
-      "select-subquery"
-    ],
-    "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-relationships-query-limits.html",
     "verified": true
   },
   {
