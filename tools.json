@@ -3,5 +3,6 @@
   { "id": "expenses", "name_en": "Expenses", "name_zh": "支出", "icon": "tools/expenses/icon.svg?v=2", "path": "tools/expenses/" },
   { "id": "exercise", "name_en": "Exercise", "name_zh": "运动", "icon": "tools/exercise/icon.svg?v=2", "path": "tools/exercise/" },
   { "id": "cycle", "name_en": "Cycle", "name_zh": "周期", "icon": "tools/cycle/icon.svg?v=3", "path": "tools/cycle/" },
-  { "id": "nutrition", "name_en": "Nutrition", "name_zh": "营养", "icon": "tools/nutrition/icon.svg", "path": "tools/nutrition/" }
+  { "id": "nutrition", "name_en": "Nutrition", "name_zh": "营养", "icon": "tools/nutrition/icon.svg", "path": "tools/nutrition/" },
+  { "id": "sfdx", "name_en": "SFDX", "name_zh": "SFDX", "icon": "tools/sfdx/icon.svg", "path": "tools/sfdx/" }
 ]
