@@ -116,3 +116,12 @@
   --nutrition-grid-width: 1;
   --nutrition-disabled-opacity: 0.4;
 }
+
+[data-app="sfdx"] {
+  --accent: #5aa9e6; /* sky blue: the query */
+  --accent-2: #8fd3c0;
+  --sfdx-side-line-width: 3px;
+  --sfdx-required-line: solid;
+  --sfdx-optional-line: dashed;
+  --sfdx-dim-opacity: 0.4;
+}

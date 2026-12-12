@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-app="sfdx">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <title>SOQL</title>
+  <script src="../../shared/theme.js?v=1"></script>
+  <link rel="stylesheet" href="../../base.css?v=22">
+  <link rel="stylesheet" href="../../theme.css?v=22">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <p class="status" id="status" role="status">Loading…</p>
+  <main class="page" id="app" hidden>
+    <header class="bar bar-centered">
+      <a class="btn bar-icon" href="index.html" aria-label="SFDX">‹</a>
+      <h1>SOQL</h1>
+      <span class="bar-icon" aria-hidden="true"></span>
+    </header>
+
+    <div class="context-row">
+      <nav class="view-toggle" id="context" aria-label="Where the query runs"></nav>
+      <button type="button" id="reset">Reset</button>
+    </div>
+
+    <div id="query"></div>
+    <p class="note">† not confirmed in the docs</p>
+    <section id="restrictions"><h2 class="sec-title">Restrictions</h2></section>
+  </main>
+
+  <div class="overlay" id="popup">
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+      <div class="panel-header">
+        <h2 class="panel-title" id="popupTitle"></h2>
+        <button type="button" class="panel-close" id="popupClose" aria-label="Close">×</button>
+      </div>
+      <div id="popupBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="soql.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .c1 { stroke: var(--accent, #5aa9e6); }
+    .c2 { stroke: var(--accent-2, #8fd3c0); }
+    .t1 { fill: color-mix(in srgb, var(--accent, #5aa9e6) 24%, transparent); }
+    .t2 { fill: color-mix(in srgb, var(--accent-2, #8fd3c0) 24%, transparent); }
+  </style>
+  <rect class="c1 t1" x="6" y="8" width="36" height="12" rx="3"/>
+  <rect class="c2 t2" x="6" y="26" width="26" height="12" rx="3"/>
+  <path class="c2" d="M40 28 V38 M35 33 H45"/>
+</svg>

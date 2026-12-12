@@ -1,6 +1,6 @@
 // Which SOQL items are unavailable, and why. Plain functions: no DOM, no storage.
 // A conflict only counts when its restriction is verified, so a dagger item never blocks anything.
-import { conflicts, restrictions } from "./soql-data.js";
+import { conflicts, restrictions } from "./soql-data.js?v=1";
 
 const reasonOf = new Map(restrictions.filter((r) => r.verified).map((r) => [r.id, r.text]));
 
