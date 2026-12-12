@@ -419,11 +419,11 @@ export const items = [
   },
   {
     "id": "select-subquery",
-    "label": "child subquery (SELECT ... FROM ChildRelationship [WHERE] [ORDER BY] [LIMIT])",
-    "summary": "A child subquery in the select list. WHERE inside it is confirmed; ORDER BY and LIMIT inside it are not stated on the pages opened.",
+    "label": "child subquery (SELECT … FROM ChildRelationship [WHERE])",
+    "summary": "A subquery in the select list that returns the child records of each row. WHERE inside it is allowed.",
     "example": "SELECT Name, (SELECT LastName FROM Contacts WHERE Email != null) FROM Account",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-relationships-query-using.html",
-    "verified": false
+    "verified": true
   },
   {
     "id": "select-fields-all",
@@ -2180,7 +2180,9 @@ export const conflicts = [
       "orderby-parent-field",
       "orderby-aggregate",
       "orderby-grouping",
-      "orderby-distance"
+      "orderby-distance",
+      "orderby-asc-desc",
+      "orderby-nulls"
     ]
   },
   {
@@ -2271,7 +2273,9 @@ export const conflicts = [
       "orderby-parent-field",
       "orderby-aggregate",
       "orderby-grouping",
-      "orderby-distance"
+      "orderby-distance",
+      "orderby-asc-desc",
+      "orderby-nulls"
     ]
   },
   {
