@@ -39,6 +39,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import kotlinx.coroutines.launch
 
 val TASK_ID = ActionParameters.Key<Long>("id")
 val LIST = ActionParameters.Key<String>("list")
@@ -73,9 +74,10 @@ class Tap : ActionCallback {
                 Store.put(context, "list" to parameters[LIST])
                 TodoWidget().update(context, glanceId)
             }
-            "done" -> Api.setDone(context, parameters[TASK_ID]!!, parameters[DONE]!!)
-            "delete" -> Api.delete(context, parameters[TASK_ID]!!)
-            "refresh" -> Api.sync(context)
+            // A task still waiting for its number cannot be changed yet.
+            "done" -> if (parameters[TASK_ID]!! > 0) Api.setDone(context, parameters[TASK_ID]!!, parameters[DONE]!!)
+            "delete" -> if (parameters[TASK_ID]!! > 0) Api.delete(context, parameters[TASK_ID]!!)
+            "refresh" -> Api.scope.launch { Api.sync(context) }
         }
     }
 }
@@ -145,7 +147,7 @@ private fun TaskRow(state: Snapshot, task: Task) {
         Text(
             task.title,
             GlanceModifier.defaultWeight().padding(vertical = 10.dp).clickable(
-                actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to task.list, TASK_ID to task.id, TITLE to task.title)),
+                if (task.id < 0) tap("refresh") else actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to task.list, TASK_ID to task.id, TITLE to task.title)),
             ),
             style(state.color(if (task.done) "muted" else "text"), struck = task.done),
         )

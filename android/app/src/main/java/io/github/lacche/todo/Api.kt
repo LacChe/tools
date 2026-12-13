@@ -5,6 +5,7 @@ import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -19,7 +20,7 @@ private const val KEY = "sb_publishable_Gg3S18BZDVZzGD1lU3F0Gw_rjTI3Qw0"
 
 class HttpError(val code: Int, message: String) : Exception(message)
 
-data class Template(val id: Long, val name: String)
+data class Template(val id: Long, val name: String, val tasks: List<String>)
 
 /** A short reason to show: the status and the server's message, or the network error. */
 fun reason(e: Exception): String = if (e is HttpError) {
@@ -77,7 +78,7 @@ object Api {
     }
 
     fun signOut(context: Context) =
-        Store.put(context, "access" to null, "refresh" to null, "expires" to null, "tasks" to null, "failed" to null)
+        Store.put(context, "access" to null, "refresh" to null, "expires" to null, "tasks" to null, "failed" to null, "outbox" to null)
 
     suspend fun signIn(context: Context, email: String, password: String) {
         withContext(Dispatchers.IO) {
@@ -87,16 +88,29 @@ object Api {
         sync(context)
     }
 
-    /** Sends the change if there is one, then reads the list back. Returns false if either failed. */
-    private suspend fun run(context: Context, change: ((String) -> Unit)?): Boolean {
+    /** Saves the waiting changes, oldest first, then reads the list back. False if it has to be retried. */
+    suspend fun sync(context: Context): Boolean {
         val ok = lock.withLock {
             withContext(Dispatchers.IO) {
                 try {
+                    var refused: String? = null
+                    while (true) {
+                        val next = JSONArray(Store.get(context, "outbox") ?: "[]").optJSONObject(0) ?: break
+                        val token = token(context)
+                        try {
+                            http(next.getString("method"), next.getString("path"), next.optString("body").ifEmpty { null }, token)
+                        } catch (e: HttpError) {
+                            if (e.code >= 500) throw e
+                            refused = reason(e) // retrying would not help, so drop it
+                        }
+                        Store.edit(context, "outbox") { it.apply { remove(0) } }
+                    }
                     val token = token(context)
-                    change?.invoke(token)
                     val tasks = http("GET", "/rest/v1/todo_tasks?select=id,list,title,done&order=position,id", null, token)
                     val prefs = JSONArray(http("GET", "/rest/v1/todo_widget?select=lang,colors", null, token)).optJSONObject(0)
-                    Store.put(context, "tasks" to tasks, "failed" to null)
+                    // A change made meanwhile is newer than this answer.
+                    if (JSONArray(Store.get(context, "outbox") ?: "[]").length() == 0) Store.put(context, "tasks" to tasks)
+                    Store.put(context, "failed" to refused)
                     if (prefs != null) Store.put(context, "lang" to prefs.getString("lang"), "colors" to prefs.getJSONObject("colors").toString())
                     true
                 } catch (e: Exception) {
@@ -109,31 +123,51 @@ object Api {
         return ok
     }
 
-    suspend fun sync(context: Context) = run(context, null)
+    /** Shows the change at once, then saves it in the background. It is kept until it has been sent. */
+    private suspend fun change(context: Context, method: String, path: String, body: JSONObject?, show: (JSONArray) -> JSONArray) {
+        Store.edit(context, "tasks", show)
+        Store.edit(context, "outbox") { it.put(JSONObject().put("method", method).put("path", path).put("body", body?.toString() ?: "")) }
+        TodoWidget().updateAll(context)
+        RefreshWorker.retry(context) // in case the app is closed or offline before the line below finishes
+        scope.launch { sync(context) }
+    }
+
+    private fun JSONArray.rows() = (0 until length()).map { getJSONObject(it) }
+    private fun row(id: Long, list: String, title: String) = JSONObject().put("id", id).put("list", list).put("title", title).put("done", false)
+    private fun temporaryId() = -System.nanoTime() // until the server numbers it
+
+    suspend fun add(context: Context, list: String, title: String) =
+        change(context, "POST", "/rest/v1/todo_tasks", JSONObject().put("list", list).put("title", title)) {
+            it.put(row(temporaryId(), list, title))
+        }
+
+    private suspend fun patch(context: Context, id: Long, field: String, value: Any) =
+        change(context, "PATCH", "/rest/v1/todo_tasks?id=eq.$id", JSONObject().put(field, value)) { tasks ->
+            tasks.rows().forEach { if (it.getLong("id") == id) it.put(field, value) }
+            tasks
+        }
+
+    suspend fun setDone(context: Context, id: Long, done: Boolean) = patch(context, id, "done", done)
+
+    suspend fun rename(context: Context, id: Long, title: String) = patch(context, id, "title", title)
+
+    suspend fun delete(context: Context, id: Long) =
+        change(context, "DELETE", "/rest/v1/todo_tasks?id=eq.$id", null) { tasks -> JSONArray(tasks.rows().filter { it.getLong("id") != id }) }
 
     suspend fun templates(context: Context): List<Template> = lock.withLock {
         withContext(Dispatchers.IO) {
-            val rows = JSONArray(http("GET", "/rest/v1/todo_templates?select=id,name&order=name", null, token(context)))
-            (0 until rows.length()).map { rows.getJSONObject(it) }.map { Template(it.getLong("id"), it.getString("name")) }
+            val rows = JSONArray(http("GET", "/rest/v1/todo_templates?select=id,name,tasks&order=name", null, token(context)))
+            rows.rows().map { row ->
+                val tasks = row.getJSONArray("tasks")
+                Template(row.getLong("id"), row.getString("name"), (0 until tasks.length()).map { tasks.getString(it) })
+            }
         }
     }
 
     /** Replaces the short-term list with the template's tasks. */
-    suspend fun applyTemplate(context: Context, id: Long) = run(context) {
-        http("POST", "/rest/v1/rpc/todo_apply_template", JSONObject().put("p_template_id", id).toString(), it)
-    }
-
-    suspend fun add(context: Context, list: String, title: String) = run(context) {
-        http("POST", "/rest/v1/todo_tasks", JSONObject().put("list", list).put("title", title).toString(), it)
-    }
-
-    private suspend fun patch(context: Context, id: Long, body: JSONObject) = run(context) {
-        http("PATCH", "/rest/v1/todo_tasks?id=eq.$id", body.toString(), it)
-    }
-
-    suspend fun setDone(context: Context, id: Long, done: Boolean) = patch(context, id, JSONObject().put("done", done))
-
-    suspend fun rename(context: Context, id: Long, title: String) = patch(context, id, JSONObject().put("title", title))
-
-    suspend fun delete(context: Context, id: Long) = run(context) { http("DELETE", "/rest/v1/todo_tasks?id=eq.$id", null, it) }
+    suspend fun applyTemplate(context: Context, template: Template) =
+        change(context, "POST", "/rest/v1/rpc/todo_apply_template", JSONObject().put("p_template_id", template.id)) { tasks ->
+            val kept = tasks.rows().filter { it.getString("list") != "short" }
+            JSONArray(kept + template.tasks.mapIndexed { i, title -> row(temporaryId() - i, "short", title) })
+        }
 }
