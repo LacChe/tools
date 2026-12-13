@@ -13,7 +13,7 @@ if (ok) {
   };
   const byId = new Map(items.map((i) => [i.id, i]));
   const groupOf = new Map(clauses.flatMap((c) => c.groups).map((g) => [g.id, g]));
-  const DAGGER = " †";
+  const note = (r) => el("li", r.verified ? null : "unverified", r.text); // a dashed edge marks what the docs do not confirm
 
   let selected = new Set();
   let context = "any";
@@ -25,7 +25,8 @@ if (ok) {
     const info = item.shared ? groupOf.get(item.shared).info : item;
     const body = $("popupBody");
     body.replaceChildren();
-    $("popupTitle").textContent = item.label + (info.verified ? "" : DAGGER);
+    $("popupTitle").textContent = item.label;
+    document.querySelector("#popup .panel").classList.toggle("unverified", !info.verified);
     const reasons = unavailable(selected, context).get(id);
     if (reasons) {
       const box = el("div", "reason");
@@ -39,7 +40,7 @@ if (ok) {
     if (related.length) {
       body.append(el("h3", "sec-title", "Restrictions"));
       const ul = el("ul", "plain");
-      for (const r of related) ul.append(el("li", null, r.text + (r.verified ? "" : DAGGER)));
+      for (const r of related) ul.append(note(r));
       body.append(ul);
     }
     if (info.url) {
@@ -80,9 +81,11 @@ if (ok) {
       sec.classList.toggle("has-picks", clause.groups.some((g) => g.itemIds.some((id) => selected.has(id))));
       sec.classList.toggle("has-conflict", conflictIn(clause, selected, context));
     }
-    for (const { group, btn } of folds) {
-      btn.textContent = groupLabel(group, selected);
-      btn.classList.toggle("has-picks", group.itemIds.some((id) => selected.has(id)));
+    for (const { group, btn, count } of folds) {
+      const picked = group.itemIds.filter((id) => selected.has(id)).length;
+      count.textContent = picked ? `●${picked}` : String(group.itemIds.length);
+      btn.setAttribute("aria-label", groupLabel(group, selected));
+      btn.classList.toggle("has-picks", picked > 0);
       btn.classList.toggle("has-conflict", conflictIn(group, selected, context));
     }
     for (const b of document.querySelectorAll("#context button")) b.setAttribute("aria-pressed", String(b.dataset.id === context));
@@ -127,16 +130,17 @@ if (ok) {
       const list = el("div", "items");
       for (const id of group.itemIds) {
         const item = byId.get(id);
-        const wrap = el("span", item.plain ? "item plain" : "item");
-        const label = el("button", "item-label", item.label + (item.shared || item.verified ? "" : DAGGER));
+        const wrap = el("span", ["item", item.plain && "plain", !item.shared && !item.verified && "unverified"].filter(Boolean).join(" "));
+        const label = el("button", "item-label", item.label);
         label.type = "button";
         label.addEventListener("click", () => press(id)); // tap adds or removes
         wrap.append(label);
         if (!item.plain) { // obvious items (=, AND, …) have no details button
-          const info = el("button", "item-info", "?");
+          const info = el("button", "item-info");
+          info.append(el("span", "glyph", "i"));
           info.type = "button";
           info.setAttribute("aria-label", `About ${item.label}`);
-          info.addEventListener("click", () => openPopup(id)); // ? opens the details
+          info.addEventListener("click", () => openPopup(id)); // the i opens the details
           wrap.append(info);
         }
         list.append(wrap);
@@ -145,11 +149,12 @@ if (ok) {
       if (group.collapsed) {
         const gh = el("button", "group-name");
         gh.type = "button";
+        const count = el("span", "group-count");
+        gh.append(el("span", "group-label", group.title), el("span", "group-rule"), count);
         box.classList.add("fold");
         box.append(gh, list);
         foldable(gh, list, false);
-        gh.addEventListener("click", () => box.classList.toggle("open", !list.hidden));
-        folds.push({ group, btn: gh });
+        folds.push({ group, btn: gh, count });
       } else {
         if ((clause.groups.length > 1 && group.itemIds.length > 1) || group.showTitle) box.append(el("h3", "group-title", group.title));
         box.append(list);
@@ -183,7 +188,7 @@ if (ok) {
   for (const [name, list] of groups) {
     $("restrictionsBody").append(el("h3", "group-title", name));
     const ul = el("ul", "plain");
-    for (const r of list) ul.append(el("li", null, r.text + (r.verified ? "" : DAGGER)));
+    for (const r of list) ul.append(note(r));
     $("restrictionsBody").append(ul);
   }
   $("restrictionsHead").textContent = `Restrictions (${restrictions.length})`;
