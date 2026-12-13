@@ -1,7 +1,7 @@
 // Draws the SOQL page from soql-data.js and soql-rules.js. All text goes in with textContent.
 import { ok } from "./gate.js";
-import { CONTEXTS, clauses, items, restrictions } from "./soql-data.js?v=1";
-import { unavailable, toggle, reset } from "./soql-rules.js?v=1";
+import { CONTEXTS, clauses, items, restrictions } from "./soql-data.js?v=2";
+import { unavailable, toggle, reset, summary, conflictIn } from "./soql-rules.js?v=2";
 
 if (ok) {
   const $ = (id) => document.getElementById(id);
@@ -64,6 +64,7 @@ if (ok) {
 
   // The query ------------------------------------------------------------------------------------
   const cells = new Map(); // item id -> { wrap, label }
+  const rows = []; // one per clause: { clause, sec, text }
   const render = () => {
     const blocked = unavailable(selected, context);
     for (const [id, { wrap, label }] of cells) {
@@ -72,6 +73,11 @@ if (ok) {
       wrap.classList.toggle("dimmed", blocked.has(id) && !on);
       wrap.classList.toggle("conflict", blocked.has(id) && on);
       label.setAttribute("aria-pressed", String(on));
+    }
+    for (const { clause, sec, text } of rows) {
+      text.textContent = summary(clause, selected);
+      sec.classList.toggle("has-picks", clause.groups.some((g) => g.itemIds.some((id) => selected.has(id))));
+      sec.classList.toggle("has-conflict", conflictIn(clause, selected, context));
     }
     for (const b of document.querySelectorAll("#context button")) b.setAttribute("aria-pressed", String(b.dataset.id === context));
   };
@@ -92,25 +98,41 @@ if (ok) {
     });
   };
 
+  // One clause open at a time, so the page stays about one clause long.
+  const openOnly = (id) => {
+    for (const r of rows) {
+      const open = r.clause.id === id && r.body.hidden;
+      r.body.hidden = !open;
+      r.head.setAttribute("aria-expanded", String(open));
+    }
+    const opened = rows.find((r) => r.clause.id === id && !r.body.hidden);
+    opened?.sec.scrollIntoView({ block: "start" });
+  };
+
   for (const clause of clauses) {
     const sec = el("section", `clause ${clause.required ? "required" : "optional"}`);
-    const head = el("button", "clause-name", clause.name);
+    const head = el("button", "clause-name");
     head.type = "button";
+    const text = el("span", "clause-text");
+    head.append(el("span", "clause-title", clause.name), text);
     const body = el("div", "clause-body");
     for (const group of clause.groups) {
       const box = el("div", "group");
       const list = el("div", "items");
       for (const id of group.itemIds) {
         const item = byId.get(id);
-        const wrap = el("span", "item");
+        const wrap = el("span", item.plain ? "item plain" : "item");
         const label = el("button", "item-label", item.label + (item.shared || item.verified ? "" : DAGGER));
         label.type = "button";
         label.addEventListener("click", () => press(id)); // tap adds or removes
-        const info = el("button", "item-info", "?");
-        info.type = "button";
-        info.setAttribute("aria-label", `About ${item.label}`);
-        info.addEventListener("click", () => openPopup(id)); // ? opens the details
-        wrap.append(label, info);
+        wrap.append(label);
+        if (!item.plain) { // obvious items (=, AND, …) have no details button
+          const info = el("button", "item-info", "?");
+          info.type = "button";
+          info.setAttribute("aria-label", `About ${item.label}`);
+          info.addEventListener("click", () => openPopup(id)); // ? opens the details
+          wrap.append(info);
+        }
         list.append(wrap);
         cells.set(id, { wrap, label });
       }
@@ -120,13 +142,16 @@ if (ok) {
         box.append(gh, list);
         foldable(gh, list, false);
       } else {
-        if (clause.groups.length > 1) box.append(el("h3", "group-title", group.title));
+        if (clause.groups.length > 1 || group.showTitle) box.append(el("h3", "group-title", group.title));
         box.append(list);
       }
       body.append(box);
     }
     sec.append(head, body);
-    foldable(head, body, true);
+    body.hidden = true;
+    head.setAttribute("aria-expanded", "false");
+    rows.push({ clause, sec, text, head, body });
+    head.addEventListener("click", () => openOnly(clause.id));
     $("query").append(sec);
   }
 
@@ -143,15 +168,17 @@ if (ok) {
     render();
   });
 
-  // Restrictions, always listed in full ----------------------------------------------------------
+  // Restrictions, all listed here and folded away until opened -----------------------------------
   const groups = new Map();
   for (const r of restrictions) groups.set(r.group, [...(groups.get(r.group) ?? []), r]);
   for (const [name, list] of groups) {
-    $("restrictions").append(el("h3", "group-title", name));
+    $("restrictionsBody").append(el("h3", "group-title", name));
     const ul = el("ul", "plain");
     for (const r of list) ul.append(el("li", null, r.text + (r.verified ? "" : DAGGER)));
-    $("restrictions").append(ul);
+    $("restrictionsBody").append(ul);
   }
+  $("restrictionsHead").textContent = `Restrictions (${restrictions.length})`;
+  foldable($("restrictionsHead"), $("restrictionsBody"), false);
 
   render();
 }

@@ -2,7 +2,7 @@
 // Data checks (I-ids) are structural checks on soql-data.js, not behavior examples.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { unavailable, toggle, reset } from "../tools/sfdx/soql-rules.js";
+import { unavailable, toggle, reset, summary, conflictIn } from "../tools/sfdx/soql-rules.js";
 import { clauses, items, restrictions, conflicts, CONTEXTS } from "../tools/sfdx/soql-data.js";
 
 const sel = (...ids) => new Set(ids);
@@ -154,4 +154,34 @@ test("I1.3 every verified entry has a docs link, and every item is in a group", 
 
 test("I1.4 every item label fits on one line of a phone (30 characters or fewer)", () => {
   for (const i of items) assert.ok(i.label.length <= 30, `${i.id}: ${i.label}`);
+});
+
+// The clause rows ---------------------------------------------------------------------------------
+const clause = (id) => clauses.find((c) => c.id === id);
+
+test("D12.1 with nothing selected, a clause row shows its hint", () => {
+  assert.equal(summary(clause("select"), sel()), clause("select").hint);
+});
+
+test("D12.2 a clause row lists what is selected in it, in clause order; other clauses are unaffected", () => {
+  const picked = sel("select-count-field", "select-field");
+  assert.equal(summary(clause("select"), picked), "field, COUNT(field)");
+  assert.equal(summary(clause("where"), picked), clause("where").hint);
+});
+
+test("D12.3 a selected item that has become unavailable marks its clause, and no other clause", () => {
+  const picked = sel("select-fields-all");
+  assert.equal(conflictIn(clause("select"), picked, "any"), false);
+  assert.equal(conflictIn(clause("select"), picked, "apex"), true);
+  assert.equal(conflictIn(clause("where"), picked, "apex"), false);
+});
+
+test("I1.5 every clause has a hint", () => {
+  for (const c of clauses) assert.ok(typeof c.hint === "string" && c.hint.length > 0, c.id);
+});
+
+test("I1.6 plain items exist and have no restrictions (they show no ? button)", () => {
+  const plain = items.filter((i) => i.plain);
+  assert.ok(plain.length >= 15);
+  for (const i of plain) assert.ok(!restrictions.some((r) => r.itemIds.includes(i.id)), i.id);
 });
