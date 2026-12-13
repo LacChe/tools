@@ -3,46 +3,63 @@
 .page-link { display: flex; flex-direction: column; gap: calc(4px * var(--space-scale)); padding: calc(14px * var(--space-scale)); color: var(--text); text-decoration: none; background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius); font-size: calc(18px * var(--text-scale)); }
 .page-link span { font-size: calc(13px * var(--text-scale)); color: var(--muted); }
 
-.context-row { display: flex; align-items: center; justify-content: space-between; gap: calc(6px * var(--space-scale)); margin-bottom: calc(8px * var(--space-scale)); }
-.context-row .view-toggle { margin: 0; gap: calc(4px * var(--space-scale)); }
-.context-row button { min-height: var(--control-height-tab); padding: 0 calc(10px * var(--space-scale)); font-family: var(--font-mono); font-size: calc(13px * var(--text-scale)); white-space: nowrap; }
-.context-row .view-toggle button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); border-color: var(--accent); }
-.hint { margin: 0 0 calc(16px * var(--space-scale)); }
+/* Context: one joined bar and a reset icon. Neutral colours; blue is kept for "in my query". */
+.context-row { display: flex; align-items: center; justify-content: space-between; gap: calc(6px * var(--space-scale)); margin-bottom: calc(16px * var(--space-scale)); }
+.context-row .view-toggle { margin: 0; gap: 0; border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); overflow: hidden; }
+.context-row .view-toggle button { min-height: var(--control-height-tab); padding: 0 calc(10px * var(--space-scale)); border: 0; border-radius: 0; font-family: var(--font-mono); font-size: calc(13px * var(--text-scale)); white-space: nowrap; }
+.context-row .view-toggle button[aria-pressed="true"] { background: var(--surface-hover); color: var(--text); font-weight: var(--weight-bold); }
+#reset { width: var(--control-height-tab); min-height: 0; height: var(--control-height-tab); padding: 0; font-size: calc(16px * var(--text-scale)); }
 
+/* A clause is a heading row; its bar is brighter when it is required. */
 .clause { margin-bottom: calc(6px * var(--space-scale)); padding-left: calc(12px * var(--space-scale)); border-left: var(--sfdx-side-line-width) solid var(--border); }
-.clause.required { border-left-color: var(--accent); }
-/* The row for a clause: name, then the hint or what you picked, then the arrow. */
+.clause.required { border-left-color: var(--text-soft); }
 .clause-name { display: flex; justify-content: space-between; align-items: center; gap: calc(10px * var(--space-scale)); width: 100%; min-height: var(--control-height); padding: 0; text-align: left; border: 0; border-radius: 0; color: var(--text); font-family: var(--font-mono); font-size: calc(15px * var(--text-scale)); font-weight: var(--weight-bold); letter-spacing: var(--tracking); }
 .clause-name::after { content: "▾"; color: var(--muted); }
 .clause-name[aria-expanded="false"]::after { content: "▸"; }
 .clause-title { white-space: nowrap; }
 .clause-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12px * var(--text-scale)); font-weight: var(--weight-normal); color: var(--muted); }
+.clause-name[aria-expanded="true"] .clause-text { display: none; } /* the open clause shows its picks below */
 .clause.has-picks .clause-text { color: var(--accent); }
 .clause.has-conflict .clause-title::after { content: " ●"; color: var(--danger); }
-.clause-body { display: flex; flex-wrap: wrap; gap: calc(6px * var(--space-scale)); padding-bottom: calc(8px * var(--space-scale)); }
-.group { flex: 1 1 100%; }
-.group.fold:not(.open) { flex: 0 0 auto; } /* folded groups sit side by side; an open one takes the full row */
+.clause-body { display: flex; flex-direction: column; gap: calc(6px * var(--space-scale)); padding-bottom: calc(8px * var(--space-scale)); }
+
+/* A group is a thin section line (title, rule, count). Pills are only ever items. */
 .group-title { margin: calc(4px * var(--space-scale)) 0; font-family: var(--font-mono); font-size: calc(12px * var(--text-scale)); font-weight: var(--weight-normal); color: var(--muted); letter-spacing: var(--tracking); }
-.group-name { font-family: var(--font-mono); min-height: var(--control-height-tab); padding: 0 calc(12px * var(--space-scale)); font-size: calc(13px * var(--text-scale)); }
-.group.open .group-name { margin-bottom: calc(6px * var(--space-scale)); }
-.group-name::after { content: " ▾"; }
-.group-name[aria-expanded="false"]::after { content: " ▸"; }
-.group-name.has-picks { color: var(--accent); border-color: var(--accent); }
-.group-name.has-conflict::before { content: "● "; color: var(--danger); }
+.group-name { display: flex; align-items: center; gap: calc(8px * var(--space-scale)); width: 100%; min-height: var(--control-height-tab); padding: 0; border: 0; border-radius: 0; font-family: var(--font-mono); font-size: calc(12px * var(--text-scale)); color: var(--muted); letter-spacing: var(--tracking); }
+.group-label, .group-count { white-space: nowrap; }
+.group-rule { flex: 1; border-top: var(--border-width) solid var(--border); }
+.group-name::after { content: "▾"; }
+.group-name[aria-expanded="false"]::after { content: "▸"; }
+.group-name.has-picks .group-count { color: var(--accent); }
+.group-name.has-conflict .group-count::before { content: "⚠ "; color: var(--danger); }
 /* display: flex would override the hidden attribute, so collapsed sections need this. */
 .clause-body[hidden], .items[hidden] { display: none; }
-.items { display: flex; flex-wrap: wrap; gap: calc(6px * var(--space-scale)); }
+.items { display: flex; flex-wrap: wrap; gap: calc(8px * var(--space-scale)) calc(6px * var(--space-scale)); padding: calc(4px * var(--space-scale)) 0 calc(2px * var(--space-scale)); }
+.group.fold .items { padding-left: calc(10px * var(--space-scale)); } /* items sit indented under their group line */
 
-.item { display: inline-flex; max-width: 100%; border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface); overflow: hidden; }
-.item button { min-height: var(--control-height-tab); border: 0; border-radius: 0; background: none; color: var(--text-soft); font-size: calc(13px * var(--text-scale)); }
-.item-label { padding: 0 calc(10px * var(--space-scale)); font-family: var(--font-mono); text-align: left; overflow-wrap: anywhere; }
+/* An item is the only pill. Same height always; state is a fill or outline plus a corner icon, so nothing shifts. */
+.item { position: relative; display: inline-flex; align-items: center; max-width: 100%; height: var(--control-height-tab); box-sizing: border-box; border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface); }
+.item button { height: 100%; min-height: 0; padding-top: 0; padding-bottom: 0; border: 0; border-radius: inherit; background: none; color: var(--text-soft); font-size: calc(13px * var(--text-scale)); line-height: 1; }
+.item-label { padding: 0 calc(10px * var(--space-scale)); font-family: var(--font-mono); text-align: left; white-space: nowrap; }
 .item.plain .item-label { padding: 0 calc(12px * var(--space-scale)); }
-.item-info { min-width: var(--control-height-tab); padding: 0; color: var(--muted); opacity: 0.6; font-size: calc(12px * var(--text-scale)); font-weight: var(--weight-normal); }
-.item.selected .item-label::before { content: "✓ "; color: var(--accent); }
-.item.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.item.dimmed { opacity: var(--sfdx-dim-opacity); }
-.item.conflict { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
-.item.conflict .item-info { color: var(--danger); }
+.item-info { padding: 0 calc(8px * var(--space-scale)) 0 calc(2px * var(--space-scale)); color: var(--muted); opacity: 0.7; }
+.glyph { display: inline-grid; place-items: center; width: calc(14px * var(--space-scale)); height: calc(14px * var(--space-scale)); border: var(--border-width) solid currentColor; border-radius: 50%; font: italic calc(10px * var(--text-scale)) serif; }
+.item.unverified { border-style: dashed; }
+.item.selected { background: var(--accent); border-color: var(--accent); }
+.item.selected button { color: var(--on-accent); }
+.item.dimmed { background: transparent; border-color: color-mix(in srgb, var(--border) 50%, transparent); }
+.item.dimmed button { opacity: var(--sfdx-dim-opacity); }
+.item.conflict { background: color-mix(in srgb, var(--danger) 16%, transparent); border-color: var(--danger); }
+.item.conflict button { color: var(--text-soft); }
+.item.selected::after, .item.dimmed::after, .item.conflict::after { position: absolute; top: -6px; left: -4px; display: grid; place-items: center; width: calc(15px * var(--space-scale)); height: calc(15px * var(--space-scale)); box-sizing: border-box; border-radius: 50%; font-size: calc(10px * var(--text-scale)); line-height: 1; pointer-events: none; }
+.item.selected::after { content: "✓"; background: var(--on-accent); color: var(--accent); border: var(--border-width) solid var(--accent); }
+.item.dimmed::after { content: "⊘"; background: var(--surface); color: var(--muted); border: var(--border-width) solid var(--border); }
+.item.conflict::after { content: "⚠"; background: var(--danger); color: var(--on-accent); }
+
+.legend { display: flex; flex-wrap: wrap; gap: calc(4px * var(--space-scale)) calc(14px * var(--space-scale)); }
+.legend .dashed { padding: 0 calc(6px * var(--space-scale)); border: var(--border-width) dashed var(--muted); border-radius: var(--radius-pill); }
+.plain li.unverified { padding-left: calc(6px * var(--space-scale)); border-left: 2px dashed var(--muted); }
+.panel.unverified { border-style: dashed; }
 
 .note { margin: calc(8px * var(--space-scale)) 0 calc(24px * var(--space-scale)); font-size: calc(13px * var(--text-scale)); color: var(--muted); }
 .plain { margin: 0 0 calc(12px * var(--space-scale)); padding-left: calc(18px * var(--space-scale)); color: var(--text-soft); line-height: var(--leading); font-size: calc(14px * var(--text-scale)); }

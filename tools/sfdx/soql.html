@@ -9,7 +9,7 @@
   <script src="../../shared/theme.js?v=1"></script>
   <link rel="stylesheet" href="../../base.css?v=22">
   <link rel="stylesheet" href="../../theme.css?v=22">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <p class="status" id="status" role="status">Loading…</p>
@@ -22,12 +22,11 @@
 
     <div class="context-row">
       <nav class="view-toggle" id="context" aria-label="Where the query runs"></nav>
-      <button type="button" id="reset">Reset</button>
+      <button type="button" id="reset" aria-label="Reset">↺</button>
     </div>
 
-    <p class="note hint">Dimmed: conflicts with your query. Tap it to see why.</p>
     <div id="query"></div>
-    <p class="note">† not confirmed in the docs</p>
+    <p class="note legend"><span>✓ in query</span><span>⊘ unavailable</span><span>⚠ conflict</span><span class="dashed">unconfirmed</span></p>
     <section id="restrictions">
       <button type="button" class="clause-name" id="restrictionsHead">Restrictions</button>
       <div id="restrictionsBody"></div>
@@ -44,6 +43,6 @@
     </div>
   </div>
 
-  <script type="module" src="soql.js?v=5"></script>
+  <script type="module" src="soql.js?v=6"></script>
 </body>
 </html>
