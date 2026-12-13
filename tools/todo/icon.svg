@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .c1 { stroke: var(--accent, #e8825f); }
+    .c2 { stroke: var(--accent-2, #4f9d8a); }
+    .t1 { fill: color-mix(in srgb, var(--accent, #e8825f) 24%, transparent); }
+  </style>
+  <circle class="c1 t1" cx="12" cy="14" r="6"/>
+  <path class="c2" d="M9.500 14 L11.500 16 L15 12"/>
+  <circle class="c1" cx="12" cy="34" r="6"/>
+  <path class="c2" d="M24 14 H42 M24 34 H42"/>
+</svg>

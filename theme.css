@@ -125,3 +125,7 @@
   --sfdx-optional-line: dashed;
   --sfdx-dim-opacity: 0.4;
 }
+
+[data-app="todo"] {
+  --accent: #e8825f; /* coral: tabs and filled bubbles. Keep hex: the widget copies it */
+}

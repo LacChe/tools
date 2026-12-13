@@ -1,0 +1,141 @@
+package io.github.lacche.todo
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.action.Action
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
+import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.padding
+import androidx.glance.text.Text
+import androidx.glance.text.TextDecoration
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+
+val TASK_ID = ActionParameters.Key<Long>("id")
+val LIST = ActionParameters.Key<String>("list")
+val TITLE = ActionParameters.Key<String>("title")
+val OP = ActionParameters.Key<String>("op")
+val DONE = ActionParameters.Key<Boolean>("done")
+
+class TodoReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = TodoWidget()
+
+    override fun onUpdate(context: Context, appWidgetManager: android.appwidget.AppWidgetManager, appWidgetIds: IntArray) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        RefreshWorker.schedule(context)
+    }
+}
+
+class TodoWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val flow = Store.state(context)
+        provideContent {
+            val state by flow.collectAsState()
+            Content(state)
+        }
+    }
+}
+
+/** Every tap on the widget that changes something. */
+class Tap : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        when (parameters[OP]) {
+            "list" -> {
+                Store.put(context, "list" to parameters[LIST])
+                TodoWidget().update(context, glanceId)
+            }
+            "done" -> Api.setDone(context, parameters[TASK_ID]!!, parameters[DONE]!!)
+            "delete" -> Api.delete(context, parameters[TASK_ID]!!)
+            "refresh" -> Api.sync(context)
+        }
+    }
+}
+
+private fun tap(op: String, vararg more: ActionParameters.Pair<out Any>): Action =
+    actionRunCallback<Tap>(actionParametersOf(OP to op, *more))
+
+private fun style(argb: Int, size: Int = 16, struck: Boolean = false) = TextStyle(
+    color = ColorProvider(Color(argb)),
+    fontSize = size.sp,
+    textDecoration = if (struck) TextDecoration.LineThrough else TextDecoration.None,
+)
+
+@Composable
+private fun Content(state: Snapshot) {
+    Column(GlanceModifier.fillMaxSize().background(Color(state.color("bg"))).cornerRadius(24.dp).padding(8.dp)) {
+        if (!state.signedIn) {
+            Text(state.text("signIn"), GlanceModifier.padding(12.dp).clickable(actionStartActivity<SignInActivity>()), style(state.color("accent")))
+            return@Column
+        }
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            for (name in listOf("short", "long")) {
+                val active = state.list == name
+                Text(
+                    state.text(name),
+                    GlanceModifier.background(Color(state.color(if (active) "accent" else "surface"))).cornerRadius(16.dp)
+                        .padding(horizontal = 10.dp, vertical = 8.dp).clickable(tap("list", LIST to name)),
+                    style(state.color(if (active) "bg" else "muted"), 14),
+                )
+                Spacer(GlanceModifier.padding(end = 4.dp))
+            }
+            Spacer(GlanceModifier.defaultWeight())
+            Text("⟳", GlanceModifier.padding(horizontal = 10.dp, vertical = 4.dp).clickable(tap("refresh")), style(state.color("muted"), 20))
+            Text(
+                "+",
+                GlanceModifier.padding(horizontal = 12.dp, vertical = 2.dp)
+                    .clickable(actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to state.list))),
+                style(state.color("accent"), 26),
+            )
+        }
+        if (state.failed) Text(state.text("offline"), GlanceModifier.padding(4.dp), style(state.color("muted"), 12))
+        val rows = state.tasks.filter { it.list == state.list }
+        if (rows.isEmpty()) Text(state.text("empty"), GlanceModifier.padding(12.dp), style(state.color("muted"), 14))
+        else LazyColumn(GlanceModifier.fillMaxWidth()) {
+            items(rows, { it.id }) { task -> TaskRow(state, task) }
+        }
+    }
+}
+
+@Composable
+private fun TaskRow(state: Snapshot, task: Task) {
+    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (task.done) "●" else "○",
+            GlanceModifier.padding(horizontal = 8.dp, vertical = 8.dp)
+                .clickable(tap("done", TASK_ID to task.id, DONE to !task.done)),
+            style(state.color(if (task.done) "accent" else "muted"), 22),
+        )
+        Text(
+            task.title,
+            GlanceModifier.defaultWeight().padding(vertical = 10.dp).clickable(
+                actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to task.list, TASK_ID to task.id, TITLE to task.title)),
+            ),
+            style(state.color(if (task.done) "muted" else "text"), struck = task.done),
+        )
+        if (task.done) Text("×", GlanceModifier.padding(horizontal = 12.dp).clickable(tap("delete", TASK_ID to task.id)), style(state.color("muted"), 22))
+    }
+}

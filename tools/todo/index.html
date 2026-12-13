@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-app="todo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <title>To-do</title>
+  <script src="../../shared/theme.js?v=1"></script>
+  <link rel="stylesheet" href="../../base.css?v=23">
+  <link rel="stylesheet" href="../../theme.css?v=23">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <p class="status" id="status" role="status" data-i18n="loading">Loading…</p>
+  <main class="page" id="app" hidden>
+    <header class="bar bar-centered">
+      <a class="btn bar-icon" href="../../index.html" aria-label="Home" data-i18n-aria="home">⌂</a>
+      <h1 data-i18n="title">To-do</h1>
+      <button type="button" class="bar-icon" id="openTemplates" aria-label="Templates" data-i18n-aria="templates">☰</button>
+    </header>
+
+    <nav class="view-toggle" aria-label="View" data-i18n-aria="view">
+      <button type="button" id="tab_short" aria-pressed="true" data-i18n="short">Short-term</button>
+      <button type="button" id="tab_long" aria-pressed="false" data-i18n="long">Long-term</button>
+    </nav>
+
+    <ul class="tasks" id="tasks"></ul>
+    <p class="status" id="empty" data-i18n="empty" hidden></p>
+    <form class="add" id="addForm">
+      <input type="text" id="addText" maxlength="500" autocomplete="off" aria-label="New task" data-i18n-aria="newTask" data-i18n-placeholder="newTask">
+      <button type="submit" data-i18n="add">Add</button>
+    </form>
+    <p class="error" id="error" role="alert"></p>
+  </main>
+
+  <div class="overlay" id="templatesOverlay">
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="templatesTitle">
+      <div class="panel-header">
+        <h2 class="panel-title" id="templatesTitle" data-i18n="templates">Templates</h2>
+        <button type="button" class="panel-close" id="closeTemplates" aria-label="Close" data-i18n-aria="close">×</button>
+      </div>
+      <div id="templateList">
+        <ul class="templates" id="templates"></ul>
+        <button type="button" id="newTemplate" data-i18n="newTemplate">New template</button>
+      </div>
+      <form class="stack" id="templateForm" hidden>
+        <input type="text" id="tName" maxlength="100" autocomplete="off" required aria-label="Name" data-i18n-aria="name" data-i18n-placeholder="name">
+        <textarea id="tTasks" rows="8" aria-label="Tasks, one per line" data-i18n-aria="perLine" data-i18n-placeholder="perLine"></textarea>
+        <button type="submit" data-i18n="save">Save</button>
+        <button type="button" id="cancelTemplate" data-i18n="cancel">Cancel</button>
+        <button type="button" class="danger-btn" id="deleteTemplate" data-i18n="delete">Delete</button>
+      </form>
+      <p class="error" id="templateError" role="alert"></p>
+    </div>
+  </div>
+  <script type="module" src="app.js?v=1"></script>
+</body>
+</html>
