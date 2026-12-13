@@ -1,7 +1,7 @@
 // Draws the SOQL page from soql-data.js and soql-rules.js. All text goes in with textContent.
 import { ok } from "./gate.js";
-import { CONTEXTS, clauses, items, restrictions } from "./soql-data.js?v=2";
-import { unavailable, toggle, reset, summary, conflictIn } from "./soql-rules.js?v=2";
+import { CONTEXTS, clauses, items, restrictions } from "./soql-data.js?v=3";
+import { unavailable, toggle, reset, summary, conflictIn, groupLabel } from "./soql-rules.js?v=3";
 
 if (ok) {
   const $ = (id) => document.getElementById(id);
@@ -65,6 +65,7 @@ if (ok) {
   // The query ------------------------------------------------------------------------------------
   const cells = new Map(); // item id -> { wrap, label }
   const rows = []; // one per clause: { clause, sec, text }
+  const folds = []; // one per folded group: { group, btn }
   const render = () => {
     const blocked = unavailable(selected, context);
     for (const [id, { wrap, label }] of cells) {
@@ -78,6 +79,11 @@ if (ok) {
       text.textContent = summary(clause, selected);
       sec.classList.toggle("has-picks", clause.groups.some((g) => g.itemIds.some((id) => selected.has(id))));
       sec.classList.toggle("has-conflict", conflictIn(clause, selected, context));
+    }
+    for (const { group, btn } of folds) {
+      btn.textContent = groupLabel(group, selected);
+      btn.classList.toggle("has-picks", group.itemIds.some((id) => selected.has(id)));
+      btn.classList.toggle("has-conflict", conflictIn(group, selected, context));
     }
     for (const b of document.querySelectorAll("#context button")) b.setAttribute("aria-pressed", String(b.dataset.id === context));
   };
@@ -137,12 +143,15 @@ if (ok) {
         cells.set(id, { wrap, label });
       }
       if (group.collapsed) {
-        const gh = el("button", "group-name", `${group.title} (${group.itemIds.length})`);
+        const gh = el("button", "group-name");
         gh.type = "button";
+        box.classList.add("fold");
         box.append(gh, list);
         foldable(gh, list, false);
+        gh.addEventListener("click", () => box.classList.toggle("open", !list.hidden));
+        folds.push({ group, btn: gh });
       } else {
-        if (clause.groups.length > 1 || group.showTitle) box.append(el("h3", "group-title", group.title));
+        if ((clause.groups.length > 1 && group.itemIds.length > 1) || group.showTitle) box.append(el("h3", "group-title", group.title));
         box.append(list);
       }
       body.append(box);
