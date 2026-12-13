@@ -1,6 +1,7 @@
-# To-do widget
+# Tools for Android
 
-An Android home screen widget for `tools/todo/`. It reads and writes the same Supabase tables.
+A small companion to the web hub: you sign in with your hub account, and it offers the To-do home screen widget
+(`tools/todo/`, same Supabase tables). The app icon and sign-in colours are taken from `icons/` and `base.css` at build time.
 
 ## One-time signing setup
 

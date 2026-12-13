@@ -86,7 +86,7 @@ private fun style(argb: Int, size: Int = 16, struck: Boolean = false) = TextStyl
 
 @Composable
 private fun Content(state: Snapshot) {
-    Column(GlanceModifier.fillMaxSize().background(Color(state.color("bg"))).cornerRadius(24.dp).padding(8.dp)) {
+    Column(GlanceModifier.fillMaxSize().background(Color(state.color("bg")).copy(alpha = 0.75f)).cornerRadius(24.dp).padding(8.dp)) {
         if (!state.signedIn) {
             Text(state.text("signIn"), GlanceModifier.padding(12.dp).clickable(actionStartActivity<SignInActivity>()), style(state.color("accent")))
             return@Column
