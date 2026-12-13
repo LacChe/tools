@@ -41,7 +41,7 @@ export const clauses = [
       {
         "id": "g-select-agg",
         "title": "Aggregates",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "select-count-all",
           "select-count-field",
@@ -419,8 +419,8 @@ export const items = [
   },
   {
     "id": "select-subquery",
-    "label": "child subquery (SELECT … FROM ChildRelationship [WHERE])",
-    "summary": "A subquery in the select list that returns the child records of each row. WHERE inside it is allowed.",
+    "label": "child subquery",
+    "summary": "(SELECT … FROM ChildRelationship [WHERE]) in the select list returns the child records of each row. WHERE inside it is allowed.",
     "example": "SELECT Name, (SELECT LastName FROM Contacts WHERE Email != null) FROM Account",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-relationships-query-using.html",
     "verified": true
@@ -555,8 +555,8 @@ export const items = [
   },
   {
     "id": "select-typeof",
-    "label": "TYPEOF ... WHEN ... THEN ... ELSE ... END",
-    "summary": "Returns different fields depending on the object type a polymorphic relationship field points to.",
+    "label": "TYPEOF",
+    "summary": "TYPEOF … WHEN … THEN … ELSE … END returns different fields depending on the object type a polymorphic relationship field points to.",
     "example": "SELECT TYPEOF Who WHEN Contact THEN Email, Title WHEN Lead THEN Company, Status ELSE Name END FROM Task",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-typeof.html",
     "verified": true
