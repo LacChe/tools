@@ -6,7 +6,7 @@
 .tasks, .templates { list-style: none; margin: 0 0 calc(16px * var(--space-scale)); padding: 0; }
 .tasks li, .templates li {
   display: flex; align-items: center; gap: calc(8px * var(--space-scale));
-  min-height: var(--control-height); border-bottom: var(--border-width) solid var(--border);
+  min-height: var(--control-height); padding: calc(6px * var(--space-scale)) 0; border-bottom: var(--border-width) solid var(--border);
 }
 .tasks li.dragging { background: var(--surface-hover); }
 /* touch-action stops the page scrolling while the handle is dragged. */
@@ -36,3 +36,9 @@
   background: var(--surface); color: var(--text); border: var(--border-width) solid var(--border); border-radius: var(--radius-sm);
   padding: 0 calc(12px * var(--space-scale)); font-family: var(--font); font-size: calc(16px * var(--text-scale));
 }
+.empty { color: var(--muted); text-align: center; margin: 0; padding: calc(16px * var(--space-scale)) 0 calc(32px * var(--space-scale)); }
+.add button { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: var(--weight-bold); }
+#openTemplates { width: 100%; margin-top: calc(12px * var(--space-scale)); }
+#openTemplates[hidden] { display: none; }
+.panel-header { align-items: center; margin-bottom: calc(12px * var(--space-scale)); }
+#newTemplate { width: 100%; }
