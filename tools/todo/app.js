@@ -42,7 +42,7 @@ const update = (id, fields) => write(() => sb.from("todo_tasks").update(fields).
 function render() {
   if (busy) return;
   for (const name of ["short", "long"]) $(`tab_${name}`).setAttribute("aria-pressed", String(name === list));
-  $("openTemplates").style.visibility = list === "short" ? "" : "hidden";
+  $("openTemplates").hidden = list !== "short";
   const rows = listTasks(tasks, list);
   $("tasks").replaceChildren(...rows.map(taskRow));
   $("empty").hidden = rows.length > 0;
@@ -191,11 +191,14 @@ $("addForm").addEventListener("submit", async (e) => {
   $("addText").value = "";
   if (!(await write(() => sb.from("todo_tasks").insert(task)))) $("addText").value = text;
 });
-$("openTemplates").addEventListener("click", () => {
+function openTemplates() {
   $("templateError").textContent = "";
   closeEditor();
   $("templatesOverlay").classList.add("open");
-});
+}
+$("openTemplates").addEventListener("click", openTemplates);
+// The widget's "Create or edit templates" link ends in #templates.
+if (location.hash === "#templates" && !$("app").hidden) openTemplates();
 $("closeTemplates").addEventListener("click", closeTemplates);
 $("templatesOverlay").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeTemplates(); });
 $("newTemplate").addEventListener("click", () => openEditor({}));

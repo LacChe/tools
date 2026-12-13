@@ -9,7 +9,7 @@
   <script src="../../shared/theme.js?v=1"></script>
   <link rel="stylesheet" href="../../base.css?v=23">
   <link rel="stylesheet" href="../../theme.css?v=23">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <p class="status" id="status" role="status" data-i18n="loading">Loading…</p>
@@ -17,7 +17,8 @@
     <header class="bar bar-centered">
       <a class="btn bar-icon" href="../../index.html" aria-label="Home" data-i18n-aria="home">⌂</a>
       <h1 data-i18n="title">To-do</h1>
-      <button type="button" class="bar-icon" id="openTemplates" aria-label="Templates" data-i18n-aria="templates">☰</button>
+      <!-- Keeps the title centred. -->
+      <span class="bar-icon" aria-hidden="true"></span>
     </header>
 
     <nav class="view-toggle" aria-label="View" data-i18n-aria="view">
@@ -32,6 +33,7 @@
       <button type="submit" data-i18n="add">Add</button>
     </form>
     <p class="error" id="error" role="alert"></p>
+    <button type="button" id="openTemplates" data-i18n="templates">Templates</button>
   </main>
 
   <div class="overlay" id="templatesOverlay">
@@ -54,6 +56,6 @@
       <p class="error" id="templateError" role="alert"></p>
     </div>
   </div>
-  <script type="module" src="app.js?v=1"></script>
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>
