@@ -9,13 +9,13 @@
   <script src="../../shared/theme.js?v=1"></script>
   <link rel="stylesheet" href="../../base.css?v=23">
   <link rel="stylesheet" href="../../theme.css?v=23">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <p class="status" id="status" role="status" data-i18n="loading">Loading…</p>
   <main class="page" id="app" hidden>
     <header class="bar bar-centered">
-      <a class="btn bar-icon" href="../../index.html" aria-label="Home" data-i18n-aria="home">⌂</a>
+      <a class="btn" href="../../index.html" data-i18n="home">Home</a>
       <h1 data-i18n="title">To-do</h1>
       <!-- Keeps the title centred. -->
       <span class="bar-icon" aria-hidden="true"></span>
@@ -27,7 +27,7 @@
     </nav>
 
     <ul class="tasks" id="tasks"></ul>
-    <p class="status" id="empty" data-i18n="empty" hidden></p>
+    <p class="empty" id="empty" data-i18n="empty" hidden></p>
     <form class="add" id="addForm">
       <input type="text" id="addText" maxlength="500" autocomplete="off" aria-label="New task" data-i18n-aria="newTask" data-i18n-placeholder="newTask">
       <button type="submit" data-i18n="add">Add</button>
