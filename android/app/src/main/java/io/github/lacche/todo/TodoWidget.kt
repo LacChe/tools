@@ -35,6 +35,7 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
@@ -138,12 +139,16 @@ private fun IconButton(icon: Int, argb: Int, action: Action) {
 @Composable
 private fun TaskRow(state: Snapshot, task: Task) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            if (task.done) "●" else "○",
-            GlanceModifier.padding(horizontal = 8.dp, vertical = 8.dp)
-                .clickable(tap("done", TASK_ID to task.id, DONE to !task.done)),
-            style(state.color(if (task.done) "accent" else "muted"), 22),
-        )
+        // A drawn circle: the text symbols were too small. The box around it is the tap area.
+        Box(
+            GlanceModifier.width(52.dp).height(44.dp).clickable(tap("done", TASK_ID to task.id, DONE to !task.done)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                ImageProvider(if (task.done) R.drawable.bubble_done else R.drawable.bubble_open), null, GlanceModifier.size(26.dp),
+                colorFilter = ColorFilter.tint(ColorProvider(Color(state.color(if (task.done) "accent" else "muted")))),
+            )
+        }
         Text(
             task.title,
             GlanceModifier.defaultWeight().padding(vertical = 10.dp).clickable(

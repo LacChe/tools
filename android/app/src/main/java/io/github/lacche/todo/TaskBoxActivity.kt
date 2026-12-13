@@ -10,7 +10,7 @@ import android.widget.LinearLayout
 import androidx.activity.ComponentActivity
 import kotlinx.coroutines.launch
 
-/** The box above the keyboard: adds tasks (and stays open for the next), or edits one. */
+/** The box above the keyboard: adds a task or edits one, then closes. */
 class TaskBoxActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,8 +36,8 @@ class TaskBoxActivity : ComponentActivity() {
                 if (title.isNotEmpty() && title != old) Api.scope.launch { Api.rename(app, id, title) }
                 finish()
             } else if (title.isNotEmpty()) {
-                field.setText("")
                 Api.scope.launch { Api.add(app, list, title) }
+                finish()
             }
         }
         field.setOnEditorActionListener { _, action, _ ->
