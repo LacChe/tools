@@ -1,4 +1,4 @@
-// Examples T1-T11, confirmed by the owner. T3, T4 and T5 are database behaviour (db/todo.sql) and are not unit tested.
+// Examples T1-T11, confirmed by the owner. T3, T4 and T5 are database behaviour and are not unit tested.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, moveId } from "../tools/todo/rules.js";

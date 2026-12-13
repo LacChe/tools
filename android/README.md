@@ -1,6 +1,6 @@
 # To-do widget
 
-An Android home screen widget for `tools/todo/`. It reads and writes the same Supabase tables (`db/todo.sql`).
+An Android home screen widget for `tools/todo/`. It reads and writes the same Supabase tables.
 
 ## One-time signing setup
 
