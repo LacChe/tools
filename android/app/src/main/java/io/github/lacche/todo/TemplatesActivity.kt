@@ -64,7 +64,7 @@ class TemplatesActivity : ComponentActivity() {
                             text = "${template.name} · ${state.text("useArm")}"
                         } else {
                             val app = applicationContext
-                            Api.scope.launch { Api.applyTemplate(app, template.id) }
+                            Api.scope.launch { Api.applyTemplate(app, template) }
                             finish()
                         }
                     })

@@ -18,26 +18,82 @@ let list = "short";
 let editing = null; // the template being edited; {} for a new one
 let busy = false; // true while a task is being dragged or edited: the list is not redrawn under the finger
 
+// Changes show at once; they are saved one at a time, in order, in the background.
+let queue = Promise.resolve();
+let pending = 0;
+let changes = 0;
+let tempId = 0; // tasks the server has not numbered yet have ids below 0
+
 async function load() {
-  tasks = check(await sb.from("todo_tasks").select("id, list, title, done, position"));
-  templates = check(await sb.from("todo_templates").select("id, name, tasks").order("name"));
+  const at = changes;
+  const [a, b] = await Promise.all([
+    sb.from("todo_tasks").select("id, list, title, done, position"),
+    sb.from("todo_templates").select("id, name, tasks").order("name"),
+  ]);
+  const rows = check(a);
+  const found = check(b);
+  if (pending || at !== changes) return; // older than what is on screen
+  tasks = rows;
+  templates = found;
   render();
 }
 
-// Every change: write, then read back what the server has.
-async function write(action, errorBox = $("error")) {
-  errorBox.textContent = "";
+// Shows the change now, then saves it. If saving fails, the page goes back to what the server has.
+function change(apply, save) {
+  $("error").textContent = "";
+  apply();
+  render();
+  pending++;
+  changes++;
+  queue = queue.then(async () => {
+    let failed = null;
+    try { await save(); } catch (e) { failed = e; }
+    pending--;
+    if (failed) $("error").textContent = t("saveFail", { msg: failed.message });
+    if (!pending) await load().catch(() => {});
+  });
+}
+const update = (task, fields) => change(
+  () => Object.assign(task, fields),
+  async () => check(await sb.from("todo_tasks").update(fields).eq("id", task.id)));
+const remove = (task) => change(
+  () => { tasks = tasks.filter((x) => x !== task); },
+  async () => check(await sb.from("todo_tasks").delete().eq("id", task.id)));
+function add(fields) {
+  const task = { ...fields, id: --tempId, done: false, position: Date.now() / 1000 };
+  change(() => tasks.push(task), async () => {
+    task.id = check(await sb.from("todo_tasks").insert(fields).select("id").single()).id;
+  });
+}
+function reorder(rows) {
+  change(
+    () => rows.forEach((task, i) => { task.position = i + 1; }),
+    async () => check(await sb.rpc("todo_reorder", { p_ids: rows.map((task) => task.id) })));
+}
+function applyTemplate(template) {
+  const added = template.tasks.map((title, i) => ({ id: --tempId, list: "short", title, done: false, position: i + 1 }));
+  change(
+    () => { tasks = [...tasks.filter((x) => x.list !== "short"), ...added]; },
+    async () => {
+      check(await sb.rpc("todo_apply_template", { p_template_id: template.id }));
+      // Number the new tasks before anything queued behind this touches them.
+      const rows = check(await sb.from("todo_tasks").select("id").eq("list", "short").order("position"));
+      rows.forEach((row, i) => { if (added[i]) added[i].id = row.id; });
+    });
+}
+
+// Template editing waits for the server, so a failure leaves the typed text in the form.
+async function write(action) {
+  $("templateError").textContent = "";
   try {
     check(await action());
     await load();
     return true;
   } catch (e) {
-    errorBox.textContent = t("saveFail", { msg: e.message });
-    render();
+    $("templateError").textContent = t("saveFail", { msg: e.message });
     return false;
   }
 }
-const update = (id, fields) => write(() => sb.from("todo_tasks").update(fields).eq("id", id));
 
 function render() {
   if (busy) return;
@@ -55,12 +111,12 @@ function taskRow(task) {
   const title = el("button", { type: "button", className: "title", textContent: task.title });
   const row = el("li", { className: view.dimmed ? "done" : "" }, handle, bubble, title);
   row.dataset.id = task.id;
-  bubble.addEventListener("click", () => update(task.id, { done: !task.done }));
+  bubble.addEventListener("click", () => update(task, { done: !task.done }));
   title.addEventListener("click", () => editTitle(task, title));
   handle.addEventListener("pointerdown", (e) => drag(e, row));
   if (view.deletable) {
     const del = el("button", { type: "button", className: "remove", textContent: "×", ariaLabel: t("delete") });
-    del.addEventListener("click", () => write(() => sb.from("todo_tasks").delete().eq("id", task.id)));
+    del.addEventListener("click", () => remove(task));
     row.append(del);
   }
   return row;
@@ -75,7 +131,7 @@ function editTitle(task, button) {
     busy = false;
     const next = keep ? editedTitle(task.title, input.value) : task.title;
     if (next === task.title) render();
-    else update(task.id, { title: next });
+    else update(task, { title: next });
   };
   input.addEventListener("blur", () => finish(true));
   input.addEventListener("keydown", (e) => {
@@ -109,7 +165,8 @@ function drag(start, row) {
     busy = false;
     const id = Number(row.dataset.id);
     const order = moveId(ids(), id, ids().indexOf(id));
-    if (order.join() !== before) write(() => sb.rpc("todo_reorder", { p_ids: order }));
+    if (order.join() !== before) reorder(order.map((x) => tasks.find((task) => task.id === x)));
+    else render();
   };
   addEventListener("pointermove", move);
   addEventListener("pointerup", end);
@@ -123,9 +180,10 @@ function renderTemplates() {
   $("templates").replaceChildren(...templates.map((template) => {
     const use = el("button", { type: "button", textContent: t("use") });
     const confirm = twoTap({ onArm: () => { use.textContent = t("useArm"); }, onDisarm: () => { use.textContent = t("use"); } });
-    use.addEventListener("click", async () => {
+    use.addEventListener("click", () => {
       if (needsConfirm(tasks) && !confirm.tap()) return;
-      if (await write(() => sb.rpc("todo_apply_template", { p_template_id: template.id }), $("templateError"))) closeTemplates();
+      applyTemplate(template);
+      closeTemplates();
     });
     const edit = el("button", { type: "button", textContent: t("edit") });
     edit.addEventListener("click", () => openEditor(template));
@@ -152,7 +210,7 @@ function closeEditor() { editing = null; renderTemplates(); }
 function closeTemplates() { closeEditor(); $("templatesOverlay").classList.remove("open"); }
 
 async function saveEditor(action) {
-  if (await write(action, $("templateError"))) closeEditor();
+  if (await write(action)) closeEditor();
 }
 
 // The widget cannot read theme.css or this browser's language, so save both for it.
@@ -183,13 +241,12 @@ else {
 }
 
 for (const name of ["short", "long"]) $(`tab_${name}`).addEventListener("click", () => { list = name; render(); });
-$("addForm").addEventListener("submit", async (e) => {
+$("addForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const text = $("addText").value;
-  const task = newTask(list, text);
+  const task = newTask(list, $("addText").value);
   if (!task) return;
   $("addText").value = "";
-  if (!(await write(() => sb.from("todo_tasks").insert(task)))) $("addText").value = text;
+  add(task);
 });
 function openTemplates() {
   $("templateError").textContent = "";

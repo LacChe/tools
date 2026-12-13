@@ -7,7 +7,6 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import kotlinx.coroutines.launch
 
@@ -34,16 +33,11 @@ class TaskBoxActivity : ComponentActivity() {
             val app = applicationContext
             if (id != 0L) {
                 // Cleared text keeps the old text.
-                if (title.isNotEmpty() && title != old) Api.scope.launch { if (!Api.rename(app, id, title)) failed(state) }
+                if (title.isNotEmpty() && title != old) Api.scope.launch { Api.rename(app, id, title) }
                 finish()
             } else if (title.isNotEmpty()) {
                 field.setText("")
-                Api.scope.launch {
-                    if (!Api.add(app, list, title)) {
-                        failed(state)
-                        if (field.text.isEmpty()) field.setText(title)
-                    }
-                }
+                Api.scope.launch { Api.add(app, list, title) }
             }
         }
         field.setOnEditorActionListener { _, action, _ ->
@@ -68,6 +62,4 @@ class TaskBoxActivity : ComponentActivity() {
         setFinishOnTouchOutside(true)
         field.requestFocus()
     }
-
-    private fun failed(state: Snapshot) = Toast.makeText(applicationContext, state.text("offline"), Toast.LENGTH_LONG).show()
 }

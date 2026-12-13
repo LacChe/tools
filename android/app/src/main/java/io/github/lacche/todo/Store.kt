@@ -61,6 +61,13 @@ object Store {
         state.value = read()
     }
 
+    /** Changes a saved list in place, so the widget can show a change before the server has it. */
+    @Synchronized
+    fun edit(context: Context, key: String, change: (JSONArray) -> JSONArray) {
+        val now = get(context, key) ?: "[]"
+        put(context, key to change(JSONArray(now)).toString())
+    }
+
     private fun read(): Snapshot {
         val rows = JSONArray(prefs.getString("tasks", "[]"))
         val colors = JSONObject(prefs.getString("colors", "{}")!!)
