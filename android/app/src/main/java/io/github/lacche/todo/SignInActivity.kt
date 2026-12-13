@@ -5,6 +5,7 @@ import android.text.InputType
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
@@ -20,7 +21,6 @@ class SignInActivity : ComponentActivity() {
         val state = Store.state(applicationContext).value
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            fitsSystemWindows = true
             val pad = (24 * resources.displayMetrics.density).toInt()
             setPadding(pad, pad, pad, pad)
         }
@@ -62,6 +62,10 @@ class SignInActivity : ComponentActivity() {
             })
             page.addView(TextView(this).apply { text = error })
         }
-        setContentView(page)
+        // The outer view keeps clear of the status bar; fitting the page itself would replace its own padding.
+        setContentView(ScrollView(this).apply {
+            fitsSystemWindows = true
+            addView(page)
+        })
     }
 }
