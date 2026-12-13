@@ -9,7 +9,7 @@
   <script src="../../shared/theme.js?v=1"></script>
   <link rel="stylesheet" href="../../base.css?v=22">
   <link rel="stylesheet" href="../../theme.css?v=22">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <p class="status" id="status" role="status">Loading…</p>
@@ -28,7 +28,10 @@
     <p class="note hint">Dimmed: conflicts with your query. Tap it to see why.</p>
     <div id="query"></div>
     <p class="note">† not confirmed in the docs</p>
-    <section id="restrictions"><h2 class="sec-title">Restrictions</h2></section>
+    <section id="restrictions">
+      <button type="button" class="clause-name" id="restrictionsHead">Restrictions</button>
+      <div id="restrictionsBody"></div>
+    </section>
   </main>
 
   <div class="overlay" id="popup">
@@ -41,6 +44,6 @@
     </div>
   </div>
 
-  <script type="module" src="soql.js?v=3"></script>
+  <script type="module" src="soql.js?v=4"></script>
 </body>
 </html>

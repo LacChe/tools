@@ -1,6 +1,6 @@
 // Which SOQL items are unavailable, and why. Plain functions: no DOM, no storage.
 // A conflict only counts when its restriction is verified, so a dagger item never blocks anything.
-import { conflicts, restrictions } from "./soql-data.js?v=1";
+import { conflicts, items, restrictions } from "./soql-data.js?v=2";
 
 const reasonOf = new Map(restrictions.filter((r) => r.verified).map((r) => [r.id, r.text]));
 
@@ -34,3 +34,17 @@ export function toggle(selected, id, context) {
 }
 
 export const reset = () => ({ selected: new Set(), context: "any" });
+
+// What a clause row shows: the selected items in that clause (in clause order), or its hint when none are.
+const labelOf = new Map(items.map((i) => [i.id, i.label]));
+const idsIn = (clause) => clause.groups.flatMap((g) => g.itemIds);
+export function summary(clause, selected) {
+  const picked = idsIn(clause).filter((id) => selected.has(id)).map((id) => labelOf.get(id));
+  return picked.length ? picked.join(", ") : clause.hint;
+}
+
+// True when a selected item in this clause is unavailable (the row shows a red dot).
+export function conflictIn(clause, selected, context) {
+  const blocked = unavailable(selected, context);
+  return idsIn(clause).some((id) => selected.has(id) && blocked.has(id));
+}

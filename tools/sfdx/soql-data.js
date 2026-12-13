@@ -14,6 +14,7 @@ export const CONTEXTS = [
 export const clauses = [
   {
     "id": "select",
+    "hint": "fields · FIELDS() · aggregates · functions",
     "name": "SELECT",
     "required": true,
     "groups": [
@@ -77,6 +78,7 @@ export const clauses = [
   },
   {
     "id": "from",
+    "hint": "object · alias",
     "name": "FROM",
     "required": true,
     "groups": [
@@ -94,6 +96,7 @@ export const clauses = [
   },
   {
     "id": "using-scope",
+    "hint": "scope",
     "name": "USING SCOPE",
     "required": false,
     "groups": [
@@ -116,6 +119,7 @@ export const clauses = [
   },
   {
     "id": "where",
+    "hint": "field · operator · value · AND/OR",
     "name": "WHERE",
     "required": false,
     "groups": [
@@ -277,6 +281,7 @@ export const clauses = [
   },
   {
     "id": "with",
+    "hint": "access mode · data category",
     "name": "WITH",
     "required": false,
     "groups": [
@@ -316,6 +321,7 @@ export const clauses = [
   },
   {
     "id": "group-by",
+    "hint": "fields · ROLLUP · CUBE · HAVING",
     "name": "GROUP BY",
     "required": false,
     "groups": [
@@ -335,6 +341,7 @@ export const clauses = [
   },
   {
     "id": "order-by",
+    "hint": "field · ASC/DESC · NULLS",
     "name": "ORDER BY",
     "required": false,
     "groups": [
@@ -356,6 +363,7 @@ export const clauses = [
   },
   {
     "id": "limit-offset",
+    "hint": "LIMIT n · OFFSET n",
     "name": "LIMIT, OFFSET",
     "required": false,
     "groups": [
@@ -372,12 +380,14 @@ export const clauses = [
   },
   {
     "id": "ending",
+    "hint": "in this order: FOR · UPDATE · SET OPTIONS",
     "name": "Ending clauses",
     "required": false,
     "groups": [
       {
         "id": "g-ending",
         "title": "In this order",
+        "showTitle": true,
         "collapsed": false,
         "itemIds": [
           "end-for-view",
@@ -395,6 +405,7 @@ export const clauses = [
 export const items = [
   {
     "id": "select-field",
+    "plain": true,
     "label": "field",
     "summary": "Lists one or more comma-separated fields to return.",
     "example": "SELECT Id, Name FROM Account",
@@ -411,7 +422,7 @@ export const items = [
   },
   {
     "id": "select-alias",
-    "label": "alias",
+    "label": "field alias",
     "summary": "A name after a field or function in the select list. It is required when the same field is selected more than once with FORMAT or toLabel.",
     "example": "SELECT Id, LastModifiedDate, FORMAT(LastModifiedDate) formattedDate FROM Account",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-format.html",
@@ -507,7 +518,7 @@ export const items = [
   },
   {
     "id": "select-grouping",
-    "label": "GROUPING",
+    "label": "GROUPING()",
     "summary": "Returns 1 for a subtotal row of that field and 0 otherwise; used with GROUP BY ROLLUP or CUBE; allowed in SELECT, HAVING, ORDER BY.",
     "example": "SELECT LeadSource, Rating, GROUPING(LeadSource) grpLS, GROUPING(Rating) grpRating, COUNT(Name) cnt FROM Lead GROUP BY ROLLUP(LeadSource, Rating)",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-grouping.html",
@@ -563,6 +574,7 @@ export const items = [
   },
   {
     "id": "from-object",
+    "plain": true,
     "label": "object",
     "summary": "The sObject to query.",
     "example": "FROM Account",
@@ -571,7 +583,7 @@ export const items = [
   },
   {
     "id": "from-alias",
-    "label": "alias",
+    "label": "object alias",
     "summary": "Gives the object a short name usable elsewhere in the query.",
     "example": "SELECT c.Name FROM Contact c",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-alias.html",
@@ -651,6 +663,7 @@ export const items = [
   },
   {
     "id": "where-field",
+    "plain": true,
     "label": "field",
     "summary": "Filter on a field of the queried object; need read access; not long text area, encrypted or base64; name unquoted.",
     "example": "WHERE Name LIKE 'A%'",
@@ -659,6 +672,7 @@ export const items = [
   },
   {
     "id": "where-parent-field",
+    "plain": true,
     "label": "parent field",
     "summary": "Filter through a relationship path to a parent field.",
     "example": "WHERE Account.Name = 'Quarry'",
@@ -667,7 +681,7 @@ export const items = [
   },
   {
     "id": "where-type-qualifier",
-    "label": "Type qualifier",
+    "label": "type qualifier",
     "summary": "Filter a polymorphic relationship by the object type it points to.",
     "example": "WHERE What.Type IN ('Account', 'Opportunity')",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-filtering-polymorphic-relationships.html",
@@ -683,7 +697,7 @@ export const items = [
   },
   {
     "id": "where-date-function",
-    "label": "date function",
+    "label": "date functions",
     "summary": "Wrap a date/dateTime field in a date function, usable in WHERE without GROUP BY.",
     "example": "WHERE CALENDAR_YEAR(CreatedDate) = 2011",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-date-functions.html",
@@ -699,14 +713,15 @@ export const items = [
   },
   {
     "id": "where-formula",
-    "label": "FORMULA (beta)",
-    "summary": "Compare arithmetic (+ or - on two fields) to a literal; beta.",
+    "label": "FORMULA",
+    "summary": "Beta. Compare arithmetic (+ or - on two fields) to a literal.",
     "example": "WHERE FORMULA('Amount - ExpectedRevenue') > 100",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-formula.html",
     "verified": true
   },
   {
     "id": "where-op-eq",
+    "plain": true,
     "label": "=",
     "summary": "True when field equals value.",
     "example": "WHERE Name = 'Acme'",
@@ -715,6 +730,7 @@ export const items = [
   },
   {
     "id": "where-op-neq",
+    "plain": true,
     "label": "!=",
     "summary": "True when field differs from value.",
     "example": "WHERE Name != 'Acme'",
@@ -723,6 +739,7 @@ export const items = [
   },
   {
     "id": "where-op-lt",
+    "plain": true,
     "label": "<",
     "summary": "Less than.",
     "example": "WHERE Amount < 100",
@@ -731,6 +748,7 @@ export const items = [
   },
   {
     "id": "where-op-lte",
+    "plain": true,
     "label": "<=",
     "summary": "Less than or equal.",
     "example": "WHERE Amount <= 100",
@@ -739,6 +757,7 @@ export const items = [
   },
   {
     "id": "where-op-gt",
+    "plain": true,
     "label": ">",
     "summary": "Greater than.",
     "example": "WHERE Amount > 100",
@@ -747,6 +766,7 @@ export const items = [
   },
   {
     "id": "where-op-gte",
+    "plain": true,
     "label": ">=",
     "summary": "Greater than or equal.",
     "example": "WHERE Amount >= 100",
@@ -795,6 +815,7 @@ export const items = [
   },
   {
     "id": "where-logic-and",
+    "plain": true,
     "label": "AND",
     "summary": "True only if both expressions are true.",
     "example": "WHERE A__c = 1 AND B__c = 2",
@@ -803,6 +824,7 @@ export const items = [
   },
   {
     "id": "where-logic-or",
+    "plain": true,
     "label": "OR",
     "summary": "True if either is true.",
     "example": "WHERE LastName = 'Young' OR Account.Name = 'Quarry'",
@@ -811,6 +833,7 @@ export const items = [
   },
   {
     "id": "where-logic-not",
+    "plain": true,
     "label": "NOT",
     "summary": "True if the expression is false.",
     "example": "WHERE AnnualRevenue > 0 AND (NOT Type = 'Prospect')",
@@ -819,6 +842,7 @@ export const items = [
   },
   {
     "id": "where-logic-parens",
+    "plain": true,
     "label": "( )",
     "summary": "Parentheses set evaluation order; required when mixing operators.",
     "example": "WHERE (LastName = 'Young' OR LastName = 'Smith') AND AnnualRevenue > 0",
@@ -835,6 +859,7 @@ export const items = [
   },
   {
     "id": "where-val-number",
+    "plain": true,
     "label": "number",
     "summary": "Unquoted numeric literal.",
     "example": "WHERE Amount > 100",
@@ -843,6 +868,7 @@ export const items = [
   },
   {
     "id": "where-val-boolean",
+    "plain": true,
     "label": "boolean",
     "summary": "TRUE or FALSE.",
     "example": "WHERE IsClosed = TRUE",
@@ -851,6 +877,7 @@ export const items = [
   },
   {
     "id": "where-val-null",
+    "plain": true,
     "label": "null",
     "summary": "Use the null keyword; = null / != null.",
     "example": "WHERE ActivityDate != null",
@@ -859,8 +886,8 @@ export const items = [
   },
   {
     "id": "where-val-currency",
-    "label": "currency code (USD5000)",
-    "summary": "Currency literal: ISO code immediately followed by amount; ISO code must be enabled/active; without ISO code raw number compared; cannot mix ISO and non-ISO values in IN.",
+    "label": "currency amount",
+    "summary": "Currency literal such as USD5000: ISO code immediately followed by amount; ISO code must be enabled/active; without ISO code raw number compared; cannot mix ISO and non-ISO values in IN.",
     "example": "WHERE Amount>USD5000",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-sosl-querying-currency-fields.html",
     "verified": true
@@ -1075,6 +1102,7 @@ export const items = [
   },
   {
     "id": "orderby-parent-field",
+    "plain": true,
     "label": "parent field",
     "summary": "Sorts by a field reached through a lookup, such as the parent account name.",
     "example": "SELECT Id FROM Case ORDER BY Account.Name",
@@ -1091,7 +1119,7 @@ export const items = [
   },
   {
     "id": "orderby-grouping",
-    "label": "GROUPING",
+    "label": "GROUPING()",
     "summary": "GROUPING() can appear in ORDER BY.",
     "example": "SELECT LeadSource, COUNT(Name) c FROM Lead GROUP BY ROLLUP(LeadSource) ORDER BY GROUPING(LeadSource)",
     "url": "https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql-select-grouping.html",
@@ -1107,6 +1135,7 @@ export const items = [
   },
   {
     "id": "orderby-asc-desc",
+    "plain": true,
     "label": "ASC / DESC",
     "summary": "Ascending (default) or descending sort.",
     "example": "ORDER BY Name DESC",
