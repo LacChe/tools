@@ -18,16 +18,18 @@
 .group-name { min-height: var(--control-height-xs); padding: 0 calc(10px * var(--space-scale)); margin-bottom: calc(4px * var(--space-scale)); font-size: calc(12px * var(--text-scale)); }
 .group-name::after { content: " ▾"; }
 .group-name[aria-expanded="false"]::after { content: " ▸"; }
+/* display: flex would override the hidden attribute, so collapsed sections need this. */
+.clause-body[hidden], .items[hidden] { display: none; }
 .items { display: flex; flex-wrap: wrap; gap: calc(6px * var(--space-scale)); }
 
 .item { display: inline-flex; max-width: 100%; border: var(--border-width) solid var(--border); border-radius: var(--radius-pill); background: var(--surface); overflow: hidden; }
 .item button { min-height: var(--control-height-xs); border: 0; border-radius: 0; background: none; color: var(--text-soft); font-size: calc(14px * var(--text-scale)); }
 .item-label { padding: 0 calc(10px * var(--space-scale)); font-family: var(--font-mono); text-align: left; overflow-wrap: anywhere; }
-.item-plus { min-width: var(--control-height-xs); padding: 0; color: var(--accent); border-left: var(--border-width) solid var(--border); font-weight: var(--weight-bold); }
+.item-info { min-width: var(--control-height-xs); padding: 0; color: var(--muted); border-left: var(--border-width) solid var(--border); font-weight: var(--weight-bold); }
 .item.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .item.dimmed { opacity: var(--sfdx-dim-opacity); }
 .item.conflict { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
-.item.conflict .item-plus { color: var(--danger); }
+.item.conflict .item-info { color: var(--danger); }
 
 .note { margin: calc(8px * var(--space-scale)) 0 calc(24px * var(--space-scale)); font-size: calc(13px * var(--text-scale)); color: var(--muted); }
 .plain { margin: 0 0 calc(12px * var(--space-scale)); padding-left: calc(18px * var(--space-scale)); color: var(--text-soft); line-height: var(--leading); font-size: calc(14px * var(--text-scale)); }

@@ -63,17 +63,15 @@ if (ok) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopup(); });
 
   // The query ------------------------------------------------------------------------------------
-  const cells = new Map(); // item id -> { wrap, plus }
+  const cells = new Map(); // item id -> { wrap, label }
   const render = () => {
     const blocked = unavailable(selected, context);
-    for (const [id, { wrap, plus }] of cells) {
+    for (const [id, { wrap, label }] of cells) {
       const on = selected.has(id);
       wrap.classList.toggle("selected", on);
       wrap.classList.toggle("dimmed", blocked.has(id) && !on);
       wrap.classList.toggle("conflict", blocked.has(id) && on);
-      plus.setAttribute("aria-pressed", String(on));
-      plus.textContent = on ? "−" : "+";
-      plus.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${byId.get(id).label} ${on ? "from" : "to"} my query`);
+      label.setAttribute("aria-pressed", String(on));
     }
     for (const b of document.querySelectorAll("#context button")) b.setAttribute("aria-pressed", String(b.dataset.id === context));
   };
@@ -107,13 +105,14 @@ if (ok) {
         const wrap = el("span", "item");
         const label = el("button", "item-label", item.label + (item.shared || item.verified ? "" : DAGGER));
         label.type = "button";
-        label.addEventListener("click", () => openPopup(id));
-        const plus = el("button", "item-plus");
-        plus.type = "button";
-        plus.addEventListener("click", () => press(id));
-        wrap.append(label, plus);
+        label.addEventListener("click", () => press(id)); // tap adds or removes
+        const info = el("button", "item-info", "?");
+        info.type = "button";
+        info.setAttribute("aria-label", `About ${item.label}`);
+        info.addEventListener("click", () => openPopup(id)); // ? opens the details
+        wrap.append(label, info);
         list.append(wrap);
-        cells.set(id, { wrap, plus });
+        cells.set(id, { wrap, label });
       }
       if (group.collapsed) {
         const gh = el("button", "group-name", `${group.title} (${group.itemIds.length})`);
