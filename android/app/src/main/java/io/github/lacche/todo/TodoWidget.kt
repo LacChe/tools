@@ -7,8 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
@@ -29,7 +32,9 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
@@ -96,7 +101,7 @@ private fun Content(state: Snapshot) {
             Row(GlanceModifier.defaultWeight()) {
                 for (name in listOf("short", "long")) {
                     val active = state.list == name
-                    Box(GlanceModifier.padding(end = 4.dp)) {
+                    Box(GlanceModifier.height(36.dp).padding(end = 4.dp), contentAlignment = Alignment.Center) {
                         Text(
                             state.text(name),
                             GlanceModifier.background(Color(state.color(if (active) "accent" else "surface"))).cornerRadius(16.dp)
@@ -107,20 +112,24 @@ private fun Content(state: Snapshot) {
                     }
                 }
             }
-            Text("⟳", GlanceModifier.padding(horizontal = 10.dp, vertical = 4.dp).clickable(tap("refresh")), style(state.color("muted"), 20))
-            Text(
-                "+",
-                GlanceModifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                    .clickable(actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to state.list))),
-                style(state.color("accent"), 26),
-            )
+            // Drawn icons in equal boxes: text symbols sit at different heights.
+            if (state.list == "short") IconButton(R.drawable.ic_templates, state.color("muted"), actionStartActivity<TemplatesActivity>())
+            IconButton(R.drawable.ic_refresh, state.color("muted"), tap("refresh"))
+            IconButton(R.drawable.ic_add, state.color("accent"), actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to state.list)))
         }
-        if (state.failed) Text(state.text("offline"), GlanceModifier.padding(4.dp), style(state.color("muted"), 12))
+        if (state.failed != null) Text("${state.text("offline")}: ${state.failed}", GlanceModifier.padding(4.dp), style(state.color("muted"), 12))
         val rows = state.tasks.filter { it.list == state.list }
         if (rows.isEmpty()) Text(state.text("empty"), GlanceModifier.padding(12.dp), style(state.color("muted"), 14))
         else LazyColumn(GlanceModifier.fillMaxWidth()) {
             items(rows, { it.id }) { task -> TaskRow(state, task) }
         }
+    }
+}
+
+@Composable
+private fun IconButton(icon: Int, argb: Int, action: Action) {
+    Box(GlanceModifier.size(36.dp).clickable(action), contentAlignment = Alignment.Center) {
+        Image(ImageProvider(icon), null, GlanceModifier.size(22.dp), colorFilter = ColorFilter.tint(ColorProvider(Color(argb))))
     }
 }
 

@@ -16,7 +16,7 @@ data class Snapshot(
     val tasks: List<Task>,
     val lang: String,
     val colors: Map<String, Int>,
-    val failed: Boolean,
+    val failed: String?, // why the last sync failed
 ) {
     fun color(name: String): Int = colors[name] ?: DEFAULT_COLORS.getValue(name)
     fun text(key: String): String = (if (lang == "zh") ZH else EN).getValue(key)
@@ -30,12 +30,16 @@ private val DEFAULT_COLORS = mapOf(
 private val EN = mapOf(
     "short" to "Short-term", "long" to "Long-term", "empty" to "Nothing to do.", "signIn" to "Sign in",
     "signOut" to "Sign out", "email" to "Email", "password" to "Password", "newTask" to "New task", "send" to "Send",
-    "offline" to "Could not sync", "signedIn" to "Signed in. Add the To-do widget to your home screen.",
+    "offline" to "Could not sync", "templates" to "Templates", "noTemplates" to "No templates yet.",
+    "editTemplates" to "Create or edit templates", "useArm" to "Tap again to replace",
+    "signedIn" to "Signed in. Add the To-do widget to your home screen.",
 )
 private val ZH = mapOf(
     "short" to "短期", "long" to "长期", "empty" to "没有待办事项。", "signIn" to "登录",
     "signOut" to "退出登录", "email" to "邮箱", "password" to "密码", "newTask" to "新任务", "send" to "发送",
-    "offline" to "无法同步", "signedIn" to "已登录。请将“待办”小组件添加到主屏幕。",
+    "offline" to "无法同步", "templates" to "模板", "noTemplates" to "还没有模板。",
+    "editTemplates" to "新建或编辑模板", "useArm" to "再点一次替换",
+    "signedIn" to "已登录。请将“待办”小组件添加到主屏幕。",
 )
 
 /** The saved sign-in and the last list seen, so the widget has something to show offline. */
@@ -69,7 +73,7 @@ object Store {
             colors = colors.keys().asSequence().mapNotNull { name ->
                 runCatching { name to Color.parseColor(colors.getString(name)) }.getOrNull()
             }.toMap(),
-            failed = prefs.getString("failed", null) != null,
+            failed = prefs.getString("failed", null),
         )
     }
 }

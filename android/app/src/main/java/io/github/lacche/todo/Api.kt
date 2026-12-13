@@ -19,6 +19,16 @@ private const val KEY = "sb_publishable_Gg3S18BZDVZzGD1lU3F0Gw_rjTI3Qw0"
 
 class HttpError(val code: Int, message: String) : Exception(message)
 
+data class Template(val id: Long, val name: String)
+
+/** A short reason to show: the status and the server's message, or the network error. */
+fun reason(e: Exception): String = if (e is HttpError) {
+    val json = runCatching { JSONObject(e.message ?: "") }.getOrNull()
+    "${e.code} " + (json?.optString("message")?.ifEmpty { json.optString("msg") } ?: "")
+} else {
+    e.message ?: e.javaClass.simpleName
+}
+
 object Api {
     /** Outlives the add box, so closing it does not cancel a save. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -90,7 +100,7 @@ object Api {
                     if (prefs != null) Store.put(context, "lang" to prefs.getString("lang"), "colors" to prefs.getJSONObject("colors").toString())
                     true
                 } catch (e: Exception) {
-                    if (Store.get(context, "refresh") != null) Store.put(context, "failed" to "1")
+                    if (Store.get(context, "refresh") != null) Store.put(context, "failed" to reason(e))
                     false
                 }
             }
@@ -100,6 +110,18 @@ object Api {
     }
 
     suspend fun sync(context: Context) = run(context, null)
+
+    suspend fun templates(context: Context): List<Template> = lock.withLock {
+        withContext(Dispatchers.IO) {
+            val rows = JSONArray(http("GET", "/rest/v1/todo_templates?select=id,name&order=name", null, token(context)))
+            (0 until rows.length()).map { rows.getJSONObject(it) }.map { Template(it.getLong("id"), it.getString("name")) }
+        }
+    }
+
+    /** Replaces the short-term list with the template's tasks. */
+    suspend fun applyTemplate(context: Context, id: Long) = run(context) {
+        http("POST", "/rest/v1/rpc/todo_apply_template", JSONObject().put("p_template_id", id).toString(), it)
+    }
 
     suspend fun add(context: Context, list: String, title: String) = run(context) {
         http("POST", "/rest/v1/todo_tasks", JSONObject().put("list", list).put("title", title).toString(), it)

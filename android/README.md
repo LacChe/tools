@@ -20,6 +20,6 @@ Keep `release.jks` and the password somewhere safe. Never commit them.
 
 ## Install
 
-Download `todo-widget.apk` from the latest release (or add this repo to Obtainium to be told about new ones),
+Download `tools.apk` from the latest release (or add this repo to Obtainium to be told about new ones),
 open the app, sign in, then add the widget to the home screen.
 Without the secrets, the workflow run has a debug APK under Artifacts. Uninstall it before installing a release.
