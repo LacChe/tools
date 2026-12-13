@@ -35,7 +35,7 @@ if (ok) {
     }
     body.append(el("p", "edit-info", info.summary));
     if (info.example) body.append(el("pre", "example", info.example));
-    const related = restrictions.filter((r) => r.itemIds.includes(id));
+    const related = restrictions.filter((r) => r.itemIds.includes(id) && !reasons?.includes(r.text)); // the red box already shows its reasons
     if (related.length) {
       body.append(el("h3", "sec-title", "Restrictions"));
       const ul = el("ul", "plain");
@@ -120,7 +120,8 @@ if (ok) {
         box.append(gh, list);
         foldable(gh, list, false);
       } else {
-        box.append(el("h3", "group-title", group.title), list);
+        if (clause.groups.length > 1) box.append(el("h3", "group-title", group.title));
+        box.append(list);
       }
       body.append(box);
     }

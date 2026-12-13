@@ -151,3 +151,7 @@ test("I1.3 every verified entry has a docs link, and every item is in a group", 
   }
   for (const r of restrictions) if (r.verified) assert.match(r.url, /^https:\/\/developer\.salesforce\.com\//, r.id);
 });
+
+test("I1.4 every item label fits on one line of a phone (30 characters or fewer)", () => {
+  for (const i of items) assert.ok(i.label.length <= 30, `${i.id}: ${i.label}`);
+});
