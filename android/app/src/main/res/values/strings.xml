@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">To-do</string>
+    <string name="app_name">Tools</string>
+    <string name="todo_widget">To-do</string>
 </resources>

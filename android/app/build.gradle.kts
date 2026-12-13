@@ -8,6 +8,16 @@ plugins {
 val keystore: String? = System.getenv("KEYSTORE_FILE")
 val build = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
 
+// The web app stays the one place to edit the look: colours come from base.css and the icon from icons/ on every build.
+val webRes = layout.buildDirectory.dir("web-res").get().asFile
+val css = rootDir.resolve("../base.css").readText().substringAfter(":root {").substringBefore("}")
+val colors = listOf("bg", "surface", "border", "text", "muted", "accent", "on-accent", "danger").joinToString("\n") { name ->
+    val hex = Regex("--$name:\\s*(#[0-9a-fA-F]{6});").find(css)?.groupValues?.get(1) ?: error("--$name is not in base.css")
+    "    <color name=\"web_${name.replace('-', '_')}\">$hex</color>"
+}
+webRes.resolve("values").apply { mkdirs() }.resolve("web_colors.xml").writeText("<resources>\n$colors\n</resources>\n")
+rootDir.resolve("../icons/icon-512.png").copyTo(webRes.resolve("drawable-nodpi/web_icon.png"), overwrite = true)
+
 android {
     namespace = "io.github.lacche.todo"
     compileSdk = 35
@@ -18,6 +28,7 @@ android {
         versionCode = build
         versionName = "1.$build"
     }
+    sourceSets["main"].res.srcDir(webRes)
     signingConfigs {
         if (keystore != null) create("release") {
             storeFile = file(keystore)

@@ -24,9 +24,9 @@ import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
@@ -86,23 +86,27 @@ private fun style(argb: Int, size: Int = 16, struck: Boolean = false) = TextStyl
 
 @Composable
 private fun Content(state: Snapshot) {
-    Column(GlanceModifier.fillMaxSize().background(Color(state.color("bg"))).cornerRadius(24.dp).padding(8.dp)) {
+    Column(GlanceModifier.fillMaxSize().background(Color(state.color("bg")).copy(alpha = 0.75f)).cornerRadius(24.dp).padding(8.dp)) {
         if (!state.signedIn) {
             Text(state.text("signIn"), GlanceModifier.padding(12.dp).clickable(actionStartActivity<SignInActivity>()), style(state.color("accent")))
             return@Column
         }
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            for (name in listOf("short", "long")) {
-                val active = state.list == name
-                Text(
-                    state.text(name),
-                    GlanceModifier.background(Color(state.color(if (active) "accent" else "surface"))).cornerRadius(16.dp)
-                        .padding(horizontal = 10.dp, vertical = 8.dp).clickable(tap("list", LIST to name)),
-                    style(state.color(if (active) "bg" else "muted"), 14),
-                )
-                Spacer(GlanceModifier.padding(end = 4.dp))
+            // No Spacers here: one without a size stretched the row and pushed everything after it off the widget.
+            Row(GlanceModifier.defaultWeight()) {
+                for (name in listOf("short", "long")) {
+                    val active = state.list == name
+                    Box(GlanceModifier.padding(end = 4.dp)) {
+                        Text(
+                            state.text(name),
+                            GlanceModifier.background(Color(state.color(if (active) "accent" else "surface"))).cornerRadius(16.dp)
+                                .padding(horizontal = 10.dp, vertical = 8.dp).clickable(tap("list", LIST to name)),
+                            style(state.color(if (active) "bg" else "muted"), 14),
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
-            Spacer(GlanceModifier.defaultWeight())
             Text("⟳", GlanceModifier.padding(horizontal = 10.dp, vertical = 4.dp).clickable(tap("refresh")), style(state.color("muted"), 20))
             Text(
                 "+",
