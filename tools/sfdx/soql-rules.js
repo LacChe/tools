@@ -1,6 +1,6 @@
 // Which SOQL items are unavailable, and why. Plain functions: no DOM, no storage.
 // A conflict only counts when its restriction is verified, so a dagger item never blocks anything.
-import { conflicts, items, restrictions } from "./soql-data.js?v=2";
+import { conflicts, items, restrictions } from "./soql-data.js?v=3";
 
 const reasonOf = new Map(restrictions.filter((r) => r.verified).map((r) => [r.id, r.text]));
 
@@ -37,14 +37,20 @@ export const reset = () => ({ selected: new Set(), context: "any" });
 
 // What a clause row shows: the selected items in that clause (in clause order), or its hint when none are.
 const labelOf = new Map(items.map((i) => [i.id, i.label]));
-const idsIn = (clause) => clause.groups.flatMap((g) => g.itemIds);
+const idsIn = (part) => part.itemIds ?? part.groups.flatMap((g) => g.itemIds); // a group or a clause
 export function summary(clause, selected) {
   const picked = idsIn(clause).filter((id) => selected.has(id)).map((id) => labelOf.get(id));
   return picked.length ? picked.join(", ") : clause.hint;
 }
 
-// True when a selected item in this clause is unavailable (the row shows a red dot).
-export function conflictIn(clause, selected, context) {
+// True when a selected item in this clause or group is unavailable (its row shows a red dot).
+export function conflictIn(part, selected, context) {
   const blocked = unavailable(selected, context);
-  return idsIn(clause).some((id) => selected.has(id) && blocked.has(id));
+  return idsIn(part).some((id) => selected.has(id) && blocked.has(id));
+}
+
+// What a folded group shows: "Aggregates (8)", or "Aggregates (2/8)" when 2 of them are selected.
+export function groupLabel(group, selected) {
+  const picked = group.itemIds.filter((id) => selected.has(id)).length;
+  return `${group.title} (${picked ? picked + "/" : ""}${group.itemIds.length})`;
 }

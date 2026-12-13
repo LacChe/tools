@@ -21,7 +21,7 @@ export const clauses = [
       {
         "id": "g-select-fields",
         "title": "Fields",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "select-field",
           "select-parent-field",
@@ -32,7 +32,7 @@ export const clauses = [
       {
         "id": "g-select-fields-fn",
         "title": "FIELDS()",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "select-fields-all",
           "select-fields-custom",
@@ -57,7 +57,7 @@ export const clauses = [
       {
         "id": "g-select-fn",
         "title": "Functions",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "select-tolabel",
           "select-format",
@@ -126,7 +126,7 @@ export const clauses = [
       {
         "id": "g-where-fields",
         "title": "Left side",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "where-field",
           "where-parent-field",
@@ -140,7 +140,7 @@ export const clauses = [
       {
         "id": "g-where-ops",
         "title": "Operators",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "where-op-eq",
           "where-op-neq",
@@ -158,7 +158,7 @@ export const clauses = [
       {
         "id": "g-where-logic",
         "title": "Combine",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "where-logic-and",
           "where-logic-or",
@@ -169,7 +169,7 @@ export const clauses = [
       {
         "id": "g-where-values",
         "title": "Values",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "where-val-string",
           "where-val-number",
@@ -288,7 +288,7 @@ export const clauses = [
       {
         "id": "g-with-modes",
         "title": "Access mode",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "with-user-mode",
           "with-system-mode",
@@ -298,7 +298,7 @@ export const clauses = [
       {
         "id": "g-with-dc",
         "title": "DATA CATEGORY",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "with-data-category",
           "with-dc-at",
@@ -311,7 +311,7 @@ export const clauses = [
       {
         "id": "g-with-other",
         "title": "Other",
-        "collapsed": false,
+        "collapsed": true,
         "itemIds": [
           "with-userid",
           "with-record-visibility-context"

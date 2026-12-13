@@ -19,11 +19,16 @@
 .clause-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12px * var(--text-scale)); font-weight: var(--weight-normal); color: var(--muted); }
 .clause.has-picks .clause-text { color: var(--accent); }
 .clause.has-conflict .clause-title::after { content: " ●"; color: var(--danger); }
-.clause-body { display: flex; flex-direction: column; gap: calc(8px * var(--space-scale)); }
+.clause-body { display: flex; flex-wrap: wrap; gap: calc(6px * var(--space-scale)); padding-bottom: calc(8px * var(--space-scale)); }
+.group { flex: 1 1 100%; }
+.group.fold:not(.open) { flex: 0 0 auto; } /* folded groups sit side by side; an open one takes the full row */
 .group-title { margin: calc(4px * var(--space-scale)) 0; font-family: var(--font-mono); font-size: calc(12px * var(--text-scale)); font-weight: var(--weight-normal); color: var(--muted); letter-spacing: var(--tracking); }
-.group-name { font-family: var(--font-mono); min-height: var(--control-height-xs); padding: 0 calc(10px * var(--space-scale)); margin-bottom: calc(4px * var(--space-scale)); font-size: calc(12px * var(--text-scale)); }
+.group-name { font-family: var(--font-mono); min-height: var(--control-height-tab); padding: 0 calc(12px * var(--space-scale)); font-size: calc(13px * var(--text-scale)); }
+.group.open .group-name { margin-bottom: calc(6px * var(--space-scale)); }
 .group-name::after { content: " ▾"; }
 .group-name[aria-expanded="false"]::after { content: " ▸"; }
+.group-name.has-picks { color: var(--accent); border-color: var(--accent); }
+.group-name.has-conflict::before { content: "● "; color: var(--danger); }
 /* display: flex would override the hidden attribute, so collapsed sections need this. */
 .clause-body[hidden], .items[hidden] { display: none; }
 .items { display: flex; flex-wrap: wrap; gap: calc(6px * var(--space-scale)); }

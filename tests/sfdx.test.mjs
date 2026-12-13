@@ -2,7 +2,7 @@
 // Data checks (I-ids) are structural checks on soql-data.js, not behavior examples.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { unavailable, toggle, reset, summary, conflictIn } from "../tools/sfdx/soql-rules.js";
+import { unavailable, toggle, reset, summary, conflictIn, groupLabel } from "../tools/sfdx/soql-rules.js";
 import { clauses, items, restrictions, conflicts, CONTEXTS } from "../tools/sfdx/soql-data.js";
 
 const sel = (...ids) => new Set(ids);
@@ -184,4 +184,30 @@ test("I1.6 plain items exist and have no restrictions (they show no ? button)", 
   const plain = items.filter((i) => i.plain);
   assert.ok(plain.length >= 15);
   for (const i of plain) assert.ok(!restrictions.some((r) => r.itemIds.includes(i.id)), i.id);
+});
+
+// The group rows ----------------------------------------------------------------------------------
+const group = (id) => clauses.flatMap((c) => c.groups).find((g) => g.id === id);
+
+test("D13.1 a folded group shows its title and how many items it holds", () => {
+  assert.equal(groupLabel(group("g-select-agg"), sel()), "Aggregates (8)");
+});
+
+test("D13.2 a folded group also shows how many of its items are selected", () => {
+  assert.equal(groupLabel(group("g-select-agg"), sel("select-sum", "select-avg", "select-field")), "Aggregates (2/8)");
+});
+
+test("D13.3 a selected item that became unavailable marks its group, and no other group", () => {
+  const picked = sel("select-fields-all");
+  assert.equal(conflictIn(group("g-select-fields-fn"), picked, "apex"), true);
+  assert.equal(conflictIn(group("g-select-agg"), picked, "apex"), false);
+});
+
+test("I1.7 in a clause with several groups every group of 2+ items is folded; a clause with one group is never folded", () => {
+  for (const c of clauses) {
+    for (const g of c.groups) {
+      const folded = c.groups.length > 1 && g.itemIds.length > 1;
+      assert.equal(g.collapsed, folded, `${c.id} / ${g.id}`);
+    }
+  }
 });
