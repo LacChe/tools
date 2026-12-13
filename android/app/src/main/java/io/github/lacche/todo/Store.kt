@@ -1,0 +1,75 @@
+package io.github.lacche.todo
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.graphics.Color
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class Task(val id: Long, val list: String, val title: String, val done: Boolean)
+
+/** Everything the widget draws. Colours and language are what the web app last saved. */
+data class Snapshot(
+    val signedIn: Boolean,
+    val list: String,
+    val tasks: List<Task>,
+    val lang: String,
+    val colors: Map<String, Int>,
+    val failed: Boolean,
+) {
+    fun color(name: String): Int = colors[name] ?: DEFAULT_COLORS.getValue(name)
+    fun text(key: String): String = (if (lang == "zh") ZH else EN).getValue(key)
+}
+
+// Used until the first sync. Same values as the web app's theme.
+private val DEFAULT_COLORS = mapOf(
+    "bg" to 0xFF0D0F14.toInt(), "surface" to 0xFF161A22.toInt(), "text" to 0xFFECE6D6.toInt(),
+    "muted" to 0xFF8B93A3.toInt(), "accent" to 0xFFE8825F.toInt(),
+)
+private val EN = mapOf(
+    "short" to "Short-term", "long" to "Long-term", "empty" to "Nothing to do.", "signIn" to "Sign in",
+    "signOut" to "Sign out", "email" to "Email", "password" to "Password", "newTask" to "New task", "send" to "Send",
+    "offline" to "Could not sync", "signedIn" to "Signed in. Add the To-do widget to your home screen.",
+)
+private val ZH = mapOf(
+    "short" to "短期", "long" to "长期", "empty" to "没有待办事项。", "signIn" to "登录",
+    "signOut" to "退出登录", "email" to "邮箱", "password" to "密码", "newTask" to "新任务", "send" to "发送",
+    "offline" to "无法同步", "signedIn" to "已登录。请将“待办”小组件添加到主屏幕。",
+)
+
+/** The saved sign-in and the last list seen, so the widget has something to show offline. */
+object Store {
+    private lateinit var prefs: SharedPreferences
+    private var flow: MutableStateFlow<Snapshot>? = null
+
+    @Synchronized
+    fun state(context: Context): MutableStateFlow<Snapshot> {
+        if (!::prefs.isInitialized) prefs = context.applicationContext.getSharedPreferences("todo", Context.MODE_PRIVATE)
+        return flow ?: MutableStateFlow(read()).also { flow = it }
+    }
+
+    fun get(context: Context, key: String): String? = state(context).let { prefs.getString(key, null) }
+
+    fun put(context: Context, vararg values: Pair<String, String?>) {
+        val state = state(context)
+        prefs.edit().apply { values.forEach { (k, v) -> putString(k, v) } }.apply()
+        state.value = read()
+    }
+
+    private fun read(): Snapshot {
+        val rows = JSONArray(prefs.getString("tasks", "[]"))
+        val colors = JSONObject(prefs.getString("colors", "{}")!!)
+        return Snapshot(
+            signedIn = prefs.getString("refresh", null) != null,
+            list = prefs.getString("list", "short")!!,
+            tasks = (0 until rows.length()).map { rows.getJSONObject(it) }
+                .map { Task(it.getLong("id"), it.getString("list"), it.getString("title"), it.getBoolean("done")) },
+            lang = prefs.getString("lang", "en")!!,
+            colors = colors.keys().asSequence().mapNotNull { name ->
+                runCatching { name to Color.parseColor(colors.getString(name)) }.getOrNull()
+            }.toMap(),
+            failed = prefs.getString("failed", null) != null,
+        )
+    }
+}

@@ -1,0 +1,38 @@
+/* To-do only; shared pieces are in base.css. */
+.view-toggle { justify-content: center; gap: calc(8px * var(--space-scale)); }
+.view-toggle button { flex: 1 1 0; min-height: var(--control-height); }
+.view-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: var(--weight-bold); }
+
+.tasks, .templates { list-style: none; margin: 0 0 calc(16px * var(--space-scale)); padding: 0; }
+.tasks li, .templates li {
+  display: flex; align-items: center; gap: calc(8px * var(--space-scale));
+  min-height: var(--control-height); border-bottom: var(--border-width) solid var(--border);
+}
+.tasks li.dragging { background: var(--surface-hover); }
+/* touch-action stops the page scrolling while the handle is dragged. */
+.handle { color: var(--muted); cursor: grab; touch-action: none; user-select: none; padding: calc(10px * var(--space-scale)) calc(6px * var(--space-scale)); }
+.tasks .bubble {
+  width: 24px; height: 24px; min-height: 0; flex-shrink: 0; padding: 0; border-radius: 50%;
+  border: var(--border-width-strong) solid var(--muted); background: transparent;
+}
+.tasks .bubble[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.tasks .title {
+  flex: 1; min-width: 0; text-align: left; font-family: var(--font); font-size: calc(16px * var(--text-scale));
+  overflow-wrap: anywhere;
+}
+.tasks button.title { background: transparent; border: 0; color: var(--text); padding: calc(10px * var(--space-scale)) 0; }
+.tasks .done .title { color: var(--muted); text-decoration: line-through; }
+.tasks .remove { background: transparent; border: 0; color: var(--muted); width: var(--control-height); font-size: calc(20px * var(--text-scale)); }
+.add { display: flex; gap: calc(8px * var(--space-scale)); }
+.add input { flex: 1; min-width: 0; }
+.templates li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#templateForm[hidden], #templateList[hidden] { display: none; }
+#templateForm textarea { resize: vertical; font-family: var(--font); }
+#templateForm textarea {
+  background: var(--surface); color: var(--text); border: var(--border-width) solid var(--border); border-radius: var(--radius-sm);
+  padding: calc(10px * var(--space-scale)); font-size: calc(16px * var(--text-scale));
+}
+.add input {
+  background: var(--surface); color: var(--text); border: var(--border-width) solid var(--border); border-radius: var(--radius-sm);
+  padding: 0 calc(12px * var(--space-scale)); font-family: var(--font); font-size: calc(16px * var(--text-scale));
+}
