@@ -90,6 +90,8 @@ class Tap : ActionCallback {
 private fun tap(op: String, vararg more: ActionParameters.Pair<out Any>): Action =
     actionRunCallback<Tap>(actionParametersOf(OP to op, *more))
 
+private fun GlanceModifier.press(action: Action) = clickable(action, rippleOverride = R.drawable.no_highlight)
+
 private fun style(argb: Int, size: Int = 16, struck: Boolean = false) = TextStyle(
     color = ColorProvider(Color(argb)),
     fontSize = size.sp,
@@ -100,7 +102,7 @@ private fun style(argb: Int, size: Int = 16, struck: Boolean = false) = TextStyl
 private fun Content(state: Snapshot) {
     Column(GlanceModifier.fillMaxSize().background(Color(state.color("bg")).copy(alpha = 0.75f)).cornerRadius(24.dp).padding(8.dp)) {
         if (!state.signedIn) {
-            Text(state.text("signIn"), GlanceModifier.padding(12.dp).clickable(actionStartActivity<SignInActivity>()), style(state.color("accent")))
+            Text(state.text("signIn"), GlanceModifier.padding(12.dp).press(actionStartActivity<SignInActivity>()), style(state.color("accent")))
             return@Column
         }
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -111,7 +113,7 @@ private fun Content(state: Snapshot) {
             Row {
                 for (name in listOf("short", "long")) {
                     val width = (pills - 4.dp) * (if (state.list == name) 2f / 3f else 1f / 3f)
-                    Box(GlanceModifier.width(width).height(36.dp).clickable(tap("list", LIST to name)), contentAlignment = Alignment.Center) {
+                    Box(GlanceModifier.width(width).height(36.dp).press(tap("list", LIST to name)), contentAlignment = Alignment.Center) {
                         Box(
                             GlanceModifier.fillMaxWidth().height(20.dp).cornerRadius(10.dp)
                                 .background(Color(state.color(if (state.list == name) "accent" else "accent-2"))),
@@ -137,7 +139,7 @@ private fun Content(state: Snapshot) {
 
 @Composable
 private fun IconButton(icon: Int, argb: Int, action: Action) {
-    Box(GlanceModifier.size(36.dp).clickable(action), contentAlignment = Alignment.Center) {
+    Box(GlanceModifier.size(36.dp).press(action), contentAlignment = Alignment.Center) {
         Image(ImageProvider(icon), null, GlanceModifier.size(22.dp), colorFilter = ColorFilter.tint(ColorProvider(Color(argb))))
     }
 }
@@ -147,7 +149,7 @@ private fun TaskRow(state: Snapshot, task: Task) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         // A drawn circle: the text symbols were too small. The box around it is the tap area.
         Box(
-            GlanceModifier.width(52.dp).height(44.dp).clickable(tap("done", TASK_ID to task.id, DONE to !task.done)),
+            GlanceModifier.width(52.dp).height(44.dp).press(tap("done", TASK_ID to task.id, DONE to !task.done)),
             contentAlignment = Alignment.Center,
         ) {
             Image(
@@ -157,11 +159,11 @@ private fun TaskRow(state: Snapshot, task: Task) {
         }
         Text(
             task.title,
-            GlanceModifier.defaultWeight().padding(vertical = 10.dp).clickable(
+            GlanceModifier.defaultWeight().padding(vertical = 10.dp).press(
                 if (task.id < 0) tap("refresh") else actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to task.list, TASK_ID to task.id, TITLE to task.title)),
             ),
             style(state.color(if (task.done) "muted" else "text"), struck = task.done),
         )
-        if (task.done) Text("×", GlanceModifier.padding(horizontal = 12.dp).clickable(tap("delete", TASK_ID to task.id)), style(state.color("muted"), 22))
+        if (task.done) Text("×", GlanceModifier.padding(horizontal = 12.dp).press(tap("delete", TASK_ID to task.id)), style(state.color("muted"), 22))
     }
 }
