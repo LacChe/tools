@@ -1,7 +1,7 @@
 // Examples T1-T11, confirmed by the owner. T3, T4 and T5 are database behaviour and are not unit tested.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, moveId } from "../tools/todo/rules.js";
+import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, moveId, swipeList } from "../tools/todo/rules.js";
 
 const task = (id, over = {}) => ({ id, list: "short", title: `t${id}`, done: false, position: id, ...over });
 
@@ -33,4 +33,14 @@ test("T10 edited text replaces the old text", () => {
 });
 test("T11 clearing the text keeps the old text", () => {
   assert.equal(editedTitle("old", "   "), "old");
+});
+test("S1 swiping left shows Long-term, on the right", () => {
+  assert.equal(swipeList("short", -80, 10), "long");
+});
+test("S2 swiping right shows Short-term, on the left", () => {
+  assert.equal(swipeList("long", 80, -10), "short");
+});
+test("S3 a short or mostly vertical movement changes nothing", () => {
+  assert.equal(swipeList("short", -30, 0), "short");
+  assert.equal(swipeList("short", -80, 120), "short");
 });

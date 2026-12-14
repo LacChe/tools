@@ -2,7 +2,7 @@
 import { sb, requireAuth } from "../../auth.js";
 import { twoTap } from "../../shared/two-tap.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=1";
-import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, moveId } from "./rules.js?v=1";
+import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, moveId, swipeList } from "./rules.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -284,6 +284,19 @@ $("deleteTemplate").addEventListener("click", () => {
   if (!deleteConfirm.tap()) return;
   const { id } = editing;
   saveEditor(() => sb.from("todo_templates").delete().eq("id", id));
+});
+// Swipe sideways to change list. A drag by the handle is not a swipe.
+let swipeStart = null;
+$("app").addEventListener("touchstart", (e) => {
+  const one = e.touches.length === 1 && !e.target.closest(".handle, input");
+  swipeStart = one ? e.touches[0] : null;
+}, { passive: true });
+$("app").addEventListener("touchend", (e) => {
+  if (!swipeStart) return;
+  const end = e.changedTouches[0];
+  const next = swipeList(list, end.clientX - swipeStart.clientX, end.clientY - swipeStart.clientY);
+  swipeStart = null;
+  if (next !== list) { list = next; render(); }
 });
 // Picks up changes made in the widget.
 document.addEventListener("visibilitychange", () => {
