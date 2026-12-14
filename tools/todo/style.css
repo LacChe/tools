@@ -55,3 +55,5 @@
 .panel-header { align-items: center; margin-bottom: calc(12px * var(--space-scale)); }
 #newTemplate { width: 100%; }
 .add input:focus { outline: none; border-bottom-color: var(--accent); }
+/* No light blue flash when a button is tapped. */
+html { -webkit-tap-highlight-color: transparent; }

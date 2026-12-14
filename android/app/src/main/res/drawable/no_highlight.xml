@@ -1,0 +1,4 @@
+<!-- Replaces the light blue flash a widget shows when tapped. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@android:color/transparent" />
+</shape>
