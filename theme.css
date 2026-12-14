@@ -127,7 +127,7 @@
 }
 
 [data-app="todo"] {
-  --accent: #e8825f; /* coral: Short-term, filled bubbles. Keep hex: the widget copies these */
-  --accent-2: #4f9d8a; /* teal: Long-term */
+  --accent: #6e9e9b; /* dusty 青: the shown list's pill, filled bubbles. Keep hex: the widget copies these */
+  --accent-2: #5b7776; /* the same, greyer: the other list's pill */
   --font: system-ui, -apple-system, Roboto, 'PingFang SC', sans-serif; /* the widget's font */
 }

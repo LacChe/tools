@@ -104,7 +104,7 @@ private fun Content(state: Snapshot) {
             return@Column
         }
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // Together two thirds of the bar; the shown list's pill is twice as long. Short-term is coral, Long-term teal.
+            // Together two thirds of the bar; the shown list's pill is twice as long. Short-term is on the left; the shown list is brighter.
             // Widgets cannot animate a size change, so the lengths swap at once. The web app slides them.
             val bar = LocalSize.current.width - 16.dp // less the padding round the widget
             val pills = minOf(bar * (2f / 3f), bar - 108.dp) // always leave room for three buttons
@@ -114,7 +114,7 @@ private fun Content(state: Snapshot) {
                     Box(GlanceModifier.width(width).height(36.dp).clickable(tap("list", LIST to name)), contentAlignment = Alignment.Center) {
                         Box(
                             GlanceModifier.fillMaxWidth().height(20.dp).cornerRadius(10.dp)
-                                .background(Color(state.color(if (name == "short") "accent" else "accent-2"))),
+                                .background(Color(state.color(if (state.list == name) "accent" else "accent-2"))),
                         ) {}
                     }
                     if (name == "short") Box(GlanceModifier.width(4.dp).height(36.dp)) {}
