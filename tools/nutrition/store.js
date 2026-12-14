@@ -8,7 +8,13 @@ const WEIGHT = "entry_date, weight_kg, note";
 const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 export function createStore(sb) {
+  // Goals and saved foods do not change from day to day, so they are read once until something is saved.
+  const memo = {};
+  const once = (key, load) => (memo[key] ??= load().catch((e) => { delete memo[key]; throw e; }));
   return {
+    // Read goals and saved foods again next time: the page was away and another device may have changed them.
+    forget() { delete memo.goals; delete memo.presets; },
+
     // Entry[], inclusive, ordered by entry_date then created_at; pages of 1000 inside.
     async entriesBetween(from, to) {
       const rows = [];
@@ -50,8 +56,8 @@ export function createStore(sb) {
     },
 
     // Goal[] ascending by effective_from.
-    async goals() {
-      return check(await sb.from("nutrition_goals").select("effective_from, protein, fat, carbs").order("effective_from"));
+    goals() {
+      return once("goals", async () => check(await sb.from("nutrition_goals").select("effective_from, protein, fat, carbs").order("effective_from")));
     },
 
     // Weight[] ascending, inclusive; pages of 1000 inside.
@@ -77,30 +83,36 @@ export function createStore(sb) {
     },
 
     // Preset[], most recently used first.
-    async presets() {
-      return check(await sb.from("nutrition_presets").select(PRESET).order("last_used_at", { ascending: false, nullsFirst: false }).order("id", { ascending: false }));
+    presets() {
+      return once("presets", async () => check(await sb.from("nutrition_presets").select(PRESET).order("last_used_at", { ascending: false, nullsFirst: false }).order("id", { ascending: false })));
     },
 
     // Insert, or update when id is given. An edit forgets the last amount: it may no longer fit the new values.
     async savePreset(fields, id) {
       const q = sb.from("nutrition_presets");
-      return check(await (id == null ? q.insert(fields) : q.update({ ...fields, last_amount: null }).eq("id", id)).select(PRESET).single());
+      const row = check(await (id == null ? q.insert(fields) : q.update({ ...fields, last_amount: null }).eq("id", id)).select(PRESET).single());
+      delete memo.presets;
+      return row;
     },
 
     async deletePreset(id) {
       check(await sb.from("nutrition_presets").delete().eq("id", id));
+      delete memo.presets;
     },
 
     // Remembers the amount just added and sets last_used_at to now.
     async touchPreset(id, amount) {
       check(await sb.from("nutrition_presets").update({ last_amount: amount, last_used_at: new Date().toISOString() }).eq("id", id));
+      delete memo.presets;
     },
 
     // Upsert on (user_id, effective_from): a second save for the same date replaces the first.
     async addGoal({ effective_from, protein, fat, carbs }) {
-      return check(await sb.from("nutrition_goals")
+      const row = check(await sb.from("nutrition_goals")
         .upsert({ effective_from, protein, fat, carbs }, { onConflict: "user_id,effective_from" })
         .select("effective_from, protein, fat, carbs").single());
+      delete memo.goals;
+      return row;
     },
   };
 }

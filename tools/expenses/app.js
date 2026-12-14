@@ -65,7 +65,8 @@ const showView = (view) => {
   $("reportsView").hidden = !reports;
   $("tabRecords").setAttribute("aria-pressed", String(!reports));
   $("tabReports").setAttribute("aria-pressed", String(reports));
-  if (reports) document.dispatchEvent(new Event("expenses:view")); // Reports can only measure itself once visible
+  // Reports loads the first time it is opened. It can only measure itself once visible.
+  if (reports) import("./reports.js?v=9").then(() => document.dispatchEvent(new Event("expenses:view")));
   try { history.replaceState(null, "", reports ? "#reports" : location.pathname + location.search); } catch { /* ignore */ }
 };
 $("tabRecords").addEventListener("click", () => showView("records"));

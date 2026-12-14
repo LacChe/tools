@@ -214,30 +214,35 @@ async function saveEditor(action) {
   if (await write(action)) closeEditor();
 }
 
-// The widget cannot read theme.css or this browser's language, so save both for it.
+// The widget cannot read theme.css or this browser's language, so save both for it, when they have changed.
+const SENT = "todo.widgetSent";
 async function syncWidget() {
   const style = getComputedStyle(document.documentElement);
   const colors = Object.fromEntries(["bg", "surface", "text", "muted", "accent", "accent-2"]
     .map((name) => [name, style.getPropertyValue(`--${name}`).trim()]));
   const { data } = await sb.auth.getSession();
-  await sb.from("todo_widget").upsert({ user_id: data.session.user.id, lang: getLang(), colors });
+  const row = { user_id: data.session.user.id, lang: getLang(), colors };
+  if (localStorage.getItem(SENT) === JSON.stringify(row)) return;
+  const { error } = await sb.from("todo_widget").upsert(row);
+  if (!error) localStorage.setItem(SENT, JSON.stringify(row));
 }
 
 // Start -------------------------------------------------------------------------------------------
 applyStatic();
 await requireAuth();
 
+// Data loads alongside the access check: row-level security protects it either way.
+const loading = load().then(() => null, (e) => e);
 const access = await sb.from("hub_app_access").select("app_id").eq("app_id", "todo");
 if (access.error) $("status").textContent = t("loadFail", { msg: access.error.message });
 else if (!access.data.length) $("status").textContent = t("noAccess");
 else {
-  try {
-    await load();
+  const failed = await loading;
+  if (failed) $("status").textContent = t("loadFail", { msg: failed.message });
+  else {
     $("status").hidden = true;
     $("app").hidden = false;
-    syncWidget();
-  } catch (e) {
-    $("status").textContent = t("loadFail", { msg: e.message });
+    syncWidget().catch(() => {});
   }
 }
 

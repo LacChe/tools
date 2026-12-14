@@ -11,17 +11,20 @@ applyStatic();
 const session = await requireAuth();
 const status = document.getElementById("status");
 
+// Entries load alongside the access check. The keys are read from this device, so that costs nothing.
+const keys = await loadKeys(session.user.id).catch(() => null);
+const store = keys && createStore(sb, keys);
+const loading = store?.load().then((unreadable) => ({ unreadable }), (failed) => ({ failed }));
 const { data, error } = await sb.from("hub_app_access").select("app_id").eq("app_id", "cycle");
 if (error) status.textContent = t("loadFail", { msg: error.message });
 else if (!data.length) status.textContent = t("noAccess");
 else {
   try {
     // No keys on this device: sign out here, so that signing in again unlocks them.
-    const keys = await loadKeys(session.user.id);
     if (!keys) await signOut();
     else {
-      const store = createStore(sb, keys);
-      const unreadable = await store.load();
+      const { unreadable, failed } = await loading;
+      if (failed) throw failed;
       const $ = (id) => document.getElementById(id);
       let shownDay = today();
       const draw = () => {

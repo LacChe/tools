@@ -10,6 +10,8 @@ document.getElementById("app").hidden = false;
 
 const $ = (id) => document.getElementById(id);
 const tools = await (await fetch("tools.json")).json();
+// Icons are fetched while the access list loads.
+const icons = new Map(tools.map((tool) => [tool, fetch(tool.icon).then((r) => (r.ok ? r.text() : null), () => null)]));
 const { data: rows, error } = await sb.from("hub_app_access").select("app_id");
 const visible = visibleTools(tools, rows, error);
 
@@ -23,11 +25,9 @@ const items = await Promise.all(visible.map(async (tool) => {
   icon.className = "icon";
   window.applyTheme(icon, tool.id); // the icon takes its own app's colors, not the hub's
   icon.setAttribute("aria-hidden", "true");
-  try {
-    const r = await fetch(tool.icon);
-    if (!r.ok) throw new Error();
-    icon.innerHTML = await r.text();
-  } catch {
+  const svg = await icons.get(tool);
+  if (svg) icon.innerHTML = svg;
+  else {
     const img = document.createElement("img");
     img.src = tool.icon; img.alt = "";
     icon.append(img);
