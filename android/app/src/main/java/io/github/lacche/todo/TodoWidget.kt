@@ -82,7 +82,6 @@ class Tap : ActionCallback {
             // A task still waiting for its number cannot be changed yet.
             "done" -> if (parameters[TASK_ID]!! > 0) Api.setDone(context, parameters[TASK_ID]!!, parameters[DONE]!!)
             "delete" -> if (parameters[TASK_ID]!! > 0) Api.delete(context, parameters[TASK_ID]!!)
-            "refresh" -> Api.scope.launch { Api.sync(context) }
         }
     }
 }
@@ -109,7 +108,7 @@ private fun Content(state: Snapshot) {
             // Together two thirds of the bar; the shown list's pill is twice as long. Short-term is on the left; the shown list is brighter.
             // Widgets cannot animate a size change, so the lengths swap at once. The web app slides them.
             val bar = LocalSize.current.width - 16.dp // less the padding round the widget
-            val pills = minOf(bar * (2f / 3f), bar - 108.dp) // always leave room for three buttons
+            val pills = minOf(bar * (2f / 3f), bar - 72.dp) // always leave room for the two buttons
             Row {
                 for (name in listOf("short", "long")) {
                     val width = (pills - 4.dp) * (if (state.list == name) 2f / 3f else 1f / 3f)
@@ -125,7 +124,6 @@ private fun Content(state: Snapshot) {
             Box(GlanceModifier.defaultWeight().height(36.dp)) {}
             // Drawn icons in equal boxes: text symbols sit at different heights.
             if (state.list == "short") IconButton(R.drawable.ic_templates, state.color("muted"), actionStartActivity<TemplatesActivity>())
-            IconButton(R.drawable.ic_refresh, state.color("muted"), tap("refresh"))
             IconButton(R.drawable.ic_add, state.color("accent"), actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to state.list)))
         }
         if (state.failed != null) Text("${state.text("offline")}: ${state.failed}", GlanceModifier.padding(4.dp), style(state.color("muted"), 12))
@@ -157,11 +155,13 @@ private fun TaskRow(state: Snapshot, task: Task) {
                 colorFilter = ColorFilter.tint(ColorProvider(Color(state.color(if (task.done) "accent" else "muted")))),
             )
         }
+        val edit = if (task.id < 0) null else actionStartActivity<TaskBoxActivity>(
+            actionParametersOf(LIST to task.list, TASK_ID to task.id, TITLE to task.title),
+        )
+        val title = GlanceModifier.defaultWeight().padding(vertical = 10.dp)
         Text(
             task.title,
-            GlanceModifier.defaultWeight().padding(vertical = 10.dp).press(
-                if (task.id < 0) tap("refresh") else actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to task.list, TASK_ID to task.id, TITLE to task.title)),
-            ),
+            if (edit == null) title else title.press(edit),
             style(state.color(if (task.done) "muted" else "text"), struck = task.done),
         )
         if (task.done) Text("×", GlanceModifier.padding(horizontal = 12.dp).press(tap("delete", TASK_ID to task.id)), style(state.color("muted"), 22))
