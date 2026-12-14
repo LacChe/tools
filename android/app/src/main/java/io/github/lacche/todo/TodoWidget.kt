@@ -104,14 +104,14 @@ private fun Content(state: Snapshot) {
             Row(GlanceModifier.defaultWeight()) {
                 for (name in listOf("short", "long")) {
                     val active = state.list == name
-                    Box(GlanceModifier.height(36.dp).padding(end = 4.dp), contentAlignment = Alignment.Center) {
-                        Text(
-                            state.text(name),
-                            GlanceModifier.background(Color(state.color(if (active) "accent" else "surface"))).cornerRadius(16.dp)
-                                .padding(horizontal = 10.dp, vertical = 8.dp).clickable(tap("list", LIST to name)),
-                            style(state.color(if (active) "bg" else "muted"), 14),
-                            maxLines = 1,
-                        )
+                    // No words: Short-term is on the left, Long-term on the right, and the shown list is the bright one.
+                    // The outer box is the tap area, as tall as the buttons; the pill inside is as tall as their icons.
+                    Box(GlanceModifier.width(48.dp).height(36.dp).clickable(tap("list", LIST to name)), contentAlignment = Alignment.Center) {
+                        val accent = Color(state.color("accent"))
+                        Box(
+                            GlanceModifier.width(40.dp).height(20.dp).cornerRadius(10.dp)
+                                .background(if (active) accent else accent.copy(alpha = 0.3f)),
+                        ) {}
                     }
                 }
             }
