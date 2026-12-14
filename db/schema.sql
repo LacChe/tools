@@ -180,6 +180,37 @@ $$;
 ALTER FUNCTION "public"."rls_auto_enable"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."todo_apply_template"("p_template_id" bigint) RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_tasks text[];
+begin
+  select tasks into v_tasks from public.todo_templates where id = p_template_id and user_id = auth.uid();
+  if not found then raise exception 'template not found'; end if;
+  delete from public.todo_tasks where list = 'short' and user_id = auth.uid();
+  insert into public.todo_tasks (list, title, position)
+    select 'short', x.title, x.n from unnest(v_tasks) with ordinality as x(title, n);
+end $$;
+
+
+ALTER FUNCTION "public"."todo_apply_template"("p_template_id" bigint) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."todo_reorder"("p_ids" bigint[]) RETURNS "void"
+    LANGUAGE "sql"
+    SET "search_path" TO ''
+    AS $$
+  update public.todo_tasks t set position = x.n
+  from unnest(p_ids) with ordinality as x(id, n)
+  where t.id = x.id and t.user_id = auth.uid();
+$$;
+
+
+ALTER FUNCTION "public"."todo_reorder"("p_ids" bigint[]) OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."cycle_entries" (
     "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
     "day_key" "text" NOT NULL,
@@ -517,6 +548,65 @@ ALTER TABLE "public"."nutrition_presets" ALTER COLUMN "id" ADD GENERATED ALWAYS 
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."todo_tasks" (
+    "id" bigint NOT NULL,
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "list" "text" NOT NULL,
+    "title" "text" NOT NULL,
+    "done" boolean DEFAULT false NOT NULL,
+    "position" double precision DEFAULT EXTRACT("epoch" FROM "clock_timestamp"()) NOT NULL,
+    CONSTRAINT "todo_tasks_list_check" CHECK (("list" = ANY (ARRAY['short'::"text", 'long'::"text"]))),
+    CONSTRAINT "todo_tasks_title_check" CHECK (("btrim"("title") <> ''::"text"))
+);
+
+
+ALTER TABLE "public"."todo_tasks" OWNER TO "postgres";
+
+
+ALTER TABLE "public"."todo_tasks" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME "public"."todo_tasks_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."todo_templates" (
+    "id" bigint NOT NULL,
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "name" "text" NOT NULL,
+    "tasks" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    CONSTRAINT "todo_templates_name_check" CHECK (("btrim"("name") <> ''::"text"))
+);
+
+
+ALTER TABLE "public"."todo_templates" OWNER TO "postgres";
+
+
+ALTER TABLE "public"."todo_templates" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME "public"."todo_templates_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."todo_widget" (
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "lang" "text" DEFAULT 'en'::"text" NOT NULL,
+    "colors" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL
+);
+
+
+ALTER TABLE "public"."todo_widget" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."wachter_items" (
     "id" integer NOT NULL,
     "book" "text" NOT NULL,
@@ -692,6 +782,21 @@ ALTER TABLE ONLY "public"."nutrition_presets"
 
 
 
+ALTER TABLE ONLY "public"."todo_tasks"
+    ADD CONSTRAINT "todo_tasks_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."todo_templates"
+    ADD CONSTRAINT "todo_templates_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."todo_widget"
+    ADD CONSTRAINT "todo_widget_pkey" PRIMARY KEY ("user_id");
+
+
+
 ALTER TABLE ONLY "public"."wachter_items"
     ADD CONSTRAINT "wachter_items_pkey" PRIMARY KEY ("id");
 
@@ -822,6 +927,21 @@ ALTER TABLE ONLY "public"."nutrition_incomplete_days"
 
 ALTER TABLE ONLY "public"."nutrition_presets"
     ADD CONSTRAINT "nutrition_presets_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."todo_tasks"
+    ADD CONSTRAINT "todo_tasks_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."todo_templates"
+    ADD CONSTRAINT "todo_templates_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."todo_widget"
+    ADD CONSTRAINT "todo_widget_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
 
 
@@ -998,6 +1118,27 @@ CREATE POLICY "nutrition_presets_own" ON "public"."nutrition_presets" TO "authen
 
 
 
+ALTER TABLE "public"."todo_tasks" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "todo_tasks_own" ON "public"."todo_tasks" TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('todo'::"text"))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('todo'::"text")));
+
+
+
+ALTER TABLE "public"."todo_templates" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "todo_templates_own" ON "public"."todo_templates" TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('todo'::"text"))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('todo'::"text")));
+
+
+
+ALTER TABLE "public"."todo_widget" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "todo_widget_own" ON "public"."todo_widget" TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('todo'::"text"))) WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."hub_has_access"('todo'::"text")));
+
+
+
 ALTER TABLE "public"."wachter_items" ENABLE ROW LEVEL SECURITY;
 
 
@@ -1045,6 +1186,16 @@ GRANT ALL ON FUNCTION "public"."expenses_add_entry"("p_entry_date" "date", "p_ca
 
 REVOKE ALL ON FUNCTION "public"."hub_has_access"("p_app_id" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."hub_has_access"("p_app_id" "text") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."todo_apply_template"("p_template_id" bigint) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."todo_apply_template"("p_template_id" bigint) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."todo_reorder"("p_ids" bigint[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."todo_reorder"("p_ids" bigint[]) TO "authenticated";
 
 
 
@@ -1147,6 +1298,21 @@ GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_incomple
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_presets" TO "anon";
 GRANT ALL ON TABLE "public"."nutrition_presets" TO "authenticated";
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."nutrition_presets" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."todo_tasks" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."todo_tasks" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."todo_templates" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."todo_templates" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."todo_widget" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."todo_widget" TO "service_role";
 
 
 
