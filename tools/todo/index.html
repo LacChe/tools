@@ -8,8 +8,8 @@
   <title>To-do</title>
   <script src="../../shared/theme.js?v=1"></script>
   <link rel="stylesheet" href="../../base.css?v=23">
-  <link rel="stylesheet" href="../../theme.css?v=23">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="../../theme.css?v=24">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <p class="status" id="status" role="status" data-i18n="loading">Loading…</p>
@@ -21,22 +21,31 @@
       <span class="bar-icon" aria-hidden="true"></span>
     </header>
 
-    <nav class="view-toggle" aria-label="View" data-i18n-aria="view">
-      <button type="button" id="tab_short" aria-pressed="true" data-i18n="short">Short-term</button>
-      <button type="button" id="tab_long" aria-pressed="false" data-i18n="long">Long-term</button>
-    </nav>
-
-    <ul class="tasks" id="tasks"></ul>
-    <p class="empty" id="empty" data-i18n="empty" hidden></p>
-    <form class="add" id="addForm">
-      <input type="text" id="addText" maxlength="500" autocomplete="off" aria-label="New task" data-i18n-aria="newTask" data-i18n-placeholder="newTask">
-      <button type="submit" data-i18n="add">Add</button>
-    </form>
-    <p class="error" id="error" role="alert"></p>
-    <button type="button" id="openTemplates" data-i18n="templates">Templates</button>
+    <!-- Laid out like the Android widget (android/.../TodoWidget.kt); change them together. -->
+    <section class="card">
+      <div class="toolbar">
+        <nav class="pills" aria-label="View" data-i18n-aria="view">
+          <button type="button" id="tab_short" aria-pressed="true" aria-label="Short-term" data-i18n-aria="short"></button>
+          <button type="button" id="tab_long" aria-pressed="false" aria-label="Long-term" data-i18n-aria="long"></button>
+        </nav>
+        <button type="button" class="icon" id="openTemplates" aria-label="Templates" data-i18n-aria="templates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4,6h16v2H4zM4,11h16v2H4zM4,16h16v2H4z"/></svg></button>
+        <button type="button" class="icon" id="refresh" aria-label="Refresh" data-i18n-aria="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65,6.35A8,8 0,1 0,19.73 14h-2.08A6,6 0,1 1,12 6c1.66,0 3.14,0.69 4.22,1.78L13,11h7V4z"/></svg></button>
+        <button type="button" class="icon plus" id="openAdd" aria-label="New task" data-i18n-aria="newTask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11,4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg></button>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <p class="empty" id="empty" data-i18n="empty" hidden></p>
+      <ul class="tasks" id="tasks"></ul>
+    </section>
   </main>
 
-  <div class="overlay" id="templatesOverlay">
+  <div class="overlay sheet" id="addOverlay">
+    <form class="panel add" id="addForm">
+      <input type="text" id="addText" maxlength="500" autocomplete="off" enterkeyhint="send" aria-label="New task" data-i18n-aria="newTask" data-i18n-placeholder="newTask">
+      <button type="submit" data-i18n="send">Send</button>
+    </form>
+  </div>
+
+  <div class="overlay sheet" id="templatesOverlay">
     <div class="panel" role="dialog" aria-modal="true" aria-labelledby="templatesTitle">
       <div class="panel-header">
         <h2 class="panel-title" id="templatesTitle" data-i18n="templates">Templates</h2>
@@ -56,6 +65,6 @@
       <p class="error" id="templateError" role="alert"></p>
     </div>
   </div>
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>

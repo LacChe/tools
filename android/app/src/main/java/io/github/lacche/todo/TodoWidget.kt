@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.action.Action
@@ -19,6 +20,7 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
@@ -58,6 +60,8 @@ class TodoReceiver : GlanceAppWidgetReceiver() {
 }
 
 class TodoWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact // the pills are sized from the widget's width
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val flow = Store.state(context)
         provideContent {
@@ -100,21 +104,23 @@ private fun Content(state: Snapshot) {
             return@Column
         }
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // No Spacers here: one without a size stretched the row and pushed everything after it off the widget.
-            Row(GlanceModifier.defaultWeight()) {
+            // Together two thirds of the bar; the shown list's pill is twice as long. Short-term is coral, Long-term teal.
+            // Widgets cannot animate a size change, so the lengths swap at once. The web app slides them.
+            val bar = LocalSize.current.width - 16.dp // less the padding round the widget
+            val pills = minOf(bar * (2f / 3f), bar - 108.dp) // always leave room for three buttons
+            Row {
                 for (name in listOf("short", "long")) {
-                    val active = state.list == name
-                    // No words: Short-term is on the left, Long-term on the right, and the shown list is the bright one.
-                    // The outer box is the tap area, as tall as the buttons; the pill inside is as tall as their icons.
-                    Box(GlanceModifier.width(48.dp).height(36.dp).clickable(tap("list", LIST to name)), contentAlignment = Alignment.Center) {
-                        val accent = Color(state.color("accent"))
+                    val width = (pills - 4.dp) * (if (state.list == name) 2f / 3f else 1f / 3f)
+                    Box(GlanceModifier.width(width).height(36.dp).clickable(tap("list", LIST to name)), contentAlignment = Alignment.Center) {
                         Box(
-                            GlanceModifier.width(40.dp).height(20.dp).cornerRadius(10.dp)
-                                .background(if (active) accent else accent.copy(alpha = 0.3f)),
+                            GlanceModifier.fillMaxWidth().height(20.dp).cornerRadius(10.dp)
+                                .background(Color(state.color(if (name == "short") "accent" else "accent-2"))),
                         ) {}
                     }
+                    if (name == "short") Box(GlanceModifier.width(4.dp).height(36.dp)) {}
                 }
             }
+            Box(GlanceModifier.defaultWeight().height(36.dp)) {}
             // Drawn icons in equal boxes: text symbols sit at different heights.
             if (state.list == "short") IconButton(R.drawable.ic_templates, state.color("muted"), actionStartActivity<TemplatesActivity>())
             IconButton(R.drawable.ic_refresh, state.color("muted"), tap("refresh"))

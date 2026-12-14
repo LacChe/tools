@@ -127,5 +127,7 @@
 }
 
 [data-app="todo"] {
-  --accent: #e8825f; /* coral: tabs and filled bubbles. Keep hex: the widget copies it */
+  --accent: #e8825f; /* coral: Short-term, filled bubbles. Keep hex: the widget copies these */
+  --accent-2: #4f9d8a; /* teal: Long-term */
+  --font: system-ui, -apple-system, Roboto, 'PingFang SC', sans-serif; /* the widget's font */
 }
