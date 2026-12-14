@@ -55,17 +55,20 @@ const summarize = (sets) => summarizeOf(sets, words());
 
 // Data -----------------------------------------------------------------------------------------
 // The user's previous session of an exercise before `date`: its sets, or [] when there is none.
-const lastSession = async (exId, date) => {
+// The request itself is cached, so the hints and the routine drafts share one lookup.
+const lastSession = (exId, date) => {
   const key = `${exId}|${date}`;
   if (lastCache.has(key)) return lastCache.get(key);
-  const { data, error } = await sb.from("exercise_sessions")
+  const request = sb.from("exercise_sessions")
     .select("entry_date, exercise_sets!inner(*)")
     .eq("exercise_sets.exercise_id", exId).lt("entry_date", date)
-    .order("entry_date", { ascending: false }).limit(1);
-  if (error) { console.warn("last session lookup failed", error.message); return []; }
-  const sets = (data[0]?.exercise_sets ?? []).slice().sort((a, b) => a.position - b.position);
-  lastCache.set(key, sets);
-  return sets;
+    .order("entry_date", { ascending: false }).limit(1)
+    .then(({ data, error }) => {
+      if (error) { console.warn("last session lookup failed", error.message); lastCache.delete(key); return []; }
+      return (data[0]?.exercise_sets ?? []).slice().sort((a, b) => a.position - b.position);
+    });
+  lastCache.set(key, request);
+  return request;
 };
 
 const load = async (date) => {
@@ -80,17 +83,12 @@ const load = async (date) => {
   setHash(date);
   showError("");
   $("logRetry").hidden = true;
-  const ses = await sb.from("exercise_sessions").select("*").eq("entry_date", date).maybeSingle();
+  const day = await sb.from("exercise_sessions").select("*, exercise_sets(*)").eq("entry_date", date).maybeSingle();
   if (seq !== loadSeq) return;
-  if (ses.error) return failLoad(ses.error.message);
-  let sets = [];
-  if (ses.data) {
-    const r = await sb.from("exercise_sets").select("*").eq("session_id", ses.data.id).order("position");
-    if (seq !== loadSeq) return;
-    if (r.error) return failLoad(r.error.message);
-    sets = r.data;
-  }
-  cur = { date, session: ses.data, sets, drafts: [] };
+  if (day.error) return failLoad(day.error.message);
+  const { exercise_sets: found = [], ...session } = day.data ?? {};
+  const sets = found.sort((a, b) => a.position - b.position);
+  cur = { date, session: day.data ? session : null, sets, drafts: [] };
   render();
   fillLastTimes(seq);
   buildDrafts();
@@ -372,6 +370,7 @@ const buildDrafts = async () => {
   const out = [];
   if (routine) {
     const byId = catalogById();
+    routine.items.forEach((item) => { if (byId.has(item.exercise_id)) lastSession(item.exercise_id, cur.date); }); // all at once
     for (const item of routine.items) {
       const ex = byId.get(item.exercise_id);
       if (!ex || ex.archived) continue; // missing or archived exercises are skipped

@@ -134,4 +134,4 @@ document.addEventListener("exercise:catalog", render);
 document.addEventListener("exercise:view", (ev) => { if (ev.detail?.view === "history") fillScreen(); });
 new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) fillScreen(); }).observe($("histEnd"));
 
-loadMore();
+// The first page loads when the History tab is opened (the exercise:view listener above).

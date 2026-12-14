@@ -1,7 +1,7 @@
 // Boot and wiring only: auth, access check, tabs. No data logic and no DOM beyond the shell.
 import { sb, requireAuth } from "../../auth.js";
 import { t, applyStatic } from "./i18n.js?v=9";
-import { createStore } from "./store.js?v=6";
+import { createStore } from "./store.js?v=7";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=3";
 import { mount as mountDay } from "./day.js?v=6";
@@ -12,13 +12,15 @@ applyStatic();
 await requireAuth();
 const status = document.getElementById("status");
 
+const store = createStore(sb);
+const goals = store.goals().then(() => null, (e) => e); // proves the tables are readable; runs beside the access check
 const { data, error } = await sb.from("hub_app_access").select("app_id").eq("app_id", "nutrition");
 if (error) status.textContent = t("loadFail", { msg: error.message });
 else if (!data.length) status.textContent = t("noAccess");
 else {
   try {
-    const store = createStore(sb);
-    await store.goals(); // proves the tables exist and are readable before the page is shown
+    const failed = await goals;
+    if (failed) throw failed;
 
     // Views get this context. changed() marks every view stale; a stale view is refreshed the next time it is shown.
     const views = {};
@@ -67,7 +69,9 @@ else {
     // A page left open overnight: when the day has changed, every view is stale and the visible one reloads.
     let lastDay = today();
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden || today() === lastDay) return;
+      if (document.hidden) return;
+      store.forget();
+      if (today() === lastDay) return;
       lastDay = today();
       ctx.changed();
       activate(current);
