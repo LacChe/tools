@@ -257,10 +257,6 @@ $("addForm").addEventListener("submit", (e) => {
   closeAdd();
   add(task);
 });
-$("refresh").addEventListener("click", () => {
-  $("error").textContent = "";
-  load().catch((e) => { $("error").textContent = t("loadFail", { msg: e.message }); });
-});
 function openTemplates() {
   $("templateError").textContent = "";
   closeEditor();
