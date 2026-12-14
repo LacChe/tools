@@ -1,30 +1,50 @@
-/* To-do only; shared pieces are in base.css. */
-.view-toggle { justify-content: center; gap: calc(8px * var(--space-scale)); }
-.view-toggle button { flex: 1 1 0; min-height: var(--control-height); }
-.view-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: var(--weight-bold); }
+/* To-do only; shared pieces are in base.css. Sizes match the Android widget. */
+.card { background: var(--bg); border: var(--border-width) solid var(--border); border-radius: 24px; padding: 8px; }
 
-.tasks, .templates { list-style: none; margin: 0 0 calc(16px * var(--space-scale)); padding: 0; }
-.tasks li, .templates li {
-  display: flex; align-items: center; gap: calc(8px * var(--space-scale));
-  min-height: var(--control-height); padding: calc(6px * var(--space-scale)) 0; border-bottom: var(--border-width) solid var(--border);
+/* Pills: together two thirds of the bar; the shown list's pill is twice as long as the other. */
+.toolbar { display: flex; align-items: center; }
+.pills { display: flex; gap: 4px; width: 66.667%; margin-right: auto; }
+.pills button {
+  flex: 1 1 0; display: flex; align-items: center; min-width: 0; height: 36px; min-height: 0; padding: 0; border: 0;
+  transition: flex-grow .25s ease;
 }
+.pills button[aria-pressed="true"] { flex-grow: 2; }
+.pills button::before { content: ""; width: 100%; height: 20px; border-radius: 10px; background: var(--accent-2); transition: background-color .25s ease; }
+.pills button[aria-pressed="true"]::before { background: var(--accent); }
+.toolbar .icon { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; flex-shrink: 0; }
+.toolbar .icon[hidden] { display: none; }
+.toolbar svg { width: 22px; height: 22px; fill: var(--muted); }
+.toolbar .plus svg { fill: var(--accent); }
+
+.tasks, .templates { list-style: none; margin: 0; padding: 0; }
+.tasks li { display: flex; align-items: center; min-height: 44px; }
 .tasks li.dragging { background: var(--surface-hover); }
-/* touch-action stops the page scrolling while the handle is dragged. */
-.handle { color: var(--muted); cursor: grab; touch-action: none; user-select: none; padding: calc(10px * var(--space-scale)) calc(6px * var(--space-scale)); }
-.tasks .bubble {
-  width: 24px; height: 24px; min-height: 0; flex-shrink: 0; padding: 0; border-radius: 50%;
-  border: var(--border-width-strong) solid var(--muted); background: transparent;
-}
-.tasks .bubble[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
-.tasks .title {
-  flex: 1; min-width: 0; text-align: left; font-family: var(--font); font-size: calc(16px * var(--text-scale));
-  overflow-wrap: anywhere;
-}
-.tasks button.title { background: transparent; border: 0; color: var(--text); padding: calc(10px * var(--space-scale)) 0; }
+.tasks button { background: transparent; border: 0; min-height: 0; }
+/* The bubble: a 26px circle in a 52 by 44 tap area. */
+.tasks .bubble { display: flex; align-items: center; justify-content: center; width: 52px; height: 44px; padding: 0; flex-shrink: 0; }
+.tasks .bubble::before { content: ""; box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); }
+.tasks .bubble[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+.tasks .title { flex: 1; min-width: 0; text-align: left; font-family: var(--font); font-size: 16px; padding: 10px 0; overflow-wrap: anywhere; }
+.tasks button.title { color: var(--text); }
 .tasks .done .title { color: var(--muted); text-decoration: line-through; }
-.tasks .remove { background: transparent; border: 0; color: var(--muted); width: var(--control-height); font-size: calc(20px * var(--text-scale)); }
-.add { display: flex; gap: calc(8px * var(--space-scale)); }
-.add input { flex: 1; min-width: 0; }
+.tasks .remove { color: var(--muted); width: 44px; font-size: 22px; padding: 0; }
+/* touch-action stops the page scrolling while the handle is dragged. */
+.handle { color: var(--muted); cursor: grab; touch-action: none; user-select: none; padding: 10px 8px; }
+.empty { color: var(--muted); font-size: 14px; margin: 0; padding: 12px; }
+.card .error:empty { display: none; }
+.card .error { padding: 4px; margin: 0; }
+
+/* Panels rise from the bottom, like the widget's boxes. */
+.overlay.sheet { align-items: flex-end; }
+.add { display: flex; gap: 8px; }
+.add input {
+  flex: 1; min-width: 0; height: var(--control-height); background: transparent; color: var(--text); border: 0;
+  border-bottom: var(--border-width) solid var(--border); font-family: var(--font); font-size: 16px;
+}
+.add button { border: 0; color: var(--accent); }
+
+.templates { margin-bottom: 16px; }
+.templates li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: var(--border-width) solid var(--border); }
 .templates li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #templateForm[hidden], #templateList[hidden] { display: none; }
 #templateForm textarea { resize: vertical; font-family: var(--font); }
@@ -32,13 +52,6 @@
   background: var(--surface); color: var(--text); border: var(--border-width) solid var(--border); border-radius: var(--radius-sm);
   padding: calc(10px * var(--space-scale)); font-size: calc(16px * var(--text-scale));
 }
-.add input {
-  background: var(--surface); color: var(--text); border: var(--border-width) solid var(--border); border-radius: var(--radius-sm);
-  padding: 0 calc(12px * var(--space-scale)); font-family: var(--font); font-size: calc(16px * var(--text-scale));
-}
-.empty { color: var(--muted); text-align: center; margin: 0; padding: calc(16px * var(--space-scale)) 0 calc(32px * var(--space-scale)); }
-.add button { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: var(--weight-bold); }
-#openTemplates { width: 100%; margin-top: calc(12px * var(--space-scale)); }
-#openTemplates[hidden] { display: none; }
 .panel-header { align-items: center; margin-bottom: calc(12px * var(--space-scale)); }
 #newTemplate { width: 100%; }
+.add input:focus { outline: none; border-bottom-color: var(--accent); }

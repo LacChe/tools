@@ -109,7 +109,7 @@ function taskRow(task) {
   const handle = el("span", { className: "handle", textContent: "≡", title: t("drag") });
   const bubble = el("button", { type: "button", className: "bubble", ariaLabel: t("toggle"), ariaPressed: String(view.filled) });
   const title = el("button", { type: "button", className: "title", textContent: task.title });
-  const row = el("li", { className: view.dimmed ? "done" : "" }, handle, bubble, title);
+  const row = el("li", { className: view.dimmed ? "done" : "" }, bubble, title);
   row.dataset.id = task.id;
   bubble.addEventListener("click", () => update(task, { done: !task.done }));
   title.addEventListener("click", () => editTitle(task, title));
@@ -119,6 +119,7 @@ function taskRow(task) {
     del.addEventListener("click", () => remove(task));
     row.append(del);
   }
+  row.append(handle);
   return row;
 }
 
@@ -216,7 +217,7 @@ async function saveEditor(action) {
 // The widget cannot read theme.css or this browser's language, so save both for it.
 async function syncWidget() {
   const style = getComputedStyle(document.documentElement);
-  const colors = Object.fromEntries(["bg", "surface", "text", "muted", "accent"]
+  const colors = Object.fromEntries(["bg", "surface", "text", "muted", "accent", "accent-2"]
     .map((name) => [name, style.getPropertyValue(`--${name}`).trim()]));
   const { data } = await sb.auth.getSession();
   await sb.from("todo_widget").upsert({ user_id: data.session.user.id, lang: getLang(), colors });
@@ -241,12 +242,24 @@ else {
 }
 
 for (const name of ["short", "long"]) $(`tab_${name}`).addEventListener("click", () => { list = name; render(); });
+// The box above the keyboard: one task, then it closes.
+const closeAdd = () => { $("addOverlay").classList.remove("open"); $("addText").blur(); };
+$("openAdd").addEventListener("click", () => {
+  $("addText").value = "";
+  $("addOverlay").classList.add("open");
+  $("addText").focus();
+});
+$("addOverlay").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeAdd(); });
 $("addForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const task = newTask(list, $("addText").value);
   if (!task) return;
-  $("addText").value = "";
+  closeAdd();
   add(task);
+});
+$("refresh").addEventListener("click", () => {
+  $("error").textContent = "";
+  load().catch((e) => { $("error").textContent = t("loadFail", { msg: e.message }); });
 });
 function openTemplates() {
   $("templateError").textContent = "";
