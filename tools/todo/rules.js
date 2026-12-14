@@ -20,3 +20,9 @@ export function moveId(ids, id, to) {
   next.splice(to, 0, id);
   return next;
 }
+
+// A sideways swipe moves toward that list: Short-term is on the left, Long-term on the right.
+export function swipeList(list, dx, dy) {
+  if (Math.abs(dx) < 50 || Math.abs(dx) < 2 * Math.abs(dy)) return list;
+  return dx < 0 ? "long" : "short";
+}

@@ -57,3 +57,5 @@
 .add input:focus { outline: none; border-bottom-color: var(--accent); }
 /* No light blue flash when a button is tapped. */
 html { -webkit-tap-highlight-color: transparent; }
+/* Sideways movement is ours (swipe between lists); up and down still scrolls. The height leaves room to swipe on a short list. */
+#app { touch-action: pan-y; min-height: 100vh; }
