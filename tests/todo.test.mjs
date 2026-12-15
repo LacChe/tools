@@ -44,3 +44,12 @@ test("S3 a short or mostly vertical movement changes nothing", () => {
   assert.equal(swipeList("short", -30, 0), "short");
   assert.equal(swipeList("short", -80, 120), "short");
 });
+
+import { positionFor } from "../tools/todo/rules.js";
+test("R1 a moved task gets a position between its new neighbours, so nothing else changes", () => {
+  const rows = [task(1, { position: 1 }), task(2, { position: 2 }), task(3, { position: 3 })];
+  assert.equal(positionFor(rows, 3, 1), 1.5); // dropped between 1 and 2
+  assert.equal(positionFor(rows, 3, 0), 0); // to the top: one before the first
+  assert.equal(positionFor(rows, 1, 2), 4); // to the bottom: one after the last
+  assert.equal(positionFor([task(1)], 1, 0), 1); // alone
+});

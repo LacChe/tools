@@ -4,7 +4,7 @@ import { openData, rows as check } from "../../shared/data.js?v=3";
 import { overlay } from "../../shared/outbox.js?v=1";
 import { twoTap } from "../../shared/two-tap.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=2";
-import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, moveId, swipeList } from "./rules.js?v=2";
+import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, positionFor, swipeList } from "./rules.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -34,10 +34,7 @@ function withChanges(data, changes) {
   let { tasks, templates } = data;
   for (const c of changes) {
     if (c.app !== "todo") continue;
-    if (c.fn === "todo_reorder_by_client") {
-      const order = c.args.p_client_ids;
-      tasks = tasks.map((x) => (order.includes(x.client_id) ? { ...x, position: order.indexOf(x.client_id) + 1 } : x));
-    } else if (c.fn === "todo_apply_template_once") {
+    if (c.fn === "todo_apply_template_once") {
       const added = c.args.p_task_ids.map((client_id, i) => ({ client_id, list: "short", title: c.titles[i], done: false, position: i + 1 }));
       tasks = [...tasks.filter((x) => x.list !== "short"), ...added];
     } else {
@@ -67,7 +64,8 @@ function add(fields) {
     makes: client_id, label: `${t("title")} · ${fields.title}`,
   });
 }
-const reorder = (ids) => change({ op: "rpc", fn: "todo_reorder_by_client", args: { p_client_ids: ids }, label: `${t("title")} · ${t("drag")}` });
+// Only the moved task is saved, with a position between its new neighbours.
+const reorder = (task, to) => update(task, { position: positionFor(listTasks(tasks, task.list), task.client_id, to) });
 function applyTemplate(template) {
   const ids = template.tasks.map(() => crypto.randomUUID());
   change({
@@ -146,8 +144,7 @@ function drag(start, row) {
     row.classList.remove("dragging");
     busy = false;
     const id = row.dataset.id;
-    const order = moveId(ids(), id, ids().indexOf(id));
-    if (order.join() !== before) reorder(order);
+    if (ids().join() !== before) reorder(tasks.find((x) => x.client_id === id), ids().indexOf(id));
     else render();
   };
   addEventListener("pointermove", move);
