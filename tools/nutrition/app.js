@@ -1,32 +1,35 @@
 // Boot and wiring only: auth, access check, tabs. No data logic and no DOM beyond the shell.
 import { sb, requireAuth } from "../../auth.js";
+import { openData } from "../../shared/data.js?v=1";
 import { t, applyStatic } from "./i18n.js?v=9";
-import { createStore } from "./store.js?v=7";
+import { createStore } from "./store.js?v=8";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=3";
-import { mount as mountDay } from "./day.js?v=6";
-import { mount as mountTrends } from "./trends.js?v=6";
+import { mount as mountDay } from "./day.js?v=7";
+import { mount as mountTrends } from "./trends.js?v=7";
 import { today } from "../../shared/dates.js";
 
 applyStatic();
-await requireAuth();
+const { cache, hasAccess } = openData(await requireAuth());
 const status = document.getElementById("status");
 
-const store = createStore(sb);
-const goals = store.goals().then(() => null, (e) => e); // proves the tables are readable; runs beside the access check
-const { data, error } = await sb.from("hub_app_access").select("app_id").eq("app_id", "nutrition");
-if (error) status.textContent = t("loadFail", { msg: error.message });
-else if (!data.length) status.textContent = t("noAccess");
-else {
+// After a save, every copy of the data on this device is out of date.
+const store = createStore(sb, () => cache.drop("nutrition.data."));
+store.goals().catch(() => {}); // fetched beside the access check; the views report their own errors
+let allowed = false;
+try {
+  allowed = await hasAccess("nutrition");
+  if (!allowed) status.textContent = t("noAccess");
+} catch (e) {
+  status.textContent = t("loadFail", { msg: e.message });
+}
+if (allowed) {
   try {
-    const failed = await goals;
-    if (failed) throw failed;
-
     // Views get this context. changed() marks every view stale; a stale view is refreshed the next time it is shown.
     const views = {};
     const stale = new Set();
     const dayNav = document.getElementById("dayNav");
-    const ctx = { store, t, prefs, today, dayNav, openDay: (date) => openDay(date), changed: () => { for (const v of Object.keys(views)) stale.add(v); } };
+    const ctx = { store, cache, t, prefs, today, dayNav, openDay: (date) => openDay(date), changed: () => { for (const v of Object.keys(views)) stale.add(v); } };
     views.day = mountDay(document.getElementById("dayView"), ctx);
     views.trends = mountTrends(document.getElementById("trendsView"), ctx);
     const settings = mountSettings(document.getElementById("settingsBody"), ctx);

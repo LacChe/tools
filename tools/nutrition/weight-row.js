@@ -1,10 +1,10 @@
 // The Day page's weight input and note for one date. Each change saves; clearing the weight deletes the record.
 import { displayWeight, toKg } from "./units.js?v=3";
-import { el } from "./fields.js?v=4";
+import { el } from "./fields.js?v=5";
 import { parseNum } from "../../shared/numbers.js";
 
 export function mountWeightRow(root, ctx) {
-  const { store, t, prefs } = ctx;
+  const { store, cache, t, prefs } = ctx;
   let date = null, record = null; // the date the fields belong to, and its saved weight if any
   let queue = Promise.resolve(); // writes run one at a time, in the order they were made
 
@@ -79,11 +79,12 @@ export function mountWeightRow(root, ctx) {
       unit.textContent = t(prefs.getSystem() === "us" ? "unit_lb" : "unit_kg");
       try {
         await queue;
-        const [row] = await store.weights(day, day);
-        if (date !== day) return;
-        // Leave a field alone while someone is typing in it.
-        if (!root.contains(document.activeElement)) { record = row ?? null; fill(); }
-        value.disabled = note.disabled = false;
+        await cache.cached(`nutrition.data.weight.${day}`, () => store.weights(day, day), ([row]) => {
+          if (date !== day) return;
+          // Leave a field alone while someone is typing in it.
+          if (!root.contains(document.activeElement)) { record = row ?? null; fill(); }
+          value.disabled = note.disabled = false;
+        });
       } catch (e) {
         if (date === day) error.textContent = e.message;
       }
