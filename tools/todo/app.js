@@ -1,5 +1,6 @@
 // To-do: reads and writes Supabase and draws the page. The rules are in rules.js.
 import { sb, requireAuth } from "../../auth.js";
+import { openData, rows as check } from "../../shared/data.js?v=1";
 import { twoTap } from "../../shared/two-tap.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=1";
 import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, moveId, swipeList } from "./rules.js?v=2";
@@ -10,7 +11,6 @@ const el = (tag, props = {}, ...children) => {
   node.append(...children);
   return node;
 };
-const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 let tasks = [];
 let templates = [];
@@ -24,18 +24,24 @@ let pending = 0;
 let changes = 0;
 let tempId = 0; // tasks the server has not numbered yet have ids below 0
 
-async function load() {
-  const at = changes;
+// The tasks and templates are kept on this device too, so they show before the server answers.
+const COPY = "todo.data";
+let drawn = false;
+async function fetchData() {
   const [a, b] = await Promise.all([
-    sb.from("todo_tasks").select("id, list, title, done, position"),
+    sb.from("todo_tasks").select("id, list, title, done, position").order("id"),
     sb.from("todo_templates").select("id, name, tasks").order("name"),
   ]);
-  const rows = check(a);
-  const found = check(b);
-  if (pending || at !== changes) return; // older than what is on screen
-  tasks = rows;
-  templates = found;
-  render();
+  return { tasks: check(a), templates: check(b) };
+}
+async function load() {
+  const at = changes;
+  await cache.cached(COPY, fetchData, (data) => {
+    if (pending || at !== changes) return; // older than what is on screen
+    ({ tasks, templates } = data);
+    drawn = true;
+    render();
+  });
 }
 
 // Shows the change now, then saves it. If saving fails, the page goes back to what the server has.
@@ -43,6 +49,7 @@ function change(apply, save) {
   $("error").textContent = "";
   apply();
   render();
+  cache.drop(COPY); // the next load after the save stores a new one
   pending++;
   changes++;
   queue = queue.then(async () => {
@@ -54,10 +61,10 @@ function change(apply, save) {
   });
 }
 const update = (task, fields) => change(
-  () => Object.assign(task, fields),
+  () => Object.assign(tasks.find((x) => x.id === task.id) ?? task, fields),
   async () => check(await sb.from("todo_tasks").update(fields).eq("id", task.id)));
 const remove = (task) => change(
-  () => { tasks = tasks.filter((x) => x !== task); },
+  () => { tasks = tasks.filter((x) => x.id !== task.id); },
   async () => check(await sb.from("todo_tasks").delete().eq("id", task.id)));
 function add(fields) {
   const task = { ...fields, id: --tempId, done: false, position: Date.now() / 1000 };
@@ -87,6 +94,7 @@ async function write(action) {
   $("templateError").textContent = "";
   try {
     check(await action());
+    cache.drop(COPY);
     await load();
     return true;
   } catch (e) {
@@ -229,21 +237,24 @@ async function syncWidget() {
 
 // Start -------------------------------------------------------------------------------------------
 applyStatic();
-await requireAuth();
+const { cache, hasAccess } = openData(await requireAuth());
 
-// Data loads alongside the access check: row-level security protects it either way.
+// Data loads alongside the access check: row-level security protects it either way. With a copy on this device the
+// page shows without waiting for either.
 const loading = load().then(() => null, (e) => e);
-const access = await sb.from("hub_app_access").select("app_id").eq("app_id", "todo");
-if (access.error) $("status").textContent = t("loadFail", { msg: access.error.message });
-else if (!access.data.length) $("status").textContent = t("noAccess");
-else {
-  const failed = await loading;
-  if (failed) $("status").textContent = t("loadFail", { msg: failed.message });
+try {
+  if (!await hasAccess("todo")) $("status").textContent = t("noAccess");
   else {
-    $("status").hidden = true;
-    $("app").hidden = false;
-    syncWidget().catch(() => {});
+    const failed = drawn ? null : await loading;
+    if (failed) $("status").textContent = t("loadFail", { msg: failed.message });
+    else {
+      $("status").hidden = true;
+      $("app").hidden = false;
+      syncWidget().catch(() => {});
+    }
   }
+} catch (e) {
+  $("status").textContent = t("loadFail", { msg: e.message });
 }
 
 for (const name of ["short", "long"]) $(`tab_${name}`).addEventListener("click", () => { list = name; render(); });
