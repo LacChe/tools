@@ -71,6 +71,20 @@ const lastSession = (exId, date) => {
   return request;
 };
 
+// The day's session with its sets, or null.
+const dayName = (date) => `exercise.data.day.${date}`;
+const fetchDay = async (date) => {
+  const { data, error } = await sb.from("exercise_sessions").select("*, exercise_sets(*)").eq("entry_date", date).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+};
+// After the server saved a change to the day on screen, keep it on the device. A save that finishes after you moved
+// to another day only drops that day's copy.
+const remember = (date) => {
+  if (date !== cur.date) return state.cache.drop(dayName(date));
+  state.cache.put(dayName(date), cur.session ? { ...cur.session, exercise_sets: cur.sets } : null);
+};
+
 const load = async (date) => {
   date = clampToToday(date, today()); // no logging in the future
   const seq = ++loadSeq;
@@ -83,15 +97,20 @@ const load = async (date) => {
   setHash(date);
   showError("");
   $("logRetry").hidden = true;
-  const day = await sb.from("exercise_sessions").select("*, exercise_sets(*)").eq("entry_date", date).maybeSingle();
-  if (seq !== loadSeq) return;
-  if (day.error) return failLoad(day.error.message);
-  const { exercise_sets: found = [], ...session } = day.data ?? {};
-  const sets = found.sort((a, b) => a.position - b.position);
-  cur = { date, session: day.data ? session : null, sets, drafts: [] };
-  render();
-  fillLastTimes(seq);
-  buildDrafts();
+  try {
+    // A day seen before shows from the device first.
+    await state.cache.cached(dayName(date), () => fetchDay(date), (row) => {
+      if (seq !== loadSeq) return;
+      const { exercise_sets: found = [], ...session } = row ?? {};
+      const sets = [...found].sort((a, b) => a.position - b.position);
+      cur = { date, session: row ? session : null, sets, drafts: [] };
+      render();
+      fillLastTimes(seq);
+      buildDrafts();
+    });
+  } catch (e) {
+    if (seq === loadSeq) failLoad(e.message);
+  }
 };
 
 const failLoad = (msg) => {
@@ -170,13 +189,15 @@ const fillLastTimes = async (seq) => {
 // Session fields (body weight, notes) --------------------------------------------------------------
 const saveSession = async () => {
   if (!cur.session) return;
+  const date = cur.date;
   const raw = parseNum($("sBody").value);
   if (Number.isNaN(raw)) return showError(t("badNumber", { metric: t("bodyweight") }));
   showError("");
   const payload = { bodyweight: raw == null ? null : fromDisplayWeight(raw), notes: $("sNotes").value.trim() || null };
   const { data, error } = await sb.from("exercise_sessions").update(payload).eq("id", cur.session.id).select().single();
   if (error) return showError(t("logFail", { msg: error.message }));
-  cur.session = data;
+  if (date === cur.date) cur.session = data;
+  remember(date);
 };
 $("sBody").addEventListener("change", saveSession);
 $("sNotes").addEventListener("change", saveSession);
@@ -316,6 +337,7 @@ $("setForm").addEventListener("submit", async (ev) => {
   const { values, error } = readForm();
   if (error) { $("setError").textContent = error; return; }
   $("setSave").disabled = true;
+  const date = cur.date;
   const res = sf.mode === "add"
     ? await addSetRpc(sf.date, sf.ex.id, values)
     : await sb.from("exercise_sets").update(values).eq("id", sf.set.id).select().single();
@@ -325,7 +347,8 @@ $("setForm").addEventListener("submit", async (ev) => {
   if (sf.mode === "add") cur.sets.push(res.data);
   else cur.sets = cur.sets.map((s) => (s.id === res.data.id ? res.data : s));
   if (!cur.session) await refreshSession();
-  bumpCaches(cur.date);
+  remember(date);
+  bumpCaches(date);
   close("setOverlay");
   render();
   fillLastTimes(loadSeq);
@@ -338,6 +361,7 @@ $("setDelete").addEventListener("click", async () => {
   if (!sf || sf.mode !== "edit") return;
   if (!del.tap()) return;
   $("setDelete").disabled = true;
+  const date = cur.date;
   const { error } = await sb.from("exercise_sets").delete().eq("id", sf.set.id);
   if (error) { $("setDelete").disabled = false; $("setError").textContent = t("logFail", { msg: error.message }); return; }
   cur.sets = cur.sets.filter((s) => s.id !== sf.set.id);
@@ -346,7 +370,8 @@ $("setDelete").addEventListener("click", async () => {
     if (!r.error) cur.session = null;
   }
   $("setDelete").disabled = false;
-  bumpCaches(cur.date);
+  remember(date);
+  bumpCaches(date);
   close("setOverlay");
   render();
   buildDrafts();
@@ -423,11 +448,14 @@ const renderDrafts = () => {
       tick.addEventListener("click", async () => {
         if (!ok) return openSetForm({ mode: "add", exId: g.exId, fill: v }); // needs values first
         tick.disabled = true;
-        const res = await addSetRpc(cur.date, g.exId, v);
+        const date = cur.date;
+        const res = await addSetRpc(date, g.exId, v);
         if (res.error) { tick.disabled = false; return showError(t("logFail", { msg: res.error.message })); }
+        bumpCaches(date);
+        if (date !== cur.date) return remember(date);
         cur.sets.push(res.data);
         if (!cur.session) await refreshSession();
-        bumpCaches(cur.date);
+        remember(date);
         render();
         fillLastTimes(loadSeq);
         buildDrafts();
@@ -466,11 +494,14 @@ $("logStart").addEventListener("click", () => { renderRoutinePick(); open("rtPic
 // Upsert today's session with the routine (user_id is explicit so the insert path matches the unique key).
 const startRoutine = async (routine) => {
   showError("");
+  const date = cur.date;
   const { data, error } = await sb.from("exercise_sessions")
     .upsert({ user_id: state.userId, entry_date: cur.date, routine_id: routine.id }, { onConflict: "user_id,entry_date" })
     .select().single();
   if (error) return showError(t("logFail", { msg: error.message }));
+  if (date !== cur.date) return state.cache.drop(dayName(date));
   cur.session = data;
+  remember(date);
   render();
   buildDrafts();
 };

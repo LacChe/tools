@@ -1,10 +1,12 @@
 import { sb, requireAuth } from "../../auth.js";
+import { openData } from "../../shared/data.js?v=1";
 import { t, applyStatic } from "./i18n.js";
 import { state } from "./state.js";
 import { units, saveUnits } from "./common.js";
 
 applyStatic();
 const session = await requireAuth();
+const { cache, hasAccess } = openData(session);
 const $ = (id) => document.getElementById(id);
 const status = $("status");
 
@@ -19,34 +21,59 @@ const fail = (msg) => {
   throw new Error("load failed");
 };
 
-// Shared state: later steps import these from here.
-const [cat, prof, cata, rout] = await Promise.all([
-  sb.from("exercise_categories").select("*").order("sort_order"),
-  sb.from("hub_profiles").select("display_name").eq("user_id", session.user.id).maybeSingle(),
-  sb.from("exercise_catalog").select("*, creator:hub_profiles!created_by(display_name)"),
-  sb.from("exercise_routines").select("*, creator:hub_profiles!created_by(display_name)"),
-]);
-if (cat.error) fail(cat.error.message);
-if (cata.error) fail(cata.error.message);
-if (rout.error) fail(rout.error.message);
-if (!cat.data.length) { // RLS returns nothing without access to this app
-  status.textContent = t("noAccess");
-  throw new Error("no access");
-}
+// Shared state: later steps import these from here. It is kept on this device too, so it shows before the server answers.
+const SETUP = "exercise.data.setup";
+const fetchSetup = async () => {
+  const [cat, prof, cata, rout] = await Promise.all([
+    sb.from("exercise_categories").select("*").order("sort_order"),
+    sb.from("hub_profiles").select("display_name").eq("user_id", session.user.id).maybeSingle(),
+    sb.from("exercise_catalog").select("*, creator:hub_profiles!created_by(display_name)").order("id"),
+    sb.from("exercise_routines").select("*, creator:hub_profiles!created_by(display_name)").order("id"),
+  ]);
+  for (const r of [cat, cata, rout]) if (r.error) throw new Error(r.error.message);
+  // A missing profile row is tolerated.
+  return { categories: cat.data, profile: prof.error ? null : prof.data, catalog: cata.data, routines: rout.data };
+};
+const redraw = () => {
+  document.dispatchEvent(new Event("exercise:catalog"));
+  document.dispatchEvent(new Event("exercise:routines"));
+};
 state.userId = session.user.id;
-state.categories = cat.data;
-state.profile = prof.error ? null : prof.data; // tolerate a missing profile row
-state.catalog = cata.data;
-state.routines = rout.data;
+state.cache = cache;
+let drawn = false, started = false;
+const loading = cache.cached(SETUP, fetchSetup, (data) => {
+  Object.assign(state, data);
+  drawn = true;
+  if (started) redraw(); // the views were built from the device copy
+}).then(() => null, (e) => e);
+try {
+  if (!await hasAccess("exercise")) {
+    status.textContent = t("noAccess");
+    throw new Error("no access");
+  }
+} catch (e) {
+  if (e.message === "no access") throw e;
+  fail(e.message);
+}
+const failed = drawn ? null : await loading;
+if (failed) fail(failed.message);
 
 status.remove();
 $("app").hidden = false;
 
+started = true;
 await import("./library.js"); // these register their listeners; they need state to be filled first
 await import("./routines.js");
-await import("./log.js?v=2");
+await import("./log.js?v=3");
 await import("./history.js?v=2");
 await import("./progress.js");
+
+// A change to the shared lists (made here, after the server saved it) is kept on the device too.
+for (const event of ["exercise:catalog", "exercise:routines"]) {
+  document.addEventListener(event, () => cache.put(SETUP, {
+    categories: state.categories, profile: state.profile, catalog: state.catalog, routines: state.routines,
+  }));
+}
 
 // Tabs: all views live in this page; the current one is kept in the URL hash.
 const VIEWS = ["log", "history", "progress", "library"];

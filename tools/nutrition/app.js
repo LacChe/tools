@@ -2,10 +2,10 @@
 import { sb, requireAuth } from "../../auth.js";
 import { openData } from "../../shared/data.js?v=1";
 import { t, applyStatic } from "./i18n.js?v=9";
-import { createStore } from "./store.js?v=8";
+import { createStore } from "./store.js?v=9";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=3";
-import { mount as mountDay } from "./day.js?v=7";
+import { mount as mountDay } from "./day.js?v=8";
 import { mount as mountTrends } from "./trends.js?v=7";
 import { today } from "../../shared/dates.js";
 

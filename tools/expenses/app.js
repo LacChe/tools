@@ -1,11 +1,12 @@
 import { sb, requireAuth } from "../../auth.js";
+import { openData } from "../../shared/data.js?v=1";
 import { today } from "../../shared/dates.js";
 import { fmt, money, catColor } from "./common.js";
 import { t, applyStatic, catName, curName } from "./i18n.js";
 import { parseAmount, pickCurrency, groupByDay, daySums, isFutureDate, isZero } from "./logic.js?v=2";
 
 applyStatic();
-await requireAuth();
+const { cache, hasAccess } = openData(await requireAuth());
 const $ = (id) => document.getElementById(id);
 const status = $("status");
 
@@ -26,34 +27,55 @@ const fetchEntries = (bound) => {
   return q;
 };
 // Keeps only whole days: when a page is full, its last day may be cut off, so drop it and fetch it next time.
-const take = (data) => {
-  if (data.length < PAGE) { hasMore = false; return data; }
+const pageOf = (data) => {
+  if (data.length < PAGE) return { entries: data, before: null, hasMore: false };
   const lastDate = data[data.length - 1].entry_date;
   const kept = data.filter((r) => r.entry_date > lastDate);
-  if (!kept.length) { before = lastDate; return data; } // one day filled a whole page (not expected)
-  before = kept[kept.length - 1].entry_date;
-  return kept;
+  if (!kept.length) return { entries: data, before: lastDate, hasMore: true }; // one day filled a whole page (not expected)
+  return { entries: kept, before: kept[kept.length - 1].entry_date, hasMore: true };
 };
 
-const [cat, cur, set, ent] = await Promise.all([
-  sb.from("expenses_categories").select("*").order("sort_order"),
-  sb.from("expenses_currencies").select("*").order("sort_order"),
-  sb.from("expenses_settings").select("default_currency").maybeSingle(),
-  fetchEntries(null),
-]);
-for (const r of [cat, cur, set, ent]) if (r.error) fail(r.error.message);
-if (!cat.data.length) {
-  status.textContent = t("noAccess");
-  throw new Error("no access");
-}
+// The lists and the newest page are kept on this device too, so they show before the server answers.
+const COPY = "expenses.data.start";
+const fetchStart = async () => {
+  const [cat, cur, set, ent] = await Promise.all([
+    sb.from("expenses_categories").select("*").order("sort_order"),
+    sb.from("expenses_currencies").select("*").order("sort_order"),
+    sb.from("expenses_settings").select("default_currency").maybeSingle(),
+    fetchEntries(null),
+  ]);
+  for (const r of [cat, cur, set, ent]) if (r.error) throw new Error(r.error.message);
+  return { categories: cat.data, currencies: cur.data, currency: set.data?.default_currency ?? null, ...pageOf(ent.data) };
+};
 
-const categories = cat.data;
-const currencies = cur.data;
-const catBySlug = new Map(categories.map((c) => [c.slug, c]));
+let categories = [], currencies = [], catBySlug = new Map(), catOrder = new Map();
+let entries = [], defaultCurrency = null;
 const lab = (slug) => (catBySlug.has(slug) ? catName(catBySlug.get(slug)) : slug);
-const catOrder = new Map(categories.map((c) => [c.slug, c.sort_order]));
-let entries = take(ent.data);
-let defaultCurrency = pickCurrency(set.data?.default_currency, currencies);
+const use = (data) => {
+  ({ categories, currencies, entries, before, hasMore } = data);
+  catBySlug = new Map(categories.map((c) => [c.slug, c]));
+  catOrder = new Map(categories.map((c) => [c.slug, c.sort_order]));
+};
+// After the server saved a change, keep what is on screen (at most one page of it).
+const remember = () => cache.put(COPY, {
+  categories, currencies, currency: defaultCurrency,
+  ...(entries.length > PAGE ? pageOf(entries.slice(0, PAGE)) : { entries, before, hasMore }),
+});
+
+let onData = use; // replaced below, once the page can draw
+let drawn = false;
+const loadingStart = cache.cached(COPY, fetchStart, (data) => { drawn = true; onData(data); }).then(() => null, (e) => e);
+try {
+  if (!await hasAccess("expenses")) {
+    status.textContent = t("noAccess");
+    throw new Error("no access");
+  }
+} catch (e) {
+  if (e.message === "no access") throw e;
+  fail(e.message);
+}
+const failed = drawn ? null : await loadingStart;
+if (failed) fail(failed.message);
 
 status.remove();
 $("app").hidden = false;
@@ -94,11 +116,8 @@ const fillSelects = () => {
   fill($("sCurrency"), currencies, "code", (c) => `${c.code} – ${curName(c)}`);
   ["fCategory", "fCurrency", "sCurrency"].forEach((id, i) => { $(id).value = keep[i]; });
 };
-fillSelects();
 $("fDate").value = today();
 $("fDate").max = today();
-$("fCurrency").value = defaultCurrency;
-
 // List ------------------------------------------------------------------
 const render = () => {
   const list = $("list");
@@ -199,7 +218,10 @@ const loadMore = async () => {
     return;
   }
   const seen = new Set(entries.map((e) => e.id));
-  entries = entries.concat(take(data).filter((r) => !seen.has(r.id)));
+  const page = pageOf(data);
+  before = page.before ?? before;
+  hasMore = page.hasMore;
+  entries = entries.concat(page.entries.filter((r) => !seen.has(r.id)));
   render();
   updateEnd();
   recheck();
@@ -207,11 +229,9 @@ const loadMore = async () => {
 
 // Start over from the newest page (fallback when a save returns something unexpected).
 const resetAndLoad = async () => {
-  before = null;
-  hasMore = true;
   const { data, error } = await fetchEntries(null);
   if (error) { $("formError").textContent = error.message; return; }
-  entries = take(data);
+  ({ entries, before, hasMore } = pageOf(data));
   render();
   updateEnd();
   recheck();
@@ -228,9 +248,19 @@ const applyUpsert = (row) => {
   updateEnd();
 };
 
-render();
-updateEnd();
-io.observe(listEnd);
+// Draws the saved copy, and again when the server's answer differs.
+onData = (data) => {
+  const picked = $("fCurrency").value;
+  const unchanged = !picked || picked === defaultCurrency;
+  use(data);
+  defaultCurrency = pickCurrency(data.currency, currencies);
+  fillSelects();
+  if (unchanged) $("fCurrency").value = defaultCurrency;
+  render();
+  updateEnd();
+  recheck();
+};
+if (drawn) onData(cache.read(COPY) ?? { categories, currencies, entries, before, hasMore, currency: defaultCurrency });
 
 // Overlays --------------------------------------------------------------
 const open = (o) => o.classList.add("open");
@@ -274,6 +304,7 @@ $("addForm").addEventListener("submit", async (e) => {
     render();
     updateEnd();
   } else await applyUpsert(row);
+  remember();
   changed();
 });
 
@@ -310,6 +341,9 @@ $("editForm").addEventListener("submit", async (ev) => {
   closeAll();
   if (a.value === 0) entries = entries.filter((x) => x.id !== editing.id);
   editing.amount = a.value;
+  const shown = entries.find((x) => x.id === editing.id); // a refresh may have replaced the list
+  if (shown) shown.amount = a.value;
+  remember();
   render();
   updateEnd();
   changed();
@@ -327,6 +361,7 @@ $("deleteBtn").addEventListener("click", async () => {
   if (error) { $("editError").textContent = error.message; return; }
   closeAll();
   entries = entries.filter((x) => x.id !== editing.id);
+  remember();
   render();
   updateEnd();
   changed();
@@ -347,6 +382,7 @@ $("settingsForm").addEventListener("submit", async (ev) => {
   if (error) { $("settingsError").textContent = error.message; return; }
   if ($("fCurrency").value === defaultCurrency) $("fCurrency").value = next;
   defaultCurrency = next;
+  remember();
   closeAll();
   const ok = $("formOk");
   ok.textContent = t("defaultSet", { cur: next });
