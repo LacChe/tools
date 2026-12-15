@@ -83,13 +83,11 @@ export function createStore(sb, onSave = () => {}) {
       const row = check(await sb.from("nutrition_body_metrics")
         .upsert({ entry_date, weight_kg, note: note || null }, { onConflict: "user_id,entry_date" })
         .select(WEIGHT).single());
-      onSave();
       return row;
     },
 
     async deleteWeight(entry_date) {
       check(await sb.from("nutrition_body_metrics").delete().eq("entry_date", entry_date));
-      onSave();
     },
 
     // Preset[], most recently used first.

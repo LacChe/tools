@@ -45,6 +45,7 @@ export function mountWeightRow(root, ctx) {
       try {
         if (next) await store.setWeight(day, kg, words);
         else await store.deleteWeight(day);
+        cache.put(`nutrition.data.weight.${day}`, next ? [next] : []);
         ctx.changed();
       } catch (e) {
         if (date !== day) return;

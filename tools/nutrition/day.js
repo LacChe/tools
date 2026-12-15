@@ -4,7 +4,7 @@ import { goalFor } from "./macros.js?v=3";
 import { formatQty } from "./units.js?v=3";
 import { el, guard } from "./fields.js?v=5";
 import { drawSummary } from "./summary.js?v=3";
-import { mountWeightRow } from "./weight-row.js?v=2";
+import { mountWeightRow } from "./weight-row.js?v=3";
 import { createAmountSheet } from "./amount.js?v=3";
 import { createFoods } from "./foods.js?v=2";
 import { createEntrySheet } from "./entry.js?v=2";
@@ -126,6 +126,7 @@ export function mount(root, ctx) {
       await store.setIncomplete(date, partial.checked);
       incomplete = partial.checked;
       ctx.changed();
+      await refresh();
     });
     partial.checked = incomplete; // back to the saved state if the write failed
   });
