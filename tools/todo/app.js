@@ -1,6 +1,6 @@
 // To-do: reads and writes Supabase and draws the page. The rules are in rules.js.
 import { sb, requireAuth } from "../../auth.js";
-import { openData, rows as check } from "../../shared/data.js?v=2";
+import { openData, rows as check } from "../../shared/data.js?v=3";
 import { overlay } from "../../shared/outbox.js?v=1";
 import { twoTap } from "../../shared/two-tap.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=2";

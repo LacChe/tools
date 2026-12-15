@@ -3,8 +3,8 @@
 import { createI18n } from "./i18n.js";
 
 const { t } = createI18n({ strings: {
-  en: { count: "{n} not saved", title: "Not saved", retry: "Try again", discard: "Discard" },
-  zh: { count: "{n} 项未保存", title: "未保存", retry: "重试", discard: "丢弃" },
+  en: { close: "Close", count: "{n} not saved", title: "Not saved", retry: "Try again", discard: "Discard" },
+  zh: { close: "关闭", count: "{n} 项未保存", title: "未保存", retry: "重试", discard: "丢弃" },
 } });
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
@@ -12,6 +12,7 @@ export function showFailed(outbox) {
   const open = el("button", { type: "button", className: "unsaved", hidden: true });
   const list = el("ul", { className: "unsaved-list" });
   const close = el("button", { type: "button", className: "panel-close", textContent: "×", ariaLabel: t("close") });
+  close.dataset.close = "";
   const overlay = el("div", { className: "overlay unsaved-overlay" }, el("div", { className: "panel", role: "dialog" },
     el("div", { className: "panel-header" }, el("h2", { className: "panel-title", textContent: t("title") }), close), list));
   const hide = () => overlay.classList.remove("open");

@@ -1,5 +1,5 @@
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=2";
+import { openData } from "../../shared/data.js?v=3";
 import { today } from "../../shared/dates.js";
 import { fmt, money, catColor } from "./common.js";
 import { t, applyStatic, catName, curName } from "./i18n.js";
