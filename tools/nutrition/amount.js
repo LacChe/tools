@@ -49,8 +49,7 @@ export function createAmountSheet(ctx, { getDate, onAdded }) {
     if (!r) { error.textContent = t("badAmount"); return; }
     guard(t, addBtn, error, async () => {
       await store.addEntry({ entry_date: getDate(), name: preset.name, ...r.fields });
-      // The entry is in. Failing to remember the amount must not invite a second add.
-      await store.touchPreset(preset.id, r.amount).catch(() => {});
+      await store.touchPreset(preset, r.amount);
       dialog.close();
       ctx.changed();
       await onAdded();

@@ -68,7 +68,7 @@ export function mount(root, ctx) {
       ctx.changed();
       await refresh();
     } catch (err) {
-      goalError.textContent = t("saveFail", { msg: err.message });
+      goalError.textContent = err.message;
     } finally {
       saveBtn.disabled = false;
     }
