@@ -26,3 +26,14 @@ export function swipeList(list, dx, dy) {
   if (Math.abs(dx) < 50 || Math.abs(dx) < 2 * Math.abs(dy)) return list;
   return dx < 0 ? "long" : "short";
 }
+
+// The position a task takes when dropped at index `to` of its list: between its new neighbours. rows are the list's
+// tasks in order (client_id and position); only the moved task is saved.
+export function positionFor(rows, id, to) {
+  const others = rows.filter((x) => (x.client_id ?? x.id) !== id);
+  const before = others[to - 1]?.position, after = others[to]?.position;
+  if (before === undefined && after === undefined) return 1;
+  if (before === undefined) return after - 1;
+  if (after === undefined) return before + 1;
+  return (before + after) / 2;
+}
