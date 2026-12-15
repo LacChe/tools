@@ -4,7 +4,7 @@
 // A change is plain data, so any page can send it:
 //   { app, op: "insert" | "update" | "delete" | "upsert", table, values, match, onConflict }
 //   { app, op: "rpc", fn, args }
-// makes: the client_id this change creates. needs: client_ids it refers to. If a create is rejected, the changes
+// makes: the client_ids this change creates. needs: client_ids it refers to. If a create is rejected, the changes
 // that need it fail with it. Every change must be safe to send twice (see CONVENTIONS.md).
 
 const ROOT = "hub.outbox.";
@@ -32,12 +32,12 @@ export function clearOutboxes(storage) {
 
 // Splits changes into those that are `first` or depend on it (through makes / needs), and the rest.
 const family = (changes, first) => {
-  const made = new Set(first.makes ? [first.makes] : []);
+  const made = new Set([first.makes ?? []].flat());
   const group = [], rest = [];
   for (const c of changes) {
     if (c.id !== first.id && !(c.needs ?? []).some((id) => made.has(id))) { rest.push(c); continue; }
     group.push(c);
-    if (c.makes) made.add(c.makes);
+    [c.makes ?? []].flat().forEach((id) => made.add(id));
   }
   return [group, rest];
 };

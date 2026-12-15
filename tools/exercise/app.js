@@ -1,5 +1,5 @@
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=1";
+import { openData } from "../../shared/data.js?v=2";
 import { t, applyStatic } from "./i18n.js";
 import { state } from "./state.js";
 import { units, saveUnits } from "./common.js";
