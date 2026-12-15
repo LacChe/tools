@@ -1,5 +1,6 @@
 // Log tab: record a day's sets. Every set is saved the moment it is added.
 import { sb } from "../../auth.js";
+import { applyDay } from "./day-changes.js?v=1";
 import { state, catalogById } from "./state.js";
 import { t, nameOf, getLang } from "./i18n.js";
 import { pickExercise, resetRecents } from "./picker.js";
@@ -71,19 +72,27 @@ const lastSession = (exId, date) => {
   return request;
 };
 
-// The day's session with its sets, or null.
-const dayName = (date) => `exercise.data.day.${date}`;
+// The day's session with its sets, or null: the server's, with unsent changes made (day-changes.js).
 const fetchDay = async (date) => {
   const { data, error } = await sb.from("exercise_sessions").select("*, exercise_sets(*)").eq("entry_date", date).maybeSingle();
   if (error) throw new Error(error.message);
   return data;
 };
-// After the server saved a change to the day on screen, keep it on the device. A save that finishes after you moved
-// to another day only drops that day's copy.
-const remember = (date) => {
-  if (date !== cur.date) return state.cache.drop(dayName(date));
-  state.cache.put(dayName(date), cur.session ? { ...cur.session, exercise_sets: cur.sets } : null);
-};
+const day = state.live({
+  name: () => `exercise.data.day.${cur.date}`, load: () => fetchDay(cur.date), empty: () => null,
+  apply: (row, changes) => applyDay(row, cur.date, changes),
+  draw: (row) => {
+    const { exercise_sets: sets = [], ...session } = row ?? {};
+    cur = { ...cur, session: row ? session : null, sets };
+    render();
+    fillLastTimes(loadSeq);
+    buildDrafts();
+  },
+});
+// Queues a save about the day on screen. The screen is redrawn before this returns.
+const change = (label, fields) => state.save({ app: "exercise", date: cur.date, label: `${cur.date} · ${label}`, ...fields });
+// What a form changed, so an old copy does not undo a change made on another device.
+const changedFields = (before, after) => Object.fromEntries(Object.entries(after).filter(([k, v]) => (before[k] ?? null) !== (v ?? null)));
 
 const load = async (date) => {
   date = clampToToday(date, today()); // no logging in the future
@@ -98,16 +107,7 @@ const load = async (date) => {
   showError("");
   $("logRetry").hidden = true;
   try {
-    // A day seen before shows from the device first.
-    await state.cache.cached(dayName(date), () => fetchDay(date), (row) => {
-      if (seq !== loadSeq) return;
-      const { exercise_sets: found = [], ...session } = row ?? {};
-      const sets = [...found].sort((a, b) => a.position - b.position);
-      cur = { date, session: row ? session : null, sets, drafts: [] };
-      render();
-      fillLastTimes(seq);
-      buildDrafts();
-    });
+    await day.refresh(); // a day seen before shows from the device first
   } catch (e) {
     if (seq === loadSeq) failLoad(e.message);
   }
@@ -187,17 +187,13 @@ const fillLastTimes = async (seq) => {
 };
 
 // Session fields (body weight, notes) --------------------------------------------------------------
-const saveSession = async () => {
+const saveSession = () => {
   if (!cur.session) return;
-  const date = cur.date;
   const raw = parseNum($("sBody").value);
   if (Number.isNaN(raw)) return showError(t("badNumber", { metric: t("bodyweight") }));
   showError("");
-  const payload = { bodyweight: raw == null ? null : fromDisplayWeight(raw), notes: $("sNotes").value.trim() || null };
-  const { data, error } = await sb.from("exercise_sessions").update(payload).eq("id", cur.session.id).select().single();
-  if (error) return showError(t("logFail", { msg: error.message }));
-  if (date === cur.date) cur.session = data;
-  remember(date);
+  const values = changedFields(cur.session, { bodyweight: raw == null ? null : fromDisplayWeight(raw), notes: $("sNotes").value.trim() || null });
+  if (Object.keys(values).length) change(t("bodyweight"), { op: "update", table: "exercise_sessions", values, match: { entry_date: cur.date } });
 };
 $("sBody").addEventListener("change", saveSession);
 $("sNotes").addEventListener("change", saveSession);
@@ -209,14 +205,17 @@ $("logAdd").addEventListener("click", async () => {
 });
 
 // Saving a new set (shared by the form and by ticking a routine draft) ----------------------------
-const addSetRpc = async (date, exId, v) => {
-  const args = {
-    p_entry_date: date, p_exercise_id: exId, p_reps: v.reps, p_weight: v.weight,
-    p_duration_sec: v.duration_sec, p_distance_m: v.distance_m, p_side: v.side, p_is_warmup: v.is_warmup,
-  };
-  let res = await sb.rpc("exercise_add_set", args);
-  if (res.error?.code === "23505") res = await sb.rpc("exercise_add_set", args); // position collision: retry once
-  return res;
+const addSet = (exId, v) => {
+  const client_id = crypto.randomUUID();
+  change(exName(catalogById().get(exId)), {
+    op: "rpc", fn: "exercise_add_set_once", makes: client_id,
+    args: {
+      p_client_id: client_id, p_entry_date: cur.date, p_exercise_id: exId, p_reps: v.reps, p_weight: v.weight,
+      p_duration_sec: v.duration_sec, p_distance_m: v.distance_m, p_side: v.side, p_is_warmup: v.is_warmup,
+    },
+  });
+  bumpCaches(cur.date);
+  changed();
 };
 
 // Set form (add and edit) ----------------------------------------------------------------------
@@ -325,56 +324,35 @@ const readForm = () => {
   return r;
 };
 
-const refreshSession = async () => {
-  const { data } = await sb.from("exercise_sessions").select("*").eq("entry_date", cur.date).maybeSingle();
-  cur.session = data ?? null;
-};
-
-$("setForm").addEventListener("submit", async (ev) => {
+$("setForm").addEventListener("submit", (ev) => {
   ev.preventDefault();
   if (!sf) return;
   $("setError").textContent = "";
   const { values, error } = readForm();
   if (error) { $("setError").textContent = error; return; }
-  $("setSave").disabled = true;
-  const date = cur.date;
-  const res = sf.mode === "add"
-    ? await addSetRpc(sf.date, sf.ex.id, values)
-    : await sb.from("exercise_sets").update(values).eq("id", sf.set.id).select().single();
-  $("setSave").disabled = false;
-  if (res.error) { $("setError").textContent = t("logFail", { msg: res.error.message }); return; }
-
-  if (sf.mode === "add") cur.sets.push(res.data);
-  else cur.sets = cur.sets.map((s) => (s.id === res.data.id ? res.data : s));
-  if (!cur.session) await refreshSession();
-  remember(date);
-  bumpCaches(date);
   close("setOverlay");
-  render();
-  fillLastTimes(loadSeq);
-  buildDrafts();
+  if (sf.mode === "add") return addSet(sf.ex.id, values);
+  const changedValues = changedFields(sf.set, values);
+  if (!Object.keys(changedValues).length) return;
+  change(exName(sf.ex), {
+    op: "update", table: "exercise_sets", values: changedValues,
+    match: { client_id: sf.set.client_id }, needs: [sf.set.client_id],
+  });
+  bumpCaches(cur.date);
   changed();
 });
 
 // Two-tap delete: the first tap arms it, the second within 4 seconds confirms.
-$("setDelete").addEventListener("click", async () => {
+$("setDelete").addEventListener("click", () => {
   if (!sf || sf.mode !== "edit") return;
   if (!del.tap()) return;
-  $("setDelete").disabled = true;
-  const date = cur.date;
-  const { error } = await sb.from("exercise_sets").delete().eq("id", sf.set.id);
-  if (error) { $("setDelete").disabled = false; $("setError").textContent = t("logFail", { msg: error.message }); return; }
-  cur.sets = cur.sets.filter((s) => s.id !== sf.set.id);
-  if (!cur.sets.length && cur.session && cur.session.routine_id == null) { // an empty day should not linger (a started routine keeps its day)
-    const r = await sb.from("exercise_sessions").delete().eq("id", cur.session.id);
-    if (!r.error) cur.session = null;
-  }
-  $("setDelete").disabled = false;
-  remember(date);
-  bumpCaches(date);
   close("setOverlay");
-  render();
-  buildDrafts();
+  change(`× ${exName(sf.ex)}`, { op: "delete", table: "exercise_sets", match: { client_id: sf.set.client_id }, needs: [sf.set.client_id] });
+  // An empty day should not linger (a started routine keeps its day).
+  if (!cur.sets.length && cur.session && cur.session.routine_id == null) {
+    change("×", { op: "rpc", fn: "exercise_drop_empty_session", args: { p_entry_date: cur.date } });
+  }
+  bumpCaches(cur.date);
   changed();
 });
 
@@ -445,21 +423,10 @@ const renderDrafts = () => {
       tick.className = "tick-btn";
       tick.textContent = "✓";
       tick.setAttribute("aria-label", t("tickSet"));
-      tick.addEventListener("click", async () => {
+      tick.addEventListener("click", () => {
         if (!ok) return openSetForm({ mode: "add", exId: g.exId, fill: v }); // needs values first
         tick.disabled = true;
-        const date = cur.date;
-        const res = await addSetRpc(date, g.exId, v);
-        if (res.error) { tick.disabled = false; return showError(t("logFail", { msg: res.error.message })); }
-        bumpCaches(date);
-        if (date !== cur.date) return remember(date);
-        cur.sets.push(res.data);
-        if (!cur.session) await refreshSession();
-        remember(date);
-        render();
-        fillLastTimes(loadSeq);
-        buildDrafts();
-        changed();
+        addSet(g.exId, v);
       });
       row.append(b, tick);
       box.append(row);
@@ -492,18 +459,12 @@ const renderRoutinePick = () => {
 $("logStart").addEventListener("click", () => { renderRoutinePick(); open("rtPickOverlay"); });
 
 // Upsert today's session with the routine (user_id is explicit so the insert path matches the unique key).
-const startRoutine = async (routine) => {
+const startRoutine = (routine) => {
   showError("");
-  const date = cur.date;
-  const { data, error } = await sb.from("exercise_sessions")
-    .upsert({ user_id: state.userId, entry_date: cur.date, routine_id: routine.id }, { onConflict: "user_id,entry_date" })
-    .select().single();
-  if (error) return showError(t("logFail", { msg: error.message }));
-  if (date !== cur.date) return state.cache.drop(dayName(date));
-  cur.session = data;
-  remember(date);
-  render();
-  buildDrafts();
+  change(nameOf(routine) || t("unnamed"), {
+    op: "upsert", table: "exercise_sessions", onConflict: "user_id,entry_date",
+    values: { user_id: state.userId, entry_date: cur.date, routine_id: routine.id },
+  });
 };
 
 // "Save as routine": each distinct exercise of the day in order, with its (non-warm-up) set count.
@@ -518,6 +479,12 @@ $("logRetry").addEventListener("click", () => load(cur.date));
 $("logPrev").addEventListener("click", () => load(shiftDate(cur.date, -1)));
 $("logNext").addEventListener("click", () => load(shiftDate(cur.date, 1)));
 $("logDate").addEventListener("change", () => { if ($("logDate").value) load($("logDate").value); });
+// The server has a queued change: "last time", History and Progress can read it now.
+document.addEventListener("outbox:sent", ({ detail }) => {
+  if (detail.app !== "exercise" || !detail.date) return;
+  bumpCaches(detail.date);
+  if (detail.date === cur.date) changed();
+});
 window.addEventListener("hashchange", () => { const d = hashDate(); if (d && d !== cur.date) load(d); });
 
 document.addEventListener("exercise:catalog", () => { render(); fillLastTimes(loadSeq); buildDrafts(); });

@@ -4,21 +4,31 @@ import { goalFor } from "./macros.js?v=3";
 import { formatQty } from "./units.js?v=3";
 import { el, guard } from "./fields.js?v=5";
 import { drawSummary } from "./summary.js?v=3";
-import { mountWeightRow } from "./weight-row.js?v=3";
-import { createAmountSheet } from "./amount.js?v=3";
-import { createFoods } from "./foods.js?v=2";
-import { createEntrySheet } from "./entry.js?v=2";
-import { getLang } from "./i18n.js?v=9";
+import { mountWeightRow } from "./weight-row.js?v=4";
+import { createAmountSheet } from "./amount.js?v=4";
+import { createFoods } from "./foods.js?v=3";
+import { createEntrySheet } from "./entry.js?v=3";
+import { getLang } from "./i18n.js?v=10";
 import { round } from "../../shared/numbers.js";
 import { addDays, parseISO } from "../../shared/dates.js";
 
 const QUICK = 6; // quick-add buttons
 
 export function mount(root, ctx) {
-  const { store, cache, t, today } = ctx;
+  const { store, live, t, today } = ctx;
   let date = today();
   let seen = date; // the day this view last saw, so a page left open overnight moves on to the new today
   let entries = [], foods = [], goals = [], incomplete = false, loaded = false, req = 0;
+  const day = live({
+    name: () => `nutrition.data.day.${date}`, load: () => store.day(date), apply: store.applyDay, empty: () => store.emptyDay(date),
+    draw: (data) => {
+      ({ entries, goals, foods } = data);
+      incomplete = data.days.length > 0;
+      loaded = true;
+      partial.disabled = false;
+      draw();
+    },
+  });
 
   // Date navigation lives in the page header. The date input is invisible over the label, so a tap opens the picker.
   const prev = el("button", { type: "button", className: "nav-btn", textContent: "‹", ariaLabel: t("prevDay") });
@@ -42,7 +52,7 @@ export function mount(root, ctx) {
     readError, list, dock);
 
   const weightRow = mountWeightRow(weightBox, ctx);
-  const parts = { getDate: () => date, onAdded: () => refresh(), onChanged: () => refresh() };
+  const parts = { getDate: () => date, onAdded: () => {}, onChanged: () => {} }; // a queued change redraws the day itself
   const amount = createAmountSheet(ctx, parts);
   const allFoods = createFoods(ctx, { onPick: amount.open, onChanged: parts.onChanged });
   const entrySheet = createEntrySheet(ctx, parts);
@@ -94,22 +104,9 @@ export function mount(root, ctx) {
     weightRow.show(date); // loads on its own and reports its own errors
     const mine = ++req; // a slower, older load must not overwrite a newer one
     partial.disabled = true; // until it shows this date's mark
-    const day = date;
-    const fetchDay = async () => {
-      const [rows, g, inc, saved] = await Promise.all([
-        store.entriesBetween(day, day), store.goals(), store.incompleteDays(day, day), store.presets()]);
-      return { entries: rows, goals: g, incomplete: inc.has(day), foods: saved };
-    };
     try {
-      // A day seen before shows from the device first.
-      await cache.cached(`nutrition.data.day.${day}`, fetchDay, (data) => {
-        if (mine !== req) return;
-        ({ entries, goals, incomplete, foods } = data);
-        loaded = true;
-        readError.textContent = "";
-        partial.disabled = false;
-        draw();
-      });
+      await day.refresh(); // a day seen before shows from the device first
+      if (mine === req) readError.textContent = "";
     } catch (e) {
       if (mine === req) readError.textContent = e.message;
     }
@@ -124,9 +121,7 @@ export function mount(root, ctx) {
   partial.addEventListener("change", async () => {
     await guard(t, partial, readError, async () => {
       await store.setIncomplete(date, partial.checked);
-      incomplete = partial.checked;
       ctx.changed();
-      await refresh();
     });
     partial.checked = incomplete; // back to the saved state if the write failed
   });

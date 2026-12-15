@@ -1,20 +1,21 @@
 // Boot and wiring only: auth, access check, tabs. No data logic and no DOM beyond the shell.
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=1";
-import { t, applyStatic } from "./i18n.js?v=9";
-import { createStore } from "./store.js?v=9";
+import { openData } from "../../shared/data.js?v=3";
+import { t, applyStatic } from "./i18n.js?v=10";
+import { createStore } from "./store.js?v=10";
 import * as prefs from "./prefs.js?v=1";
-import { mount as mountSettings } from "./settings.js?v=3";
-import { mount as mountDay } from "./day.js?v=8";
-import { mount as mountTrends } from "./trends.js?v=7";
+import { mount as mountSettings } from "./settings.js?v=4";
+import { mount as mountDay } from "./day.js?v=9";
+import { mount as mountTrends } from "./trends.js?v=8";
 import { today } from "../../shared/dates.js";
 
 applyStatic();
-const { cache, hasAccess } = openData(await requireAuth());
+const { outbox, hasAccess, save, live } = openData(await requireAuth());
 const status = document.getElementById("status");
 
-// After a save, every copy of the data on this device is out of date.
-const store = createStore(sb, () => cache.drop("nutrition.data."));
+const store = createStore(sb, save, outbox.pending);
+// Registered before the views, so what they reload after a send is read fresh.
+document.addEventListener("outbox:sent", () => store.forget());
 store.goals().catch(() => {}); // fetched beside the access check; the views report their own errors
 let allowed = false;
 try {
@@ -29,7 +30,7 @@ if (allowed) {
     const views = {};
     const stale = new Set();
     const dayNav = document.getElementById("dayNav");
-    const ctx = { store, cache, t, prefs, today, dayNav, openDay: (date) => openDay(date), changed: () => { for (const v of Object.keys(views)) stale.add(v); } };
+    const ctx = { store, live, t, prefs, today, dayNav, openDay: (date) => openDay(date), changed: () => { for (const v of Object.keys(views)) stale.add(v); } };
     views.day = mountDay(document.getElementById("dayView"), ctx);
     views.trends = mountTrends(document.getElementById("trendsView"), ctx);
     const settings = mountSettings(document.getElementById("settingsBody"), ctx);

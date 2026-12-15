@@ -16,7 +16,7 @@ export function createFoods(ctx, { onPick, onChanged }) {
 
   const form = entryFields(t, { nameRequired: true });
   const saveBtn = el("button", { type: "submit", className: "primary", textContent: t("save") });
-  const del = deleteButton(t, () => write(del.button, () => store.deletePreset(editing.id)));
+  const del = deleteButton(t, () => write(del.button, () => store.deletePreset(editing)));
   const formError = el("p", { className: "error", role: "alert" });
   const formEl = el("form", { className: "stack", noValidate: true }, ...form.nodes, formError, saveBtn, del.button);
   const formSheet = sheet(t, "", [formEl], del.reset);
@@ -64,7 +64,7 @@ export function createFoods(ctx, { onPick, onChanged }) {
     e.preventDefault();
     const r = form.read();
     if (r.error) { formError.textContent = r.error; return; }
-    write(saveBtn, () => store.savePreset(r.fields, editing?.id));
+    write(saveBtn, () => store.savePreset(r.fields, editing));
   });
   newBtn.addEventListener("click", () => openForm(null));
   search.addEventListener("input", draw);

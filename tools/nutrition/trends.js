@@ -3,8 +3,8 @@
 import { displayWeight } from "./units.js?v=3";
 import { lastDays, daysBetween, dailyPercent, weightTrend } from "./stats.js?v=5";
 import { percentChart, weightChart } from "./charts.js?v=3";
-import { drawCalendar } from "./calendar.js?v=5";
-import { getLang } from "./i18n.js?v=9";
+import { drawCalendar } from "./calendar.js?v=6";
+import { getLang } from "./i18n.js?v=10";
 import { el } from "./fields.js?v=5";
 import { addDays, parseISO } from "../../shared/dates.js";
 

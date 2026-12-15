@@ -20,21 +20,16 @@ export function createEntrySheet(ctx, { getDate, onChanged }) {
   const saveBtn = el("button", { type: "submit", className: "primary", textContent: t("save") });
   const editError = el("p", { className: "error", role: "alert" });
   const del = deleteButton(t, () => guard(t, del.button, editError, async () => {
-    await store.deleteEntry(editing.id);
+    await store.deleteEntry(editing);
     editSheet.close();
     await done();
   }));
   const editForm = el("form", { className: "stack", noValidate: true }, ...edit.nodes, editError, saveBtn, del.button);
   const editSheet = sheet(t, t("editEntry"), [editForm], del.reset);
 
-  // The entry is already in when this runs, so a failure is reported without keeping the form to resend.
   async function saveFood(fields) {
-    try {
-      const food = await store.savePreset(fields);
-      await store.touchPreset(food.id, fields.qty_value ?? 1);
-    } catch (e) {
-      alert(t("foodNotSaved", { msg: e.message }));
-    }
+    const food = await store.savePreset(fields);
+    await store.touchPreset(food, fields.qty_value ?? 1);
   }
 
   addForm.addEventListener("submit", (e) => {
@@ -59,7 +54,7 @@ export function createEntrySheet(ctx, { getDate, onChanged }) {
     const r = edit.read();
     if (r.error) { editError.textContent = r.error; return; }
     guard(t, saveBtn, editError, async () => {
-      await store.updateEntry(editing.id, r.fields);
+      await store.updateEntry(editing, r.fields);
       editSheet.close();
       await done();
     });

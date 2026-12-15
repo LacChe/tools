@@ -13,6 +13,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.UUID
 
 // Same publishable values as auth.js. Access is enforced by row-level security.
 private const val URL_BASE = "https://ystddrpqrtduvfwsdvft.supabase.co"
@@ -35,7 +36,7 @@ object Api {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val lock = Mutex() // one request at a time, so the refresh token is never used twice
 
-    private fun http(method: String, path: String, body: String?, token: String?): String {
+    private fun http(method: String, path: String, body: String?, token: String?, ignoreDuplicates: Boolean = false): String {
         val c = URL(URL_BASE + path).openConnection() as HttpURLConnection
         try {
             c.requestMethod = method
@@ -43,6 +44,7 @@ object Api {
             c.readTimeout = 15000
             c.setRequestProperty("apikey", KEY)
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
+            if (ignoreDuplicates) c.setRequestProperty("Prefer", "resolution=ignore-duplicates") // a resent add is not saved twice
             if (body != null) {
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
@@ -98,7 +100,7 @@ object Api {
                         val next = JSONArray(Store.get(context, "outbox") ?: "[]").optJSONObject(0) ?: break
                         val token = token(context)
                         try {
-                            http(next.getString("method"), next.getString("path"), next.optString("body").ifEmpty { null }, token)
+                            http(next.getString("method"), next.getString("path"), next.optString("body").ifEmpty { null }, token, next.has("dedupe"))
                         } catch (e: HttpError) {
                             if (e.code == 401) Store.put(context, "expires" to "0") // sign in again on the next try
                             if (e.code == 401 || e.code == 429 || e.code >= 500) throw e // keep it and try later
@@ -125,9 +127,9 @@ object Api {
     }
 
     /** Shows the change at once, then saves it in the background. It is kept until it has been sent. */
-    private suspend fun change(context: Context, method: String, path: String, body: JSONObject?, show: (JSONArray) -> JSONArray) {
+    private suspend fun change(context: Context, method: String, path: String, body: JSONObject?, dedupe: Boolean = false, show: (JSONArray) -> JSONArray) {
         Store.edit(context, "tasks", show)
-        Store.edit(context, "outbox") { it.put(JSONObject().put("method", method).put("path", path).put("body", body?.toString() ?: "")) }
+        Store.edit(context, "outbox") { it.put(JSONObject().put("method", method).put("path", path).put("body", body?.toString() ?: "").apply { if (dedupe) put("dedupe", true) }) }
         TodoWidget().updateAll(context)
         RefreshWorker.retry(context) // in case the app is closed or offline before the line below finishes
         scope.launch { sync(context) }
@@ -138,7 +140,7 @@ object Api {
     private fun temporaryId() = -System.nanoTime() // until the server numbers it
 
     suspend fun add(context: Context, list: String, title: String) =
-        change(context, "POST", "/rest/v1/todo_tasks", JSONObject().put("list", list).put("title", title)) {
+        change(context, "POST", "/rest/v1/todo_tasks?on_conflict=client_id", JSONObject().put("client_id", UUID.randomUUID().toString()).put("list", list).put("title", title), dedupe = true) {
             it.put(row(temporaryId(), list, title))
         }
 

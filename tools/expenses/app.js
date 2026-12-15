@@ -1,12 +1,12 @@
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=1";
+import { openData } from "../../shared/data.js?v=3";
 import { today } from "../../shared/dates.js";
 import { fmt, money, catColor } from "./common.js";
 import { t, applyStatic, catName, curName } from "./i18n.js";
 import { parseAmount, pickCurrency, groupByDay, daySums, isFutureDate, isZero } from "./logic.js?v=2";
 
 applyStatic();
-const { cache, hasAccess } = openData(await requireAuth());
+const { cache, outbox, hasAccess, save } = openData(await requireAuth());
 const $ = (id) => document.getElementById(id);
 const status = $("status");
 
@@ -285,28 +285,27 @@ $("addForm").addEventListener("submit", async (e) => {
   const a = parseAmount($("fAmount").value);
   if (a.error) { err.textContent = t(a.error); return; }
   const currency = $("fCurrency").value;
-  const btn = $("addBtn");
-  btn.disabled = true;
-  const { data, error } = await sb.rpc("expenses_add_entry", {
-    p_entry_date: $("fDate").value, p_category: category, p_currency: currency, p_amount: a.value,
-  });
-  btn.disabled = false;
-  if (error) { err.textContent = error.message; return; }
+  const entry_date = $("fDate").value;
+  const label = `${entry_date} · ${lab(category)} · ${fmt(a.value)} ${currency}`;
+  save({ app: "expenses", label, op: "rpc", fn: "expenses_add_entry_once",
+    args: { p_client_id: crypto.randomUUID(), p_entry_date: entry_date, p_category: category, p_currency: currency, p_amount: a.value } });
+  // Shown now: it adds to the row of that day, type and currency, or becomes a new one.
+  const same = entries.find((x) => x.entry_date === entry_date && x.category === category && x.currency === currency);
+  if (same) {
+    same.amount = Number(same.amount) + a.value;
+    if (isZero(same.amount)) entries = entries.filter((x) => x !== same);
+  } else if (!hasMore || before === null || entry_date >= before) entries.push({ id: null, entry_date, category, currency, amount: a.value });
   $("fAmount").value = "";
   ok.textContent = t("added", { amt: fmt(a.value), cur: currency, cat: lab(category) });
   clearTimeout(okTimer);
   okTimer = setTimeout(() => { ok.textContent = ""; }, 3000);
-  let row = Array.isArray(data) ? data[0] : data;
-  if (row && isZero(row.amount)) { // the entry now adds up to zero: it disappears
-    await sb.from("expenses_entries").delete().eq("id", row.id);
-    entries = entries.filter((x) => x.id !== row.id);
-    row = null;
-    render();
-    updateEnd();
-  } else await applyUpsert(row);
-  remember();
+  render();
+  updateEnd();
   changed();
 });
+
+// The server has every waiting change: its own totals and numbers replace what was worked out here.
+document.addEventListener("outbox:sent", () => { if (!outbox.pending().length) resetAndLoad().then(remember); });
 
 // Edit ------------------------------------------------------------------
 let editing = null;
@@ -317,6 +316,7 @@ const resetDelete = () => {
   $("deleteBtn").dataset.armed = "";
 };
 const openEdit = (e) => {
+  if (e.id == null) return; // not saved yet: it can be changed once it is
   editing = e;
   resetDelete();
   $("editError").textContent = "";
@@ -332,12 +332,9 @@ $("editForm").addEventListener("submit", async (ev) => {
   err.textContent = "";
   const a = parseAmount($("eAmount").value, { allowZero: true });
   if (a.error) { err.textContent = t(a.error); return; }
-  $("saveBtn").disabled = true;
-  const { error } = a.value === 0
-    ? await sb.from("expenses_entries").delete().eq("id", editing.id) // zero: the row disappears
-    : await sb.from("expenses_entries").update({ amount: a.value }).eq("id", editing.id);
-  $("saveBtn").disabled = false;
-  if (error) { err.textContent = error.message; return; }
+  const id = editing.id;
+  save({ app: "expenses", label: `${editing.entry_date} · ${lab(editing.category)} · ${a.value}`,
+    ...(a.value === 0 ? { op: "delete", table: "expenses_entries", match: { id } } : { op: "update", table: "expenses_entries", values: { amount: a.value }, match: { id } }) });
   closeAll();
   if (a.value === 0) entries = entries.filter((x) => x.id !== editing.id);
   editing.amount = a.value;
@@ -348,7 +345,7 @@ $("editForm").addEventListener("submit", async (ev) => {
   updateEnd();
   changed();
 });
-$("deleteBtn").addEventListener("click", async () => {
+$("deleteBtn").addEventListener("click", () => {
   const btn = $("deleteBtn");
   if (!btn.dataset.armed) {
     btn.dataset.armed = "1";
@@ -357,8 +354,7 @@ $("deleteBtn").addEventListener("click", async () => {
     return;
   }
   resetDelete();
-  const { error } = await sb.from("expenses_entries").delete().eq("id", editing.id);
-  if (error) { $("editError").textContent = error.message; return; }
+  save({ app: "expenses", label: `${editing.entry_date} · × ${lab(editing.category)}`, op: "delete", table: "expenses_entries", match: { id: editing.id } });
   closeAll();
   entries = entries.filter((x) => x.id !== editing.id);
   remember();
@@ -373,13 +369,10 @@ $("openSettings").addEventListener("click", () => {
   $("sCurrency").value = defaultCurrency;
   open($("settingsOverlay"));
 });
-$("settingsForm").addEventListener("submit", async (ev) => {
+$("settingsForm").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const next = $("sCurrency").value;
-  $("settingsSave").disabled = true;
-  const { error } = await sb.from("expenses_settings").upsert({ default_currency: next }, { onConflict: "user_id" });
-  $("settingsSave").disabled = false;
-  if (error) { $("settingsError").textContent = error.message; return; }
+  save({ app: "expenses", label: next, op: "upsert", table: "expenses_settings", values: { default_currency: next }, onConflict: "user_id" });
   if ($("fCurrency").value === defaultCurrency) $("fCurrency").value = next;
   defaultCurrency = next;
   remember();

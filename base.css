@@ -57,6 +57,12 @@
 /* Something on screen could not be refreshed from the server: a faint line along the top edge. */
 html[data-stale]::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--border-width); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--muted) 60%, transparent), transparent); pointer-events: none; z-index: 100; }
 
+/* Changes the server refused (shared/failed-list.js). */
+.unsaved { position: fixed; left: 50%; bottom: calc(12px * var(--space-scale)); transform: translateX(-50%); z-index: 90; background: var(--surface); color: var(--danger); }
+.unsaved-list { list-style: none; margin: 0; padding: 0; }
+.unsaved-list li { border-top: var(--border-width) solid var(--border); padding: calc(10px * var(--space-scale)) 0; }
+.unsaved-list p { margin: 0 0 calc(6px * var(--space-scale)); }
+
 body {
   margin: 0;
   background: var(--bg);

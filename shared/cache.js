@@ -7,7 +7,7 @@
 // Names start with the app id. After saving something, put() the new value or drop() the copies it made wrong.
 
 const ROOT = "hub.cache.";
-const PREFIX = `${ROOT}v1.`; // raise v1 when a saved shape changes
+const PREFIX = `${ROOT}v2.`; // raise v2 when a saved shape changes
 
 const keysUnder = (storage, prefix) =>
   Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k) => k.startsWith(prefix));

@@ -4,9 +4,8 @@ import { el } from "./fields.js?v=5";
 import { parseNum } from "../../shared/numbers.js";
 
 export function mountWeightRow(root, ctx) {
-  const { store, cache, t, prefs } = ctx;
+  const { store, live, t, prefs } = ctx;
   let date = null, record = null; // the date the fields belong to, and its saved weight if any
-  let queue = Promise.resolve(); // writes run one at a time, in the order they were made
 
   const value = el("input", { type: "text", inputMode: "decimal", autocomplete: "off", enterKeyHint: "done", className: "weight-input" });
   const unit = el("span");
@@ -41,18 +40,9 @@ export function mountWeightRow(root, ctx) {
     const next = kg === null ? null : { entry_date: day, weight_kg: kg, note: words || null };
     record = next;
     if (!next) { note.value = ""; drawNoteButton(); }
-    queue = queue.then(async () => {
-      try {
-        if (next) await store.setWeight(day, kg, words);
-        else await store.deleteWeight(day);
-        cache.put(`nutrition.data.weight.${day}`, next ? [next] : []);
-        ctx.changed();
-      } catch (e) {
-        if (date !== day) return;
-        record = before; // not saved: the typed text stays, so changing it again retries
-        error.textContent = t("saveFail", { msg: e.message });
-      }
-    });
+    if (next) store.setWeight(day, kg, words);
+    else store.deleteWeight(day);
+    ctx.changed();
   }
 
   for (const input of [value, note]) {
@@ -63,6 +53,16 @@ export function mountWeightRow(root, ctx) {
     note.hidden = !note.hidden;
     drawNoteButton();
     if (!note.hidden) note.focus();
+  });
+
+  const weight = live({
+    name: () => `nutrition.data.weight.${date}`, load: () => store.weightDay(date), empty: () => [],
+    apply: (rows, changes) => store.applyWeightDay(date, rows, changes),
+    draw: ([row]) => {
+      // Leave a field alone while someone is typing in it.
+      if (!root.contains(document.activeElement)) { record = row ?? null; fill(); }
+      value.disabled = note.disabled = false;
+    },
   });
 
   return {
@@ -79,13 +79,7 @@ export function mountWeightRow(root, ctx) {
       }
       unit.textContent = t(prefs.getSystem() === "us" ? "unit_lb" : "unit_kg");
       try {
-        await queue;
-        await cache.cached(`nutrition.data.weight.${day}`, () => store.weights(day, day), ([row]) => {
-          if (date !== day) return;
-          // Leave a field alone while someone is typing in it.
-          if (!root.contains(document.activeElement)) { record = row ?? null; fill(); }
-          value.disabled = note.disabled = false;
-        });
+        await weight.refresh();
       } catch (e) {
         if (date === day) error.textContent = e.message;
       }

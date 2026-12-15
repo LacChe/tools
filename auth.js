@@ -1,6 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/+esm";
 import { clearKeys } from "./shared/cycle-keys.js";
-import { clearCache } from "./shared/cache.js?v=1";
+import { clearCache } from "./shared/cache.js?v=2";
+import { unsent, clearOutboxes } from "./shared/outbox.js?v=1";
+import { createI18n } from "./shared/i18n.js";
 
 // Publishable key: safe to ship. Access is enforced by row-level security.
 const SUPABASE_URL = "https://ystddrpqrtduvfwsdvft.supabase.co";
@@ -47,6 +49,14 @@ export async function requireAuth() {
 }
 
 export async function signOut() {
+  const { data } = await sb.auth.getSession();
+  const waiting = data.session ? unsent(localStorage, data.session.user.id) : 0;
+  const { t } = createI18n({ strings: {
+    en: { lose: "{n} changes are not saved yet. Sign out and lose them?" },
+    zh: { lose: "有 {n} 项更改尚未保存。退出登录并丢弃？" },
+  } });
+  if (waiting && !confirm(t("lose", { n: waiting }))) return;
+  clearOutboxes(localStorage);
   // The login page clears these too, which covers automatic sign-outs.
   await clearKeys();
   clearCache(localStorage);
