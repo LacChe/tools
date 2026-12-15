@@ -1,6 +1,6 @@
 // The Day page's totals: calories against goal, then protein, fat and carbs side by side.
 import { sumMacros, percentOfGoal } from "./macros.js?v=3";
-import { el } from "./fields.js?v=4";
+import { el } from "./fields.js?v=5";
 import { barWidth, percentText } from "./rules.js?v=1";
 import { round } from "../../shared/numbers.js";
 

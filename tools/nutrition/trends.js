@@ -3,9 +3,9 @@
 import { displayWeight } from "./units.js?v=3";
 import { lastDays, daysBetween, dailyPercent, weightTrend } from "./stats.js?v=5";
 import { percentChart, weightChart } from "./charts.js?v=3";
-import { drawCalendar } from "./calendar.js?v=4";
+import { drawCalendar } from "./calendar.js?v=5";
 import { getLang } from "./i18n.js?v=9";
-import { el } from "./fields.js?v=4";
+import { el } from "./fields.js?v=5";
 import { addDays, parseISO } from "../../shared/dates.js";
 
 const SCALES = [["W", 7], ["M", 30], ["3M", 90], ["All", null]]; // null: back to the first record

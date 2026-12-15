@@ -2,12 +2,12 @@
 // Gets the store through ctx; imports only its own parts, never the store or another view.
 import { goalFor } from "./macros.js?v=3";
 import { formatQty } from "./units.js?v=3";
-import { el, guard } from "./fields.js?v=4";
-import { drawSummary } from "./summary.js?v=2";
-import { mountWeightRow } from "./weight-row.js?v=1";
-import { createAmountSheet } from "./amount.js?v=2";
-import { createFoods } from "./foods.js?v=1";
-import { createEntrySheet } from "./entry.js?v=1";
+import { el, guard } from "./fields.js?v=5";
+import { drawSummary } from "./summary.js?v=3";
+import { mountWeightRow } from "./weight-row.js?v=2";
+import { createAmountSheet } from "./amount.js?v=3";
+import { createFoods } from "./foods.js?v=2";
+import { createEntrySheet } from "./entry.js?v=2";
 import { getLang } from "./i18n.js?v=9";
 import { round } from "../../shared/numbers.js";
 import { addDays, parseISO } from "../../shared/dates.js";
@@ -15,7 +15,7 @@ import { addDays, parseISO } from "../../shared/dates.js";
 const QUICK = 6; // quick-add buttons
 
 export function mount(root, ctx) {
-  const { store, t, today } = ctx;
+  const { store, cache, t, today } = ctx;
   let date = today();
   let seen = date; // the day this view last saw, so a page left open overnight moves on to the new today
   let entries = [], foods = [], goals = [], incomplete = false, loaded = false, req = 0;
@@ -94,14 +94,22 @@ export function mount(root, ctx) {
     weightRow.show(date); // loads on its own and reports its own errors
     const mine = ++req; // a slower, older load must not overwrite a newer one
     partial.disabled = true; // until it shows this date's mark
-    try {
+    const day = date;
+    const fetchDay = async () => {
       const [rows, g, inc, saved] = await Promise.all([
-        store.entriesBetween(date, date), store.goals(), store.incompleteDays(date, date), store.presets()]);
-      if (mine !== req) return;
-      entries = rows; foods = saved; goals = g; incomplete = inc.has(date); loaded = true;
-      readError.textContent = "";
-      partial.disabled = false;
-      draw();
+        store.entriesBetween(day, day), store.goals(), store.incompleteDays(day, day), store.presets()]);
+      return { entries: rows, goals: g, incomplete: inc.has(day), foods: saved };
+    };
+    try {
+      // A day seen before shows from the device first.
+      await cache.cached(`nutrition.data.day.${day}`, fetchDay, (data) => {
+        if (mine !== req) return;
+        ({ entries, goals, incomplete, foods } = data);
+        loaded = true;
+        readError.textContent = "";
+        partial.disabled = false;
+        draw();
+      });
     } catch (e) {
       if (mine === req) readError.textContent = e.message;
     }

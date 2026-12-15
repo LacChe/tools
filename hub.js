@@ -1,10 +1,11 @@
 // The hub: the apps you can open, and the settings (language, sign out) that apply to all of them.
 import { sb, requireAuth, signOut } from "./auth.js";
+import { openData, rows as check } from "./shared/data.js?v=1";
 import { LANGS, getLang, t, nameOf, applyStatic, setLang } from "./hub-i18n.js";
 import { getState, enable, disable, sendTest } from "./push.js";
 import { visibleTools } from "./hub-rules.js?v=1";
 
-await requireAuth();
+const { cache } = openData(await requireAuth());
 applyStatic();
 document.getElementById("app").hidden = false;
 
@@ -12,11 +13,8 @@ const $ = (id) => document.getElementById(id);
 const tools = await (await fetch("tools.json")).json();
 // Icons are fetched while the access list loads.
 const icons = new Map(tools.map((tool) => [tool, fetch(tool.icon).then((r) => (r.ok ? r.text() : null), () => null)]));
-const { data: rows, error } = await sb.from("hub_app_access").select("app_id");
-const visible = visibleTools(tools, rows, error);
-
 const labels = new Map(); // tool -> its label element, so a language change can rename the tiles
-const items = await Promise.all(visible.map(async (tool) => {
+async function tile(tool) {
   const li = document.createElement("li");
   const a = document.createElement("a");
   a.className = "tile";
@@ -37,10 +35,16 @@ const items = await Promise.all(visible.map(async (tool) => {
   a.append(icon, label);
   li.append(a);
   return li;
-}));
-$("grid").append(...items);
+}
 const renderTiles = () => { for (const [tool, el] of labels) el.textContent = nameOf(tool); };
-renderTiles();
+async function showTiles(rows) {
+  const items = await Promise.all(visibleTools(tools, rows).map(tile));
+  $("grid").replaceChildren(...items);
+  renderTiles();
+}
+// The tiles you had last time show at once. Not awaited: the settings below work meanwhile.
+cache.cached("hub.apps", async () => check(await sb.from("hub_app_access").select("app_id").order("app_id")), showTiles)
+  .catch(() => showTiles([]));
 
 // Settings ---------------------------------------------------------------------------------------
 for (const [code, name] of Object.entries(LANGS)) $("sLang").append(new Option(name, code));

@@ -2,7 +2,7 @@
 import { kcal } from "./macros.js?v=3";
 import { formatAmount, formatQty } from "./units.js?v=3";
 import { checkAmount, shortcutAmounts, startAmount } from "./rules.js?v=1";
-import { el, field, guard, sheet } from "./fields.js?v=4";
+import { el, field, guard, sheet } from "./fields.js?v=5";
 import { round } from "../../shared/numbers.js";
 
 const SHORTCUTS = [0.5, 1, 2]; // servings

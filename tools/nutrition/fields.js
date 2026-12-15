@@ -2,6 +2,7 @@
 // validation, a guarded write, a two-tap delete and a bottom sheet. No data logic, no store.
 import { UNITS, formatAmount } from "./units.js?v=3";
 import { parseNum } from "../../shared/numbers.js";
+import { checkEntry } from "./rules.js?v=1";
 
 const MAX = 100000; // a macro or quantity must be below this
 

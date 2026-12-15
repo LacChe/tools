@@ -7,7 +7,8 @@ const PRESET = "id, name, qty_value, qty_unit, protein, fat, carbs, last_used_at
 const WEIGHT = "entry_date, weight_kg, note";
 const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
-export function createStore(sb) {
+// onSave runs after anything is written, so the caller can drop its copies.
+export function createStore(sb, onSave = () => {}) {
   // Goals and saved foods do not change from day to day, so they are read once until something is saved.
   const memo = {};
   const once = (key, load) => (memo[key] ??= load().catch((e) => { delete memo[key]; throw e; }));
@@ -29,15 +30,20 @@ export function createStore(sb) {
 
     // fields: entry_date, name?, qty_value?, qty_unit?, protein, fat, carbs
     async addEntry(fields) {
-      return check(await sb.from("nutrition_entries").insert(fields).select(ENTRY).single());
+      const row = check(await sb.from("nutrition_entries").insert(fields).select(ENTRY).single());
+      onSave();
+      return row;
     },
 
     async updateEntry(id, fields) {
-      return check(await sb.from("nutrition_entries").update(fields).eq("id", id).select(ENTRY).single());
+      const row = check(await sb.from("nutrition_entries").update(fields).eq("id", id).select(ENTRY).single());
+      onSave();
+      return row;
     },
 
     async deleteEntry(id) {
       check(await sb.from("nutrition_entries").delete().eq("id", id));
+      onSave();
     },
 
     // Set<date> of days marked incomplete.
@@ -53,6 +59,7 @@ export function createStore(sb) {
       } else {
         check(await sb.from("nutrition_incomplete_days").delete().eq("entry_date", entry_date));
       }
+      onSave();
     },
 
     // Goal[] ascending by effective_from.
@@ -73,13 +80,16 @@ export function createStore(sb) {
 
     // One weight per day: logging again for the same date replaces it.
     async setWeight(entry_date, weight_kg, note) {
-      return check(await sb.from("nutrition_body_metrics")
+      const row = check(await sb.from("nutrition_body_metrics")
         .upsert({ entry_date, weight_kg, note: note || null }, { onConflict: "user_id,entry_date" })
         .select(WEIGHT).single());
+      onSave();
+      return row;
     },
 
     async deleteWeight(entry_date) {
       check(await sb.from("nutrition_body_metrics").delete().eq("entry_date", entry_date));
+      onSave();
     },
 
     // Preset[], most recently used first.
@@ -92,18 +102,21 @@ export function createStore(sb) {
       const q = sb.from("nutrition_presets");
       const row = check(await (id == null ? q.insert(fields) : q.update({ ...fields, last_amount: null }).eq("id", id)).select(PRESET).single());
       delete memo.presets;
+      onSave();
       return row;
     },
 
     async deletePreset(id) {
       check(await sb.from("nutrition_presets").delete().eq("id", id));
       delete memo.presets;
+      onSave();
     },
 
     // Remembers the amount just added and sets last_used_at to now.
     async touchPreset(id, amount) {
       check(await sb.from("nutrition_presets").update({ last_amount: amount, last_used_at: new Date().toISOString() }).eq("id", id));
       delete memo.presets;
+      onSave();
     },
 
     // Upsert on (user_id, effective_from): a second save for the same date replaces the first.
@@ -112,6 +125,7 @@ export function createStore(sb) {
         .upsert({ effective_from, protein, fat, carbs }, { onConflict: "user_id,effective_from" })
         .select("effective_from, protein, fat, carbs").single());
       delete memo.goals;
+      onSave();
       return row;
     },
   };
