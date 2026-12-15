@@ -100,7 +100,8 @@ object Api {
                         try {
                             http(next.getString("method"), next.getString("path"), next.optString("body").ifEmpty { null }, token)
                         } catch (e: HttpError) {
-                            if (e.code >= 500) throw e
+                            if (e.code == 401) Store.put(context, "expires" to "0") // sign in again on the next try
+                            if (e.code == 401 || e.code == 429 || e.code >= 500) throw e // keep it and try later
                             refused = reason(e) // retrying would not help, so drop it
                         }
                         Store.edit(context, "outbox") { it.apply { remove(0) } }
