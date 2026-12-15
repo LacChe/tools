@@ -1,5 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/+esm";
 import { clearKeys } from "./shared/cycle-keys.js";
+import { clearCache } from "./shared/cache.js?v=1";
 
 // Publishable key: safe to ship. Access is enforced by row-level security.
 const SUPABASE_URL = "https://ystddrpqrtduvfwsdvft.supabase.co";
@@ -34,7 +35,7 @@ async function fetchWithRefresh(input, init) {
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchWithRefresh } });
 
 // Signed out here, in another tab, or because the refresh token is no longer valid: back to login.
-sb.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") goLogin(); });
+sb.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") { clearCache(localStorage); goLogin(); } });
 
 export async function requireAuth() {
   const { data } = await sb.auth.getSession();
@@ -48,6 +49,7 @@ export async function requireAuth() {
 export async function signOut() {
   // The login page clears these too, which covers automatic sign-outs.
   await clearKeys();
+  clearCache(localStorage);
   // "local" ends only this device's session. The default would end every device's, so signing out in one browser
   // broke the others ("Not signed in").
   const { error } = await sb.auth.signOut({ scope: "local" });

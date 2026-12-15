@@ -54,6 +54,9 @@
 
 * { box-sizing: border-box; }
 
+/* Something on screen could not be refreshed from the server: a faint line along the top edge. */
+html[data-stale]::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--border-width); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--muted) 60%, transparent), transparent); pointer-events: none; z-index: 100; }
+
 body {
   margin: 0;
   background: var(--bg);
