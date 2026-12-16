@@ -5,8 +5,8 @@ import { t, applyStatic } from "./i18n.js?v=10";
 import { createStore } from "./store.js?v=10";
 import * as prefs from "./prefs.js?v=1";
 import { mount as mountSettings } from "./settings.js?v=4";
-import { mount as mountDay } from "./day.js?v=9";
-import { mount as mountTrends } from "./trends.js?v=8";
+import { mount as mountDay } from "./day.js?v=10";
+import { mount as mountTrends } from "./trends.js?v=9";
 import { today } from "../../shared/dates.js";
 
 applyStatic();

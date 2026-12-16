@@ -2,12 +2,12 @@
 // Gets the store through ctx; imports only its own parts, never the store or another view.
 import { goalFor } from "./macros.js?v=3";
 import { formatQty } from "./units.js?v=3";
-import { el, guard } from "./fields.js?v=5";
-import { drawSummary } from "./summary.js?v=3";
-import { mountWeightRow } from "./weight-row.js?v=4";
-import { createAmountSheet } from "./amount.js?v=4";
-import { createFoods } from "./foods.js?v=3";
-import { createEntrySheet } from "./entry.js?v=3";
+import { el, guard } from "./fields.js?v=6";
+import { drawSummary } from "./summary.js?v=4";
+import { mountWeightRow } from "./weight-row.js?v=5";
+import { createAmountSheet } from "./amount.js?v=5";
+import { createFoods } from "./foods.js?v=4";
+import { createEntrySheet } from "./entry.js?v=4";
 import { getLang } from "./i18n.js?v=10";
 import { round } from "../../shared/numbers.js";
 import { addDays, parseISO } from "../../shared/dates.js";

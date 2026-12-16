@@ -3,6 +3,7 @@
 import { sb, requireAuth } from "../../auth.js";
 import { openData } from "../../shared/data.js?v=3";
 import { today } from "../../shared/dates.js";
+import { twoTap } from "../../shared/two-tap.js";
 import { fmt, money, catColor } from "./common.js";
 import { t, applyStatic, catName, curName } from "./i18n.js";
 import { parseAmount, pickCurrency, groupByDay, daySums, isFutureDate, isZero } from "./logic.js?v=2";
@@ -311,16 +312,14 @@ document.addEventListener("outbox:sent", () => { if (!outbox.pending().length) r
 
 // Edit ------------------------------------------------------------------
 let editing = null;
-let delTimer;
-const resetDelete = () => {
-  clearTimeout(delTimer);
-  $("deleteBtn").textContent = t("delete");
-  $("deleteBtn").dataset.armed = "";
-};
+const del = twoTap({
+  onArm: () => { $("deleteBtn").textContent = t("deleteArm"); },
+  onDisarm: () => { $("deleteBtn").textContent = t("delete"); },
+});
 const openEdit = (e) => {
   if (e.id == null) return; // not saved yet: it can be changed once it is
   editing = e;
-  resetDelete();
+  del.reset();
   $("editError").textContent = "";
   $("editInfo").textContent = `${e.entry_date} · ${lab(e.category)} · ${e.currency}`;
   $("eAmount").value = fmt(e.amount);
@@ -348,14 +347,7 @@ $("editForm").addEventListener("submit", async (ev) => {
   changed();
 });
 $("deleteBtn").addEventListener("click", () => {
-  const btn = $("deleteBtn");
-  if (!btn.dataset.armed) {
-    btn.dataset.armed = "1";
-    btn.textContent = t("deleteArm");
-    delTimer = setTimeout(resetDelete, 4000);
-    return;
-  }
-  resetDelete();
+  if (!del.tap()) return;
   save({ app: "expenses", label: `${editing.entry_date} · × ${lab(editing.category)}`, op: "delete", table: "expenses_entries", match: { id: editing.id } });
   closeAll();
   entries = entries.filter((x) => x.id !== editing.id);
