@@ -240,17 +240,6 @@ const resetAndLoad = async () => {
   recheck();
 };
 
-// Local updates after a save: no refetch, so already-loaded older pages stay put.
-const applyUpsert = (row) => {
-  if (!row || row.id == null) return resetAndLoad();
-  const i = entries.findIndex((e) => e.id === row.id);
-  if (i >= 0) entries[i] = row;
-  else if (!hasMore || before === null || row.entry_date >= before) entries.push(row);
-  // else: older than what is loaded; it shows up when the user scrolls to it.
-  render();
-  updateEnd();
-};
-
 // Draws the saved copy, and again when the server's answer differs.
 onData = (data) => {
   const picked = $("fCurrency").value;

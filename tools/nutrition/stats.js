@@ -5,9 +5,6 @@
 import { addDays } from "../../shared/dates.js";
 import { sumMacros, goalFor, percentOfGoal } from "./macros.js?v=3";
 
-const KEYS = ["protein", "fat", "carbs", "kcal"];
-const EPS = 1e-9; // a ratio such as 198/180 may land a hair off 1.1; the band is inclusive
-
 // The n dates before today, oldest first.
 export const lastDays = (today, n) => Array.from({ length: n }, (_, i) => addDays(today, i - n));
 

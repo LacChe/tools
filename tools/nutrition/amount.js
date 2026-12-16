@@ -2,13 +2,13 @@
 import { kcal } from "./macros.js?v=3";
 import { formatAmount, formatQty } from "./units.js?v=3";
 import { checkAmount, shortcutAmounts, startAmount } from "./rules.js?v=1";
-import { field, guard, sheet } from "./fields.js?v=7";
+import { field, guard, sheet } from "./fields.js?v=8";
 import { el } from "../../shared/dom.js";
 import { round } from "../../shared/numbers.js";
 
 const SHORTCUTS = [0.5, 1, 2]; // servings
 
-export function createAmountSheet(ctx, { getDate, onAdded }) {
+export function createAmountSheet(ctx, getDate) {
   const { store, t, today } = ctx;
   let preset = null;
   const unit = () => preset.qty_unit ?? "serving"; // multipliers read as fractions, like servings
@@ -53,7 +53,6 @@ export function createAmountSheet(ctx, { getDate, onAdded }) {
       await store.touchPreset(preset, r.amount);
       dialog.close();
       ctx.changed();
-      await onAdded();
     });
   });
 
