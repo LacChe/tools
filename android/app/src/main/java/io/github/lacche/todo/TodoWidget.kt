@@ -44,7 +44,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import kotlinx.coroutines.launch
 
-val TASK_ID = ActionParameters.Key<Long>("id")
+val TASK_ID = ActionParameters.Key<String>("task")
 val LIST = ActionParameters.Key<String>("list")
 val TITLE = ActionParameters.Key<String>("title")
 val OP = ActionParameters.Key<String>("op")
@@ -79,9 +79,9 @@ class Tap : ActionCallback {
                 Store.put(context, "list" to parameters[LIST])
                 TodoWidget().update(context, glanceId)
             }
-            // A task still waiting for its number cannot be changed yet.
-            "done" -> if (parameters[TASK_ID]!! > 0) Api.setDone(context, parameters[TASK_ID]!!, parameters[DONE]!!)
-            "delete" -> if (parameters[TASK_ID]!! > 0) Api.delete(context, parameters[TASK_ID]!!)
+            // No id: see Task in Store.kt.
+            "done" -> parameters[TASK_ID]?.takeIf { it.isNotEmpty() }?.let { Api.setDone(context, it, parameters[DONE]!!) }
+            "delete" -> parameters[TASK_ID]?.takeIf { it.isNotEmpty() }?.let { Api.delete(context, it) }
         }
     }
 }
@@ -130,7 +130,7 @@ private fun Content(state: Snapshot) {
         val rows = state.tasks.filter { it.list == state.list }
         if (rows.isEmpty()) Text(state.text("empty"), GlanceModifier.padding(12.dp), style(state.color("muted"), 14))
         else LazyColumn(GlanceModifier.fillMaxWidth()) {
-            items(rows, { it.id }) { task -> TaskRow(state, task) }
+            items(rows) { task -> TaskRow(state, task) }
         }
     }
 }
@@ -155,7 +155,7 @@ private fun TaskRow(state: Snapshot, task: Task) {
                 colorFilter = ColorFilter.tint(ColorProvider(Color(state.color(if (task.done) "accent" else "ring")))),
             )
         }
-        val edit = if (task.id < 0) null else actionStartActivity<TaskBoxActivity>(
+        val edit = if (task.id.isEmpty()) null else actionStartActivity<TaskBoxActivity>(
             actionParametersOf(LIST to task.list, TASK_ID to task.id, TITLE to task.title),
         )
         val title = GlanceModifier.defaultWeight().padding(vertical = 10.dp)
