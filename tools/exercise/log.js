@@ -1,19 +1,18 @@
 // Log tab: record a day's sets. Every set is saved the moment it is added.
+// This file owns the day on screen; the set dialog is set-form.js and the routine drafts are drafts.js.
 import { sb } from "../../auth.js";
 import { applyDay } from "./day-changes.js?v=1";
 import { state, catalogById } from "./state.js";
-import { t, nameOf, getLang } from "./i18n.js";
+import { t, getLang } from "./i18n.js";
 import { pickExercise, resetRecents } from "./picker.js";
 import { openCreateRoutine } from "./routines.js";
+import { createSetForm } from "./set-form.js?v=1";
+import { createDrafts } from "./drafts.js?v=1";
 import { today, addDays, parseISO } from "../../shared/dates.js";
-import {
-  units, toDisplayWeight, fromDisplayWeight, toDisplayDistance,
-  fmtDuration,
-} from "./common.js";
+import { units, toDisplayWeight, fromDisplayWeight } from "./common.js";
 import { parseNum } from "../../shared/numbers.js";
-import { clampToToday, setText as setTextOf, summarize as summarizeOf, copySource, parseSet } from "./logic.js?v=2";
-import { twoTap } from "../../shared/two-tap.js";
-import { METRICS, metricName, exName } from "./names.js";
+import { clampToToday, setText as setTextOf, summarize as summarizeOf } from "./logic.js?v=2";
+import { exName } from "./names.js";
 import { changedFields } from "../../shared/db.js";
 
 const $ = (id) => document.getElementById(id);
@@ -21,14 +20,11 @@ const $ = (id) => document.getElementById(id);
 const changed = () => document.dispatchEvent(new CustomEvent("exercise:changed", {
   detail: { date: cur.date, sets: cur.sets.slice(), session: cur.session },
 }));
-const open = (id) => $(id).classList.add("open");
-const close = (id) => $(id).classList.remove("open");
 
 // Day state ------------------------------------------------------------------------------------
 let cur = { date: null, session: null, sets: [], drafts: [] };
 let loadSeq = 0;
 const lastCache = new Map(); // "exerciseId|date" -> sets of that exercise's previous session
-let draftSeq = 0;
 
 const showError = (msg) => { $("logError").textContent = msg; };
 // A change on `date` can only affect "last time" lookups made for later days.
@@ -85,7 +81,7 @@ const day = state.live({
     cur = { ...cur, session: row ? session : null, sets };
     render();
     fillLastTimes(loadSeq);
-    buildDrafts();
+    drafts.build();
   },
 });
 // Queues a save about the day on screen. The screen is redrawn before this returns.
@@ -95,7 +91,7 @@ const load = async (date) => {
   date = clampToToday(date, today()); // no logging in the future
   const seq = ++loadSeq;
   cur = { date, session: null, sets: [], drafts: [] };
-  draftSeq++;
+  drafts.cancel();
   $("logDate").value = date;
   $("logDate").max = today();
   $("logNext").disabled = date >= today();
@@ -172,7 +168,7 @@ const render = () => {
   }
   $("sBody").setAttribute("aria-label", `${t("bodyweight")} (${units.weight})`);
   $("logSaveRt").hidden = !cur.sets.length;
-  renderDrafts();
+  drafts.render();
 };
 
 const fillLastTimes = async (seq) => {
@@ -215,254 +211,12 @@ const addSet = (exId, v) => {
   changed();
 };
 
-// Set form (add and edit) ----------------------------------------------------------------------
-const fields = {}; // metric -> { wrap, input, toggle }
-let sf = null; // { mode, ex, date, set, copy }
-const del = twoTap({
-  onArm: () => { $("setDelete").textContent = t("deleteArm"); },
-  onDisarm: () => { $("setDelete").textContent = t("delete"); },
+// The set dialog and the routine drafts live in their own files.
+const openSetForm = createSetForm({
+  day: () => cur, lastSession, addSet, change, showError,
+  edited: () => { bumpCaches(cur.date); changed(); },
 });
-const resetArm = del.reset;
-
-const labelFor = (m) => {
-  if (m === "weight") return `${metricName(m)} (${units.weight})`;
-  if (m === "distance") return `${metricName(m)} (${units.distance})`;
-  if (m === "duration") return `${metricName(m)} (m:ss)`;
-  return metricName(m);
-};
-
-const buildFields = (ex) => {
-  const frag = document.createDocumentFragment();
-  for (const m of METRICS) {
-    const required = ex.required_metrics.includes(m);
-    if (!required && !ex.optional_metrics.includes(m)) continue;
-    const wrap = document.createElement("label");
-    wrap.className = "field";
-    const span = document.createElement("span");
-    span.textContent = labelFor(m);
-    const input = document.createElement("input");
-    input.type = "text";
-    input.autocomplete = "off";
-    input.inputMode = m === "reps" ? "numeric" : m === "duration" ? "text" : "decimal";
-    wrap.append(span, input);
-    fields[m] = { wrap, input, required };
-    if (!required) {
-      wrap.hidden = true;
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "neutral-btn";
-      toggle.textContent = t("addMetric", { metric: metricName(m) });
-      toggle.addEventListener("click", () => { wrap.hidden = false; toggle.hidden = true; input.focus(); });
-      fields[m].toggle = toggle;
-      frag.append(toggle);
-    }
-    frag.append(wrap);
-  }
-  $("setFields").replaceChildren(frag);
-};
-
-const reveal = (m) => { const f = fields[m]; if (f?.toggle) { f.wrap.hidden = false; f.toggle.hidden = true; } };
-
-// Fill the form from a stored set.
-const fillFrom = (s) => {
-  const vals = {
-    reps: s.reps == null ? "" : String(s.reps),
-    weight: s.weight == null ? "" : String(toDisplayWeight(s.weight)),
-    duration: s.duration_sec == null ? "" : fmtDuration(s.duration_sec),
-    distance: s.distance_m == null ? "" : String(toDisplayDistance(s.distance_m)),
-  };
-  for (const m of Object.keys(fields)) {
-    fields[m].input.value = vals[m];
-    if (vals[m] !== "") reveal(m);
-  }
-  $("setSide").value = s.side ?? "";
-  $("setWarm").checked = !!s.is_warmup;
-};
-
-async function openSetForm({ mode, exId, set, prefill, fill }) {
-  const ex = catalogById().get(mode === "edit" ? set.exercise_id : exId);
-  if (!ex) return showError(t("missingExercise"));
-  sf = { mode, ex, date: cur.date, set: set ?? null, copy: null };
-  for (const k of Object.keys(fields)) delete fields[k];
-  buildFields(ex);
-  resetArm();
-  $("setError").textContent = "";
-  $("setTitle").textContent = t(mode === "edit" ? "editSetTitle" : "addSetTitle");
-  $("setInfo").textContent = exName(ex);
-  $("setSideWrap").hidden = !ex.unilateral;
-  $("setSide").replaceChildren(new Option(t("sideNone"), ""), new Option(t("sideLeft"), "left"), new Option(t("sideRight"), "right"));
-  $("setSide").value = "";
-  $("setWarm").checked = false;
-  $("setDelete").hidden = mode !== "edit";
-  $("setCopy").hidden = true;
-  $("setSave").textContent = t(mode === "edit" ? "save" : "saveSet");
-  if (mode === "edit") fillFrom(set);
-
-  // "Copy last set": the previous set of this exercise today, else from its last session.
-  if (mode === "add") {
-    sf.copy = copySource(cur.sets, ex.id, []);
-    if (!sf.copy) sf.copy = copySource([], ex.id, await lastSession(ex.id, sf.date));
-    $("setCopy").hidden = !sf.copy;
-    if (fill) fillFrom(fill);
-    else if (prefill && sf.copy) fillFrom(sf.copy);
-  }
-  open("setOverlay");
-}
-
-$("setCopy").addEventListener("click", () => { if (sf?.copy) fillFrom(sf.copy); });
-
-// Reads the form. Returns { values } or { error }.
-const readForm = () => {
-  const r = parseSet(
-    Object.entries(fields).map(([metric, f]) => ({ metric, raw: f.input.value, shown: !f.wrap.hidden, required: f.required })),
-    { unilateral: sf.ex.unilateral, side: $("setSide").value, warmup: $("setWarm").checked },
-  );
-  if (r.error) return { error: t(r.error, { metric: metricName(r.metric) }) };
-  return r;
-};
-
-$("setForm").addEventListener("submit", (ev) => {
-  ev.preventDefault();
-  if (!sf) return;
-  $("setError").textContent = "";
-  const { values, error } = readForm();
-  if (error) { $("setError").textContent = error; return; }
-  close("setOverlay");
-  if (sf.mode === "add") return addSet(sf.ex.id, values);
-  const changedValues = changedFields(sf.set, values);
-  if (!Object.keys(changedValues).length) return;
-  change(exName(sf.ex), {
-    op: "update", table: "exercise_sets", values: changedValues,
-    match: { client_id: sf.set.client_id }, needs: [sf.set.client_id],
-  });
-  bumpCaches(cur.date);
-  changed();
-});
-
-// Two-tap delete: the first tap arms it, the second within 4 seconds confirms.
-$("setDelete").addEventListener("click", () => {
-  if (!sf || sf.mode !== "edit") return;
-  if (!del.tap()) return;
-  close("setOverlay");
-  change(`× ${exName(sf.ex)}`, { op: "delete", table: "exercise_sets", match: { client_id: sf.set.client_id }, needs: [sf.set.client_id] });
-  // An empty day should not linger (a started routine keeps its day).
-  if (!cur.sets.length && cur.session && cur.session.routine_id == null) {
-    change("×", { op: "rpc", fn: "exercise_drop_empty_session", args: { p_entry_date: cur.date } });
-  }
-  bumpCaches(cur.date);
-  changed();
-});
-
-// Routines: drafts, start, save as routine ---------------------------------------------------------
-const FIELD = { reps: "reps", weight: "weight", duration: "duration_sec", distance: "distance_m" };
-const draftValues = (set) => ({
-  reps: set?.reps ?? null, weight: set?.weight ?? null, duration_sec: set?.duration_sec ?? null,
-  distance_m: set?.distance_m ?? null, side: set?.side ?? null, is_warmup: false,
-});
-const complete = (ex, v) => ex.required_metrics.every((m) => v[FIELD[m]] != null);
-const currentRoutine = () => (cur.session?.routine_id != null ? state.routines.find((r) => r.id === cur.session.routine_id) ?? null : null);
-
-// Draft rows for the day's routine: what is left of each exercise's target sets, pre-filled from
-// the user's last session of it. Drafts are never stored; ticking one saves it as a real set.
-const buildDrafts = async () => {
-  const mySeq = ++draftSeq;
-  const routine = currentRoutine();
-  const out = [];
-  if (routine) {
-    const byId = catalogById();
-    routine.items.forEach((item) => { if (byId.has(item.exercise_id)) lastSession(item.exercise_id, cur.date); }); // all at once
-    for (const item of routine.items) {
-      const ex = byId.get(item.exercise_id);
-      if (!ex || ex.archived) continue; // missing or archived exercises are skipped
-      const logged = cur.sets.filter((s) => s.exercise_id === ex.id).length;
-      const remaining = Math.max(0, (Number(item.sets) || 0) - logged);
-      if (!remaining) continue;
-      const hist = await lastSession(ex.id, cur.date);
-      if (mySeq !== draftSeq) return;
-      out.push({ exId: ex.id, rows: Array.from({ length: remaining }, (_, k) => draftValues(hist[logged + k] ?? hist.at(-1) ?? null)) });
-    }
-  }
-  if (mySeq !== draftSeq) return;
-  cur.drafts = out;
-  renderDrafts();
-};
-
-const renderDrafts = () => {
-  const host = $("logDrafts");
-  const routine = currentRoutine();
-  host.hidden = !cur.drafts.length;
-  if (!cur.drafts.length) { host.replaceChildren(); return; }
-  const byId = catalogById();
-  const frag = document.createDocumentFragment();
-  const title = document.createElement("h2");
-  title.className = "sec-title";
-  title.textContent = t("routineDrafts", { name: routine ? nameOf(routine) || t("unnamed") : "" });
-  frag.append(title);
-  for (const g of cur.drafts) {
-    const ex = byId.get(g.exId);
-    const box = document.createElement("div");
-    box.className = "log-group";
-    const name = document.createElement("span");
-    name.className = "log-name";
-    name.textContent = exName(ex);
-    box.append(name);
-    g.rows.forEach((v) => {
-      const row = document.createElement("div");
-      row.className = "draft-row";
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "log-set draft";
-      const ok = complete(ex, v);
-      b.textContent = ok ? setText(v) : t("draftEmpty");
-      b.addEventListener("click", () => openSetForm({ mode: "add", exId: g.exId, fill: v }));
-      const tick = document.createElement("button");
-      tick.type = "button";
-      tick.className = "tick-btn";
-      tick.textContent = "✓";
-      tick.setAttribute("aria-label", t("tickSet"));
-      tick.addEventListener("click", () => {
-        if (!ok) return openSetForm({ mode: "add", exId: g.exId, fill: v }); // needs values first
-        tick.disabled = true;
-        addSet(g.exId, v);
-      });
-      row.append(b, tick);
-      box.append(row);
-    });
-    frag.append(box);
-  }
-  host.replaceChildren(frag);
-};
-
-const renderRoutinePick = () => {
-  const items = state.routines.filter((r) => !r.archived).sort((a, b) => (nameOf(a) || "").localeCompare(nameOf(b) || ""));
-  const frag = document.createDocumentFragment();
-  for (const r of items) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ex-row";
-    const n = document.createElement("span");
-    n.className = "ex-name";
-    n.textContent = nameOf(r) || t("unnamed");
-    const m = document.createElement("span");
-    m.className = "ex-meta";
-    m.textContent = t("exerciseCount", { n: r.items.length });
-    b.append(n, m);
-    b.addEventListener("click", () => { close("rtPickOverlay"); startRoutine(r); });
-    frag.append(b);
-  }
-  $("rtPickList").replaceChildren(frag);
-  $("rtPickEmpty").hidden = items.length > 0;
-};
-$("logStart").addEventListener("click", () => { renderRoutinePick(); open("rtPickOverlay"); });
-
-// Upsert today's session with the routine (user_id is explicit so the insert path matches the unique key).
-const startRoutine = (routine) => {
-  showError("");
-  change(nameOf(routine) || t("unnamed"), {
-    op: "upsert", table: "exercise_sessions", onConflict: "user_id,entry_date",
-    values: { user_id: state.userId, entry_date: cur.date, routine_id: routine.id },
-  });
-};
+const drafts = createDrafts({ day: () => cur, lastSession, addSet, change, setText, openSetForm, showError });
 
 // "Save as routine": each distinct exercise of the day in order, with its (non-warm-up) set count.
 $("logSaveRt").addEventListener("click", () => {
@@ -484,8 +238,8 @@ document.addEventListener("outbox:sent", ({ detail }) => {
 });
 window.addEventListener("hashchange", () => { const d = hashDate(); if (d && d !== cur.date) load(d); });
 
-document.addEventListener("exercise:catalog", () => { render(); fillLastTimes(loadSeq); buildDrafts(); });
-document.addEventListener("exercise:routines", () => { buildDrafts(); });
+document.addEventListener("exercise:catalog", () => { render(); fillLastTimes(loadSeq); drafts.build(); });
+document.addEventListener("exercise:routines", () => { drafts.build(); });
 document.addEventListener("exercise:units", () => { render(); });
 
 load(hashDate() ?? today());
