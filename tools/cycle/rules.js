@@ -1,13 +1,12 @@
 // Cycle rules and figures. Plain functions: entries and today's date in, numbers out. No page or database code.
 // The thresholds are this app's working choice, not a clinical definition.
-import { addDays, parseISO } from "../../shared/dates.js";
+import { addDays, daysBetween } from "../../shared/dates.js";
 
 export const FLOWS = ["none", "spotting", "light", "medium", "heavy"];
 export const PAINS = ["none", "mild", "moderate", "severe"];
 export const DEFAULT_LENGTH = 28;
 const RECENT = 6; // averages and ranges use this many
 
-export const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
 const isPeriodFlow = (e) => FLOWS.indexOf(e.flow) >= FLOWS.indexOf("spotting"); // any flow but none counts, spotting included
 
 // [{ start, end, length }], oldest first.

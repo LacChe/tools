@@ -5,7 +5,7 @@ import { state, catalogById } from "./state.js";
 import { t, nameOf } from "./i18n.js";
 import { twoTap } from "../../shared/two-tap.js";
 import { pickExercise } from "./picker.js";
-import { filterRoutines, checkRoutine, formMode } from "./rules.js?v=2";
+import { filterRoutines, checkRoutine, formMode, findNameClash } from "./rules.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const SELECT = "*, creator:hub_profiles!created_by(display_name)";
@@ -148,9 +148,7 @@ $("rtAddEx").addEventListener("click", async () => {
 
 const mapError = (error) => {
   if (error.code === "23505") {
-    const en = $("rtNameEn").value.trim().toLowerCase();
-    const zh = $("rtNameZh").value.trim().toLowerCase();
-    const hit = state.routines.find((r) => r.id !== form.row?.id && ((en && r.name_en?.toLowerCase() === en) || (zh && r.name_zh?.toLowerCase() === zh)));
+    const hit = findNameClash(state.routines, form.row?.id, $("rtNameEn").value, $("rtNameZh").value);
     return showError(hit ? t("routineNameTaken", { name: rtName(hit) }) : t("badData"));
   }
   if (error.code === "23514") return showError(t("badData"));

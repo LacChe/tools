@@ -8,9 +8,6 @@ import { sumMacros, goalFor, percentOfGoal } from "./macros.js?v=3";
 // The n dates before today, oldest first.
 export const lastDays = (today, n) => Array.from({ length: n }, (_, i) => addDays(today, i - n));
 
-// Whole days from one date to a later one. Both parse as UTC midnight, so clock changes cannot skew it.
-export const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
-
 // Each date's percent of that day's own goal. null (a gap) for a partial day, a day with no entries or no goal.
 export const dailyPercent = ({ dates, entriesByDate, goals, incomplete }) =>
   dates.map((date) => {

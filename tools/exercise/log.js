@@ -5,7 +5,7 @@ import { state, catalogById } from "./state.js";
 import { t, nameOf, getLang } from "./i18n.js";
 import { pickExercise, resetRecents } from "./picker.js";
 import { openCreateRoutine } from "./routines.js";
-import { today, localISO, parseISO } from "../../shared/dates.js";
+import { today, addDays, parseISO } from "../../shared/dates.js";
 import {
   units, toDisplayWeight, fromDisplayWeight, toDisplayDistance,
   fmtDuration,
@@ -47,7 +47,6 @@ const setHash = (date) => {
   if (view && view !== "log") return; // another tab is showing: leave the hash alone
   try { history.replaceState(null, "", date === today() ? "#log" : `#log?date=${date}`); } catch { /* ignore */ }
 };
-const shiftDate = (date, days) => { const d = parseISO(date); d.setDate(d.getDate() + days); return localISO(d); };
 
 // Formatting -----------------------------------------------------------------------------------
 const sideLabel = (side) => (side === "left" ? t("sideLeft") : side === "right" ? t("sideRight") : "");
@@ -477,8 +476,8 @@ $("logSaveRt").addEventListener("click", () => {
 
 // Date bar and wiring --------------------------------------------------------------------------
 $("logRetry").addEventListener("click", () => load(cur.date));
-$("logPrev").addEventListener("click", () => load(shiftDate(cur.date, -1)));
-$("logNext").addEventListener("click", () => load(shiftDate(cur.date, 1)));
+$("logPrev").addEventListener("click", () => load(addDays(cur.date, -1)));
+$("logNext").addEventListener("click", () => load(addDays(cur.date, 1)));
 $("logDate").addEventListener("change", () => { if ($("logDate").value) load($("logDate").value); });
 // The server has a queued change: "last time", History and Progress can read it now.
 document.addEventListener("outbox:sent", ({ detail }) => {

@@ -69,7 +69,7 @@ $("app").hidden = false;
 started = true;
 await import("./library.js"); // these register their listeners; they need state to be filled first
 await import("./routines.js");
-await import("./log.js?v=5");
+await import("./log.js?v=6");
 await import("./history.js?v=3");
 await import("./progress.js");
 

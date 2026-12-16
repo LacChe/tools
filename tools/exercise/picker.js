@@ -4,6 +4,7 @@ import { sb } from "../../auth.js";
 import { state } from "./state.js";
 import { t, nameOf } from "./i18n.js";
 import { openCreate } from "./library.js";
+import { filterCatalog } from "./rules.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const exName = (e) => nameOf(e) || t("unnamed");
@@ -23,8 +24,7 @@ const settle = (value) => { const r = resolver; resolver = null; r?.(value); };
 const render = async () => {
   const q = $("pickSearch").value.trim().toLowerCase();
   const rank = new Map((await loadRecents()).map((id, i) => [id, i]));
-  const items = state.catalog
-    .filter((e) => !e.archived && (!q || [e.name_en, e.name_zh].some((n) => n && n.toLowerCase().includes(q))))
+  const items = filterCatalog(state.catalog, { q })
     .sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9) || exName(a).localeCompare(exName(b)));
   const frag = document.createDocumentFragment();
   for (const e of items) {

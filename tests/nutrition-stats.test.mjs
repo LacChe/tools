@@ -31,7 +31,8 @@ test("no weights give no trend", () => {
   assert.deepEqual(weightTrend([]), []);
 });
 
-import { lastDays, daysBetween, dailyPercent } from "../tools/nutrition/stats.js";
+import { lastDays, dailyPercent } from "../tools/nutrition/stats.js";
+import { daysBetween } from "../shared/dates.js";
 
 const goal = (effective_from, protein = 100, fat = 50, carbs = 200) => ({ effective_from, protein, fat, carbs });
 const e = (protein, fat = 0, carbs = 0) => ({ protein, fat, carbs });
