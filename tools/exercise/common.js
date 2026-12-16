@@ -1,12 +1,9 @@
 // Helpers shared by the exercise views. Date helpers are in ../../shared/dates.js.
 import { pad } from "../../shared/dates.js";
-import { parseNum, round } from "../../shared/numbers.js";
-
-// Moved to shared/numbers.js; re-exported so the other exercise files keep their imports.
-export { parseNum, round };
+import { round } from "../../shared/numbers.js";
 
 // Units. Data is stored in kg, meters and seconds; these helpers convert for display and input.
-// The preference is a per-device choice kept in localStorage (Settings changes it in step 9).
+// The preference is a per-device choice kept in localStorage (changed in Settings).
 const UNITS_KEY = "exercise.units";
 export const units = { weight: "kg", distance: "m" };
 try {

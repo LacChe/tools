@@ -3,7 +3,7 @@ import { sb } from "../../auth.js";
 import { state, catalogById } from "./state.js";
 import { t, nameOf, labelOf } from "./i18n.js";
 import { twoTap } from "../../shared/two-tap.js";
-import { filterCatalog, checkExercise, findNameClash, parentChoices, withoutExercise, routinesUsing, canBeVariant, formMode } from "./rules.js?v=1";
+import { filterCatalog, checkExercise, findNameClash, parentChoices, withoutExercise, routinesUsing, canBeVariant, formMode } from "./rules.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const METRICS = ["reps", "weight", "duration", "distance"];

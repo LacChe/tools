@@ -20,8 +20,6 @@ export const UNITS = {
 
 const LB_PER_KG = 2.20462; // same as the exercise app, so a weight reads the same in both
 
-export const kindOf = (unit) => UNITS[unit]?.kind ?? null;
-
 // Null when the kinds differ or a unit is unknown. The result is not rounded.
 export const convert = (value, from, to) => {
   const a = UNITS[from];

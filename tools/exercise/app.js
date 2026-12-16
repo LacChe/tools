@@ -22,7 +22,7 @@ const fail = (msg) => {
   throw new Error("load failed");
 };
 
-// Shared state: later steps import these from here. It is kept on this device too, so it shows before the server answers.
+// Shared state: the view modules import it from state.js. It is kept on this device too, so it shows before the server answers.
 const SETUP = "exercise.data.setup";
 const fetchSetup = async () => {
   const [cat, prof, cata, rout] = await Promise.all([
@@ -67,8 +67,8 @@ $("app").hidden = false;
 started = true;
 await import("./library.js"); // these register their listeners; they need state to be filled first
 await import("./routines.js");
-await import("./log.js?v=4");
-await import("./history.js?v=2");
+await import("./log.js?v=5");
+await import("./history.js?v=3");
 await import("./progress.js");
 
 // A change to the shared lists (made here, after the server saved it) is kept on the device too.

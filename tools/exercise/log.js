@@ -8,9 +8,10 @@ import { openCreateRoutine } from "./routines.js";
 import { today, localISO, parseISO } from "../../shared/dates.js";
 import {
   units, toDisplayWeight, fromDisplayWeight, toDisplayDistance,
-  fmtDuration, parseNum,
+  fmtDuration,
 } from "./common.js";
-import { clampToToday, setText as setTextOf, summarize as summarizeOf, copySource, parseSet } from "./logic.js?v=1";
+import { parseNum } from "../../shared/numbers.js";
+import { clampToToday, setText as setTextOf, summarize as summarizeOf, copySource, parseSet } from "./logic.js?v=2";
 import { twoTap } from "../../shared/two-tap.js";
 
 const $ = (id) => document.getElementById(id);

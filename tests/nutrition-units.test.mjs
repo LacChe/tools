@@ -1,7 +1,7 @@
 // Run from the repo root: node --test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { UNITS, kindOf, convert, formatQty, formatAmount, parseAmount, displayWeight, toKg } from "../tools/nutrition/units.js";
+import { UNITS, convert, formatQty, formatAmount, parseAmount, displayWeight, toKg } from "../tools/nutrition/units.js";
 import { parseNum } from "../shared/numbers.js";
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} is not near ${b}`);
@@ -41,8 +41,8 @@ test("every unit has a kind and a positive factor", () => {
     assert.ok(["mass", "volume", "count"].includes(u.kind), code);
     assert.ok(u.factor > 0, code);
   }
-  assert.equal(kindOf("fl_oz"), "volume");
-  assert.equal(kindOf("nope"), null);
+  assert.equal(UNITS.fl_oz.kind, "volume");
+  assert.equal(UNITS.nope, undefined);
 });
 
 test("formatQty shows the number and the translated unit", () => {

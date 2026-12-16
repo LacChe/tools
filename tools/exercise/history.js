@@ -3,7 +3,7 @@ import { sb } from "../../auth.js";
 import { catalogById } from "./state.js";
 import { t, nameOf, getLang } from "./i18n.js";
 import { parseISO } from "../../shared/dates.js";
-import { isListed, daySummary } from "./rules.js?v=1";
+import { isListed, daySummary } from "./rules.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 40;

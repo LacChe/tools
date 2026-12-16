@@ -1,5 +1,6 @@
 // Exercise rules. Plain functions: values in, values out. No page or database code.
-import { fmtWeight, fmtDistance, fmtDuration, parseDuration, parseNum, fromDisplayWeight, fromDisplayDistance } from "./common.js";
+import { fmtWeight, fmtDistance, fmtDuration, parseDuration, fromDisplayWeight, fromDisplayDistance } from "./common.js";
+import { parseNum } from "../../shared/numbers.js";
 
 // A day's date can't be after today. Dates are "YYYY-MM-DD".
 export const clampToToday = (date, today) => (date > today ? today : date);
