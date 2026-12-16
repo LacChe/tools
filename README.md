@@ -20,7 +20,7 @@ the files are served as they are.
 ## Inside a tool
 
 `index.html` is the page, `app.js` starts it, `i18n.js` holds its words and `style.css` its own styles.
-Rules that can be tested without a page are in `rules.js` or `logic.js`. Every JavaScript file begins with a
+Rules that can be tested without a page are in `rules.js` or `logic.js`. Larger tools split screens or dialogs into their own files. Every JavaScript file begins with a
 comment saying what it does.
 
 ## Read before changing code
