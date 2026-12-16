@@ -120,6 +120,10 @@ button, .btn {
 }
 .tile .icon svg, .tile .icon img { width: var(--control-height-sm); height: var(--control-height-sm); display: block; }
 
+/* Opt in with class="no-scrollbar" on <html>: no scrollbar on the page or its panels; scrolling still works. */
+.no-scrollbar, .no-scrollbar .panel { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar, .no-scrollbar .panel::-webkit-scrollbar { display: none; }
+
 .thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--muted) transparent;
