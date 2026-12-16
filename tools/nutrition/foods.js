@@ -1,10 +1,10 @@
 // All foods: search the saved foods, pick one to add, or create, edit and delete them.
 // The list and the form are two sheets; one closes before the other opens.
 import { formatQty } from "./units.js?v=3";
-import { entryFields, guard, deleteButton, sheet } from "./fields.js?v=7";
+import { entryFields, guard, deleteButton, sheet } from "./fields.js?v=8";
 import { el } from "../../shared/dom.js";
 
-export function createFoods(ctx, { onPick, onChanged }) {
+export function createFoods(ctx, onPick) {
   const { store, t } = ctx;
   let foods = [], editing = null;
 
@@ -57,7 +57,6 @@ export function createFoods(ctx, { onPick, onChanged }) {
     await job();
     formSheet.close();
     ctx.changed();
-    await onChanged();
     await openList();
   });
 

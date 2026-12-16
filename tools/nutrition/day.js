@@ -2,13 +2,13 @@
 // Gets the store through ctx; imports only its own parts, never the store or another view.
 import { goalFor } from "./macros.js?v=3";
 import { formatQty } from "./units.js?v=3";
-import { guard } from "./fields.js?v=7";
+import { guard } from "./fields.js?v=8";
 import { el } from "../../shared/dom.js";
-import { drawSummary } from "./summary.js?v=5";
+import { drawSummary } from "./summary.js?v=6";
 import { mountWeightRow } from "./weight-row.js?v=6";
-import { createAmountSheet } from "./amount.js?v=6";
-import { createFoods } from "./foods.js?v=5";
-import { createEntrySheet } from "./entry.js?v=5";
+import { createAmountSheet } from "./amount.js?v=7";
+import { createFoods } from "./foods.js?v=6";
+import { createEntrySheet } from "./entry.js?v=6";
 import { getLang } from "./i18n.js?v=10";
 import { round } from "../../shared/numbers.js";
 import { addDays, parseISO } from "../../shared/dates.js";
@@ -53,10 +53,10 @@ export function mount(root, ctx) {
     readError, list, dock);
 
   const weightRow = mountWeightRow(weightBox, ctx);
-  const parts = { getDate: () => date, onAdded: () => {}, onChanged: () => {} }; // a queued change redraws the day itself
-  const amount = createAmountSheet(ctx, parts);
-  const allFoods = createFoods(ctx, { onPick: amount.open, onChanged: parts.onChanged });
-  const entrySheet = createEntrySheet(ctx, parts);
+  const getDate = () => date; // the sheets add to the day on screen; a queued change redraws it
+  const amount = createAmountSheet(ctx, getDate);
+  const allFoods = createFoods(ctx, amount.open);
+  const entrySheet = createEntrySheet(ctx, getDate);
   allBtn.addEventListener("click", () => allFoods.open());
   manualBtn.addEventListener("click", () => entrySheet.openNew());
 

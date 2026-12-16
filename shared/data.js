@@ -4,12 +4,10 @@ import { sb } from "../auth.js";
 import { createCache } from "./cache.js?v=2";
 import { createOutbox } from "./outbox.js?v=1";
 import { showFailed } from "./failed-list.js?v=3";
+import { check } from "./db.js";
 
 // A faint line at the top edge (base.css) while something on screen could not be refreshed.
 const showStale = (stale) => document.documentElement.toggleAttribute("data-stale", stale);
-
-// Rows from a Supabase answer, or a thrown error.
-export const rows = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 // The one place a queued change becomes a request. Every op is safe to send twice.
 function request(c) {
@@ -83,7 +81,7 @@ export function openData(session) {
 
   // Whether the user may use an app, answered from this device when it can be.
   const hasAccess = (app) => cache.access(app,
-    async () => rows(await sb.from("hub_app_access").select("app_id").eq("app_id", app)).length > 0,
+    async () => check(await sb.from("hub_app_access").select("app_id").eq("app_id", app)).length > 0,
     () => location.reload());
   opened = { cache, outbox, hasAccess, save, live };
   return opened;

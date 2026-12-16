@@ -2,14 +2,14 @@
 // Different units are never mixed: exercises are grouped by primary metric and each group gets its own chart.
 import { sb } from "../../auth.js";
 import { state, catalogById } from "./state.js";
-import { t, nameOf, getLang } from "./i18n.js";
+import { t, getLang } from "./i18n.js";
 import { pickExercise } from "./picker.js";
-import { today, addDays, parseISO } from "../../shared/dates.js";
+import { today, addDays, parseISO, daysBetween } from "../../shared/dates.js";
 import { toDisplayWeight, fmtWeight, fmtDistance, fmtDuration } from "./common.js";
 import { buildSeries, trend, rangeFrom } from "./rules.js?v=2";
+import { exName } from "./names.js";
 
 const $ = (id) => document.getElementById(id);
-const exName = (e) => nameOf(e) || t("unnamed");
 const NS = "http://www.w3.org/2000/svg";
 
 // How each metric is shown. Reading and combining the daily rows is in rules.js.
@@ -66,8 +66,6 @@ const svg = (tag, attrs = {}) => {
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
   return el;
 };
-
-const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
 
 const drawChart = (host, r) => {
   const { points, metric } = r;

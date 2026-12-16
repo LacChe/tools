@@ -11,7 +11,6 @@ const bar = (ratio) => {
   fill.style.width = `${barWidth(ratio)}%`;
   return [el("div", { className: "track" }, fill)];
 };
-const percent = percentText;
 
 export function drawSummary(root, { entries, goal }, t) {
   const totals = sumMacros(entries);
@@ -22,11 +21,11 @@ export function drawSummary(root, { entries, goal }, t) {
   const calories = el("div", { className: "m-kcal" },
     el("div", { className: "kcal-line" },
       el("span", {}, el("strong", { textContent: Math.round(totals.kcal) }), `${of} ${t("kcal")}`),
-      el("span", { className: "kcal-pct", textContent: percent(kcalRatio) })),
+      el("span", { className: "kcal-pct", textContent: percentText(kcalRatio) })),
     ...bar(kcalRatio));
   const macros = ["protein", "fat", "carbs"].map((k) => {
     const r = pct?.[k] ?? null;
-    const text = `${t(k)} ${round(totals[k], 1)} ${t("unit_g")}${r === null ? "" : ` · ${percent(r)}`}`;
+    const text = `${t(k)} ${round(totals[k], 1)} ${t("unit_g")}${r === null ? "" : ` · ${percentText(r)}`}`;
     return el("div", { className: `m-${k}` }, el("span", { textContent: text }), ...bar(r));
   });
 

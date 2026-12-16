@@ -5,7 +5,7 @@ import { state, catalogById } from "./state.js";
 import { t, nameOf, getLang } from "./i18n.js";
 import { pickExercise, resetRecents } from "./picker.js";
 import { openCreateRoutine } from "./routines.js";
-import { today, localISO, parseISO } from "../../shared/dates.js";
+import { today, addDays, parseISO } from "../../shared/dates.js";
 import {
   units, toDisplayWeight, fromDisplayWeight, toDisplayDistance,
   fmtDuration,
@@ -13,11 +13,10 @@ import {
 import { parseNum } from "../../shared/numbers.js";
 import { clampToToday, setText as setTextOf, summarize as summarizeOf, copySource, parseSet } from "./logic.js?v=2";
 import { twoTap } from "../../shared/two-tap.js";
+import { METRICS, metricName, exName } from "./names.js";
+import { changedFields } from "../../shared/db.js";
 
 const $ = (id) => document.getElementById(id);
-const METRICS = ["reps", "weight", "duration", "distance"];
-const metricName = (m) => t("m" + m[0].toUpperCase() + m.slice(1));
-const exName = (e) => (e ? nameOf(e) || t("unnamed") : t("missingExercise"));
 // History updates its list from this payload instead of refetching.
 const changed = () => document.dispatchEvent(new CustomEvent("exercise:changed", {
   detail: { date: cur.date, sets: cur.sets.slice(), session: cur.session },
@@ -47,7 +46,6 @@ const setHash = (date) => {
   if (view && view !== "log") return; // another tab is showing: leave the hash alone
   try { history.replaceState(null, "", date === today() ? "#log" : `#log?date=${date}`); } catch { /* ignore */ }
 };
-const shiftDate = (date, days) => { const d = parseISO(date); d.setDate(d.getDate() + days); return localISO(d); };
 
 // Formatting -----------------------------------------------------------------------------------
 const sideLabel = (side) => (side === "left" ? t("sideLeft") : side === "right" ? t("sideRight") : "");
@@ -92,8 +90,6 @@ const day = state.live({
 });
 // Queues a save about the day on screen. The screen is redrawn before this returns.
 const change = (label, fields) => state.save({ app: "exercise", date: cur.date, label: `${cur.date} · ${label}`, ...fields });
-// What a form changed, so an old copy does not undo a change made on another device.
-const changedFields = (before, after) => Object.fromEntries(Object.entries(after).filter(([k, v]) => (before[k] ?? null) !== (v ?? null)));
 
 const load = async (date) => {
   date = clampToToday(date, today()); // no logging in the future
@@ -410,7 +406,7 @@ const renderDrafts = () => {
     name.className = "log-name";
     name.textContent = exName(ex);
     box.append(name);
-    g.rows.forEach((v, k) => {
+    g.rows.forEach((v) => {
       const row = document.createElement("div");
       row.className = "draft-row";
       const b = document.createElement("button");
@@ -477,8 +473,8 @@ $("logSaveRt").addEventListener("click", () => {
 
 // Date bar and wiring --------------------------------------------------------------------------
 $("logRetry").addEventListener("click", () => load(cur.date));
-$("logPrev").addEventListener("click", () => load(shiftDate(cur.date, -1)));
-$("logNext").addEventListener("click", () => load(shiftDate(cur.date, 1)));
+$("logPrev").addEventListener("click", () => load(addDays(cur.date, -1)));
+$("logNext").addEventListener("click", () => load(addDays(cur.date, 1)));
 $("logDate").addEventListener("change", () => { if ($("logDate").value) load($("logDate").value); });
 // The server has a queued change: "last time", History and Progress can read it now.
 document.addEventListener("outbox:sent", ({ detail }) => {

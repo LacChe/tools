@@ -11,7 +11,7 @@ the files are served as they are.
 | `login.html`, `auth.js` | Signing in and out, the Supabase client |
 | `sw.js`, `push.js` | Notifications |
 | `base.css`, `theme.css` | Shared styles and each app's colours |
-| `shared/` | Code used by more than one page (saving, languages, dates, `el()` and so on) |
+| `shared/` | Code used by more than one page (saving, languages, dates, database and page helpers) |
 | `tools/<id>/` | One tool each; `tools.json` lists them |
 | `android/` | The to-do home screen widget ([README](android/README.md)) |
 | `db/` | A generated copy of the database schema |

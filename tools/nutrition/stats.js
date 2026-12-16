@@ -5,14 +5,8 @@
 import { addDays } from "../../shared/dates.js";
 import { sumMacros, goalFor, percentOfGoal } from "./macros.js?v=3";
 
-const KEYS = ["protein", "fat", "carbs", "kcal"];
-const EPS = 1e-9; // a ratio such as 198/180 may land a hair off 1.1; the band is inclusive
-
 // The n dates before today, oldest first.
 export const lastDays = (today, n) => Array.from({ length: n }, (_, i) => addDays(today, i - n));
-
-// Whole days from one date to a later one. Both parse as UTC midnight, so clock changes cannot skew it.
-export const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
 
 // Each date's percent of that day's own goal. null (a gap) for a partial day, a day with no entries or no goal.
 export const dailyPercent = ({ dates, entriesByDate, goals, incomplete }) =>

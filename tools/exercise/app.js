@@ -1,7 +1,7 @@
 // Exercise page: loads the shared setup (categories, exercises, routines) into state.js, then loads each tab's
 // module. Also handles the tabs, closing overlays, and Settings (units, display name).
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=4";
+import { openData } from "../../shared/data.js?v=5";
 import { overlay } from "../../shared/outbox.js?v=1";
 import { t, applyStatic } from "./i18n.js";
 import { state } from "./state.js";
@@ -69,8 +69,8 @@ $("app").hidden = false;
 started = true;
 await import("./library.js"); // these register their listeners; they need state to be filled first
 await import("./routines.js");
-await import("./log.js?v=5");
-await import("./history.js?v=3");
+await import("./log.js?v=8");
+await import("./history.js?v=5");
 await import("./progress.js");
 
 // A change to the shared lists (made here, after the server saved it) is kept on the device too.

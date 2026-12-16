@@ -2,12 +2,12 @@
 // (shared/outbox.js), so they return at once and every read below already includes them. Never touches the DOM.
 // Client queries never filter by user_id: the column default and row-level security handle it.
 import { overlay } from "../../shared/outbox.js?v=1";
+import { check, changedFields } from "../../shared/db.js";
 
 const PAGE = 1000; // Supabase's default row limit per request
 const ENTRY = "client_id, entry_date, name, qty_value, qty_unit, protein, fat, carbs, created_at";
 const PRESET = "client_id, name, qty_value, qty_unit, protein, fat, carbs, last_used_at, last_amount";
 const WEIGHT = "entry_date, weight_kg, note";
-const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 const by = (key, up = 1) => (a, b) => (a[key] < b[key] ? -up : a[key] > b[key] ? up : 0);
 const within = (from, to) => (row) => row.entry_date >= from && row.entry_date <= to;
@@ -19,8 +19,6 @@ const weightsWith = (rows, changes, from, to) => overlay(rows, changes, "nutriti
 const goalsWith = (rows, changes) => overlay(rows, changes, "nutrition_goals").sort(by("effective_from"));
 const presetsWith = (rows, changes) => overlay(rows, changes, "nutrition_presets").sort(by("last_used_at", -1));
 
-// The fields a form changed, so an old copy does not undo a change made on another device.
-const changedFields = (before, after) => Object.fromEntries(Object.entries(after).filter(([k, v]) => (before[k] ?? null) !== (v ?? null)));
 
 // save(change) queues a write; pending() is what is still waiting.
 export function createStore(sb, save, pending) {

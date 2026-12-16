@@ -1,12 +1,10 @@
 // The sheets for typing an entry by hand and for editing or deleting a logged one.
-import { entryFields, guard, deleteButton, sheet } from "./fields.js?v=7";
+import { entryFields, guard, deleteButton, sheet } from "./fields.js?v=8";
 import { el } from "../../shared/dom.js";
 
-export function createEntrySheet(ctx, { getDate, onChanged }) {
+export function createEntrySheet(ctx, getDate) {
   const { store, t, today } = ctx;
   let editing = null;
-
-  const done = async () => { ctx.changed(); await onChanged(); };
 
   // Manual: macros first, name and quantity folded away.
   const manual = entryFields(t, { fold: true });
@@ -23,7 +21,7 @@ export function createEntrySheet(ctx, { getDate, onChanged }) {
   const del = deleteButton(t, () => guard(t, del.button, editError, async () => {
     await store.deleteEntry(editing);
     editSheet.close();
-    await done();
+    ctx.changed();
   }));
   const editForm = el("form", { className: "stack", noValidate: true }, ...edit.nodes, editError, saveBtn, del.button);
   const editSheet = sheet(t, t("editEntry"), [editForm], del.reset);
@@ -46,7 +44,7 @@ export function createEntrySheet(ctx, { getDate, onChanged }) {
       await store.addEntry({ entry_date: getDate(), ...r.fields });
       addSheet.close();
       if (alsoSave.checked) await saveFood(r.fields);
-      await done();
+      ctx.changed();
     });
   });
 
@@ -57,7 +55,7 @@ export function createEntrySheet(ctx, { getDate, onChanged }) {
     guard(t, saveBtn, editError, async () => {
       await store.updateEntry(editing, r.fields);
       editSheet.close();
-      await done();
+      ctx.changed();
     });
   });
 

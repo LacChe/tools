@@ -3,10 +3,10 @@
 import { sb, requireAuth, signOut } from "../../auth.js";
 import { loadKeys } from "../../shared/cycle-keys.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=6";
-import { createStore } from "./store.js?v=1";
-import { createEditor } from "./editor.js?v=7";
-import { renderDetails } from "./details.js?v=6";
-import { renderSpiral } from "./spiral.js?v=7";
+import { createStore } from "./store.js?v=2";
+import { createEditor } from "./editor.js?v=8";
+import { renderDetails } from "./details.js?v=7";
+import { renderSpiral } from "./spiral.js?v=8";
 import { addDays, parseISO, today } from "../../shared/dates.js";
 
 applyStatic();

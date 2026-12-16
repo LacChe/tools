@@ -1,7 +1,7 @@
 // Expenses page, Records view: the add form, the paged list, editing and Settings. Loads reports.js the first
 // time Reports is opened. The rules are in logic.js.
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=4";
+import { openData } from "../../shared/data.js?v=5";
 import { today } from "../../shared/dates.js";
 import { twoTap } from "../../shared/two-tap.js";
 import { fmt, money, catColor } from "./common.js";
@@ -238,17 +238,6 @@ const resetAndLoad = async () => {
   render();
   updateEnd();
   recheck();
-};
-
-// Local updates after a save: no refetch, so already-loaded older pages stay put.
-const applyUpsert = (row) => {
-  if (!row || row.id == null) return resetAndLoad();
-  const i = entries.findIndex((e) => e.id === row.id);
-  if (i >= 0) entries[i] = row;
-  else if (!hasMore || before === null || row.entry_date >= before) entries.push(row);
-  // else: older than what is loaded; it shows up when the user scrolls to it.
-  render();
-  updateEnd();
 };
 
 // Draws the saved copy, and again when the server's answer differs.
