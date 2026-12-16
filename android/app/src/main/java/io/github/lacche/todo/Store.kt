@@ -24,8 +24,9 @@ data class Snapshot(
 
 // Used until the first sync. Same values as the web app's theme.
 private val DEFAULT_COLORS = mapOf(
-    "bg" to 0xFF0D0F14.toInt(), "surface" to 0xFF161A22.toInt(), "text" to 0xFFECE6D6.toInt(),
-    "muted" to 0xFF8B93A3.toInt(), "accent" to 0xFF6E9E9B.toInt(), "accent-2" to 0xFF5B7776.toInt(),
+    "bg" to 0xFF0E1012.toInt(), "surface" to 0xFF121618.toInt(), "text" to 0xFFECE6D6.toInt(),
+    "muted" to 0xFF9AA3A1.toInt(), "faint" to 0xFF626B69.toInt(), "ring" to 0xFF7A8A86.toInt(),
+    "accent" to 0xFF8FBFB0.toInt(), "accent-2" to 0xFFA08A55.toInt(),
 )
 private val EN = mapOf(
     "short" to "Short-term", "long" to "Long-term", "empty" to "Nothing to do.", "signIn" to "Sign in",

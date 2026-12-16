@@ -105,7 +105,7 @@ private fun Content(state: Snapshot) {
             return@Column
         }
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // Together two thirds of the bar; the shown list's pill is twice as long. Short-term is on the left; the shown list is brighter.
+            // Together two thirds of the bar; the shown list's pill is twice as long. Short-term is on the left; each list keeps its own color.
             // Widgets cannot animate a size change, so the lengths swap at once. The web app slides them.
             val bar = LocalSize.current.width - 16.dp // less the padding round the widget
             val pills = minOf(bar * (2f / 3f), bar - 72.dp) // always leave room for the two buttons
@@ -115,7 +115,7 @@ private fun Content(state: Snapshot) {
                     Box(GlanceModifier.width(width).height(36.dp).press(tap("list", LIST to name)), contentAlignment = Alignment.Center) {
                         Box(
                             GlanceModifier.fillMaxWidth().height(20.dp).cornerRadius(10.dp)
-                                .background(Color(state.color(if (state.list == name) "accent" else "accent-2"))),
+                                .background(Color(state.color(if (name == "short") "accent" else "accent-2"))),
                         ) {}
                     }
                     if (name == "short") Box(GlanceModifier.width(4.dp).height(36.dp)) {}
@@ -152,7 +152,7 @@ private fun TaskRow(state: Snapshot, task: Task) {
         ) {
             Image(
                 ImageProvider(if (task.done) R.drawable.bubble_done else R.drawable.bubble_open), null, GlanceModifier.size(26.dp),
-                colorFilter = ColorFilter.tint(ColorProvider(Color(state.color(if (task.done) "accent" else "muted")))),
+                colorFilter = ColorFilter.tint(ColorProvider(Color(state.color(if (task.done) "accent" else "ring")))),
             )
         }
         val edit = if (task.id < 0) null else actionStartActivity<TaskBoxActivity>(
@@ -164,6 +164,6 @@ private fun TaskRow(state: Snapshot, task: Task) {
             if (edit == null) title else title.press(edit),
             style(state.color(if (task.done) "muted" else "text"), struck = task.done),
         )
-        if (task.done) Text("×", GlanceModifier.padding(horizontal = 12.dp).press(tap("delete", TASK_ID to task.id)), style(state.color("muted"), 22))
+        if (task.done) Text("×", GlanceModifier.padding(horizontal = 12.dp).press(tap("delete", TASK_ID to task.id)), style(state.color("faint"), 22))
     }
 }

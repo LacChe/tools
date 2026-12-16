@@ -127,7 +127,15 @@
 }
 
 [data-app="todo"] {
-  --accent: #6e9e9b; /* dusty 青: the shown list's pill, filled bubbles. Keep hex: the widget copies these */
-  --accent-2: #5b7776; /* the same, greyer: the other list's pill */
+  /* Two lists, two hues: short-term teal, long-term amber. Keep hex: the widget copies these. */
+  --bg: #0e1012;
+  --surface: #121618; /* the list card */
+  --border: #232a2c;
+  --muted: #9aa3a1;
+  --faint: #626b69; /* the x and the drag handle: quieter than muted */
+  --ring: #7a8a86; /* an open bubble */
+  --accent: #8fbfb0; /* short-term: its pill, filled bubbles, + */
+  --accent-2: #a08a55; /* long-term: its pill */
+  --on-accent: #0e1012;
   --font: system-ui, -apple-system, Roboto, 'PingFang SC', sans-serif; /* the widget's font */
 }
