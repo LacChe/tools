@@ -1,12 +1,13 @@
-// DOM helpers shared by the nutrition views: element builder, labelled field, the entry/food form with its
+// DOM helpers shared by the nutrition views: labelled field, the entry/food form with its
 // validation, a guarded write, a two-tap delete and a bottom sheet. No data logic, no store.
 import { UNITS, formatAmount } from "./units.js?v=3";
 import { parseNum } from "../../shared/numbers.js";
+import { twoTap } from "../../shared/two-tap.js";
 import { checkEntry } from "./rules.js?v=1";
+import { el } from "../../shared/dom.js";
 
 const MAX = 100000; // a macro or quantity must be below this
 
-export const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 export const field = (label, input) => el("label", { className: "field" }, el("span", { textContent: label }), input);
 
 // name, protein, fat, carbs, quantity and unit. read() applies the same rules as the database.
@@ -46,23 +47,16 @@ export async function guard(t, button, errorEl, job) {
   try { await job(); } catch (e) { errorEl.textContent = t("saveFail", { msg: e.message }); } finally { button.disabled = false; }
 }
 
-// Two taps to delete: the first arms the button for four seconds. reset() disarms it.
+// A delete button that needs two taps (shared/two-tap.js). reset() disarms it.
 export function deleteButton(t, onConfirm) {
   const button = el("button", { type: "button", className: "danger-btn" });
-  let timer = null;
-  const reset = () => { clearTimeout(timer); delete button.dataset.armed; button.textContent = t("delete"); };
-  button.addEventListener("click", () => {
-    if (!button.dataset.armed) {
-      button.dataset.armed = "1";
-      button.textContent = t("deleteArm");
-      timer = setTimeout(reset, 4000);
-      return;
-    }
-    reset();
-    onConfirm();
+  const confirm = twoTap({
+    onArm: () => { button.textContent = t("deleteArm"); },
+    onDisarm: () => { button.textContent = t("delete"); },
   });
-  reset();
-  return { button, reset };
+  button.addEventListener("click", () => { if (confirm.tap()) onConfirm(); });
+  confirm.reset(); // sets the starting text
+  return { button, reset: confirm.reset };
 }
 
 // A panel rising from the bottom, appended to body. onClose runs on every close, however it was triggered.

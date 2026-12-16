@@ -15,12 +15,6 @@ export const needsConfirm = (tasks) => tasks.some((t) => t.list === "short" && !
 
 export const editedTitle = (old, text) => text.trim() || old;
 
-export function moveId(ids, id, to) {
-  const next = ids.filter((x) => x !== id);
-  next.splice(to, 0, id);
-  return next;
-}
-
 // A sideways swipe moves toward that list: Short-term is on the left, Long-term on the right.
 export function swipeList(list, dx, dy) {
   if (Math.abs(dx) < 50 || Math.abs(dx) < 2 * Math.abs(dy)) return list;

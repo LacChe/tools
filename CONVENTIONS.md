@@ -32,6 +32,14 @@ These are goals for all new work. Where older code falls short, bring it in line
 - **Icons belong to their app** and reflect its colors.
 - **A theme must stay usable.** Text is readable, colors that carry meaning are easy to tell apart, and controls are easy to see and tap.
 
+## Keeping code simple
+
+- **Look in `shared/` first.** Do not write a helper that is already there.
+- **Share on the second use.** When a second tool needs the same code, move it to `shared/`. Code that only looks alike but behaves differently stays apart.
+- **One address per module.** Every import of a file uses the same `?v=N`, or none uses one. Two addresses load the module twice.
+- **Delete what is unused.** Import from the file that owns a thing; do not pass it through another file.
+- **Say what a file owns** in a comment at its top. Comments describe the code as it is now, not the steps that built it.
+
 ## Testing
 
 New code and new apps are designed test first. The expected results come from the owner, not from the code: a test that only repeats what the code does proves nothing.

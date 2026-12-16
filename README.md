@@ -1,0 +1,29 @@
+# Tools
+
+A small static site of personal tools behind one sign-in, with Supabase as the backend. There is no build step:
+the files are served as they are.
+
+## Folders
+
+| Path | Holds |
+| --- | --- |
+| `index.html`, `hub.js` | The hub: the list of tools and the settings |
+| `login.html`, `auth.js` | Signing in and out, the Supabase client |
+| `sw.js`, `push.js` | Notifications |
+| `base.css`, `theme.css` | Shared styles and each app's colours |
+| `shared/` | Code used by more than one page (saving, languages, dates, `el()` and so on) |
+| `tools/<id>/` | One tool each; `tools.json` lists them |
+| `android/` | The to-do home screen widget ([README](android/README.md)) |
+| `db/` | A generated copy of the database schema |
+| `tests/` | Unit tests: `node --test tests/*.test.mjs` |
+
+## Inside a tool
+
+`index.html` is the page, `app.js` starts it, `i18n.js` holds its words and `style.css` its own styles.
+Rules that can be tested without a page are in `rules.js` or `logic.js`. Every JavaScript file begins with a
+comment saying what it does.
+
+## Read before changing code
+
+- [CONVENTIONS.md](CONVENTIONS.md): naming, styling, simplicity and testing.
+- [docs/network.md](docs/network.md): how pages read and save data.

@@ -5,7 +5,7 @@ import { state, catalogById } from "./state.js";
 import { t, nameOf } from "./i18n.js";
 import { twoTap } from "../../shared/two-tap.js";
 import { pickExercise } from "./picker.js";
-import { filterRoutines, checkRoutine, formMode } from "./rules.js?v=1";
+import { filterRoutines, checkRoutine, formMode } from "./rules.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const SELECT = "*, creator:hub_profiles!created_by(display_name)";

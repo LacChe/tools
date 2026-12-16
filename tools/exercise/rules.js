@@ -1,7 +1,7 @@
 // Pure rules for History, Progress, Routines and Library. No page, no database: tests import this file directly.
 import { addDays } from "../../shared/dates.js";
 import { fmtWeight, fmtDuration, fmtDistance } from "./common.js";
-import { workSets } from "./logic.js";
+import { workSets } from "./logic.js?v=2";
 
 // History -----------------------------------------------------------------------------------
 // A day is listed when it has sets or a note. A routine started but not yet ticked has neither.

@@ -1,12 +1,12 @@
 // The changes the server refused: a small button at the bottom of the page while there are any, opening a list where
 // each can be tried again or thrown away. Text from the data goes in with textContent.
 import { createI18n } from "./i18n.js";
+import { el } from "./dom.js";
 
 const { t } = createI18n({ strings: {
   en: { close: "Close", count: "{n} not saved", title: "Not saved", retry: "Try again", discard: "Discard" },
   zh: { close: "关闭", count: "{n} 项未保存", title: "未保存", retry: "重试", discard: "丢弃" },
 } });
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
 export function showFailed(outbox) {
   const open = el("button", { type: "button", className: "unsaved", hidden: true });

@@ -1,3 +1,5 @@
+// Expenses page, Reports view: the donut, the list by type and the trend bars for a date range.
+// The figures are worked out in logic.js; editing an entry is handed back to app.js.
 import { sb, requireAuth } from "../../auth.js";
 import { pad, localISO, parseISO } from "../../shared/dates.js";
 import { money, catColor } from "./common.js";

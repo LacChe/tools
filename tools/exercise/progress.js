@@ -6,7 +6,7 @@ import { t, nameOf, getLang } from "./i18n.js";
 import { pickExercise } from "./picker.js";
 import { today, addDays, parseISO } from "../../shared/dates.js";
 import { toDisplayWeight, fmtWeight, fmtDistance, fmtDuration } from "./common.js";
-import { buildSeries, trend, rangeFrom } from "./rules.js?v=1";
+import { buildSeries, trend, rangeFrom } from "./rules.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const exName = (e) => nameOf(e) || t("unnamed");

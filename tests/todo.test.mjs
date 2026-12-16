@@ -1,7 +1,7 @@
 // Examples T1-T11, confirmed by the owner. T3, T4 and T5 are database behaviour and are not unit tested.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, moveId, swipeList } from "../tools/todo/rules.js";
+import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, swipeList } from "../tools/todo/rules.js";
 
 const task = (id, over = {}) => ({ id, list: "short", title: `t${id}`, done: false, position: id, ...over });
 
@@ -19,8 +19,9 @@ test("T7 a task added while Long-term shows goes to Long-term", () => {
   assert.equal(newTask("long", "   "), null);
 });
 test("T8 dragging C to the top gives C, A, B", () => {
-  assert.deepEqual(moveId([1, 2, 3], 3, 0), [3, 1, 2]);
-  const rows = [task(1, { position: 2 }), task(2, { position: 3 }), task(3, { position: 1 }), task(4, { list: "long" })];
+  const abc = [task(1), task(2), task(3)];
+  const moved = { ...abc[2], position: positionFor(abc, 3, 0) };
+  const rows = [abc[0], abc[1], moved, task(4, { list: "long" })];
   assert.deepEqual(listTasks(rows, "short").map((r) => r.id), [3, 1, 2]);
 });
 test("T9 a template asks first only when unfinished tasks would be lost", () => {
