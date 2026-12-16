@@ -1,3 +1,5 @@
+// Wachter page: draws the items and their links from the database as a diagram, and shows an item's entry in a
+// panel. Entry bodies are HTML and only go on screen through sanitize.js.
 import { sb, requireAuth } from "../../auth.js";
 import { t, getLang, applyStatic } from "./i18n.js";
 import { safeFragment } from "./sanitize.js?v=2";

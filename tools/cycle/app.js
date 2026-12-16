@@ -1,3 +1,5 @@
+// Cycle page: checks access, loads this device's keys and the entries, then wires the spiral, the day panel and
+// the Log / Details switch. Drawing is in spiral.js and details.js, the form in editor.js, the figures in rules.js.
 import { sb, requireAuth, signOut } from "../../auth.js";
 import { loadKeys } from "../../shared/cycle-keys.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=6";

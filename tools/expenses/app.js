@@ -1,3 +1,5 @@
+// Expenses page, Records view: the add form, the paged list, editing and Settings. Loads reports.js the first
+// time Reports is opened. The rules are in logic.js.
 import { sb, requireAuth } from "../../auth.js";
 import { openData } from "../../shared/data.js?v=3";
 import { today } from "../../shared/dates.js";
