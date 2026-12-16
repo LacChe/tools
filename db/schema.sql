@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS "public"."exercise_sets" (
     "side" "text",
     "is_warmup" boolean DEFAULT false NOT NULL,
     "notes" "text",
+    "client_id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     CONSTRAINT "exercise_sets_rpe_check" CHECK ((("rpe" >= (1)::numeric) AND ("rpe" <= (10)::numeric))),
     CONSTRAINT "exercise_sets_side_check" CHECK (("side" = ANY (ARRAY['left'::"text", 'right'::"text"])))
 );
@@ -79,6 +80,40 @@ end $$;
 
 
 ALTER FUNCTION "public"."exercise_add_set"("p_entry_date" "date", "p_exercise_id" bigint, "p_reps" integer, "p_weight" numeric, "p_duration_sec" integer, "p_distance_m" numeric, "p_rpe" numeric, "p_side" "text", "p_is_warmup" boolean, "p_notes" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."exercise_add_set_once"("p_client_id" "uuid", "p_entry_date" "date", "p_exercise_id" bigint, "p_reps" integer DEFAULT NULL::integer, "p_weight" numeric DEFAULT NULL::numeric, "p_duration_sec" integer DEFAULT NULL::integer, "p_distance_m" numeric DEFAULT NULL::numeric, "p_side" "text" DEFAULT NULL::"text", "p_is_warmup" boolean DEFAULT false) RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare v_session bigint;
+begin
+  insert into public.exercise_sessions (entry_date) values (p_entry_date) on conflict (user_id, entry_date) do nothing;
+  select id into v_session from public.exercise_sessions
+    where user_id = auth.uid() and entry_date = p_entry_date for update;  -- one set at a time per day
+  if exists (select 1 from public.exercise_sets where client_id = p_client_id) then return; end if;
+  insert into public.exercise_sets
+    (client_id, session_id, exercise_id, position, reps, weight, duration_sec, distance_m, side, is_warmup)
+  values (p_client_id, v_session, p_exercise_id,
+    coalesce((select max(position) from public.exercise_sets where session_id = v_session), 0) + 1,
+    p_reps, p_weight, p_duration_sec, p_distance_m, p_side, p_is_warmup);
+end $$;
+
+
+ALTER FUNCTION "public"."exercise_add_set_once"("p_client_id" "uuid", "p_entry_date" "date", "p_exercise_id" bigint, "p_reps" integer, "p_weight" numeric, "p_duration_sec" integer, "p_distance_m" numeric, "p_side" "text", "p_is_warmup" boolean) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."exercise_drop_empty_session"("p_entry_date" "date") RETURNS "void"
+    LANGUAGE "sql"
+    SET "search_path" TO ''
+    AS $$
+  delete from public.exercise_sessions s
+  where s.user_id = auth.uid() and s.entry_date = p_entry_date and s.routine_id is null
+    and not exists (select 1 from public.exercise_sets x where x.session_id = s.id);
+$$;
+
+
+ALTER FUNCTION "public"."exercise_drop_empty_session"("p_entry_date" "date") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."exercise_progress"("p_exercise_ids" bigint[], "p_from" "date", "p_to" "date") RETURNS TABLE("entry_date" "date", "exercise_id" bigint, "top_weight" numeric, "volume" numeric, "max_duration_sec" integer, "total_distance_m" numeric)
@@ -130,6 +165,24 @@ $$;
 
 
 ALTER FUNCTION "public"."expenses_add_entry"("p_entry_date" "date", "p_category" "text", "p_currency" "text", "p_amount" numeric) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."expenses_add_entry_once"("p_client_id" "uuid", "p_entry_date" "date", "p_category" "text", "p_currency" "text", "p_amount" numeric) RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+  insert into public.hub_applied (client_id) values (p_client_id) on conflict do nothing;
+  if not found then return; end if;
+  insert into public.expenses_entries (entry_date, category, currency, amount)
+  values (p_entry_date, p_category, p_currency, round(p_amount, 2))
+  on conflict (entry_date, category, currency) do update set amount = public.expenses_entries.amount + excluded.amount;
+  delete from public.expenses_entries
+  where entry_date = p_entry_date and category = p_category and currency = p_currency and amount = 0;
+end $$;
+
+
+ALTER FUNCTION "public"."expenses_add_entry_once"("p_client_id" "uuid", "p_entry_date" "date", "p_category" "text", "p_currency" "text", "p_amount" numeric) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."hub_has_access"("p_app_id" "text") RETURNS boolean
@@ -196,6 +249,25 @@ end $$;
 
 
 ALTER FUNCTION "public"."todo_apply_template"("p_template_id" bigint) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."todo_apply_template_once"("p_template" "uuid", "p_task_ids" "uuid"[]) RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare v_tasks text[];
+begin
+  if exists (select 1 from public.todo_tasks where client_id = p_task_ids[1] and user_id = auth.uid()) then return; end if;
+  select tasks into v_tasks from public.todo_templates where client_id = p_template and user_id = auth.uid();
+  if not found then raise exception 'template not found'; end if;
+  delete from public.todo_tasks where list = 'short' and user_id = auth.uid();
+  insert into public.todo_tasks (client_id, list, title, position)
+    select coalesce(p_task_ids[x.n], gen_random_uuid()), 'short', x.title, x.n
+    from unnest(v_tasks) with ordinality as x(title, n);
+end $$;
+
+
+ALTER FUNCTION "public"."todo_apply_template_once"("p_template" "uuid", "p_task_ids" "uuid"[]) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."todo_reorder"("p_ids" bigint[]) RETURNS "void"
@@ -399,6 +471,16 @@ CREATE TABLE IF NOT EXISTS "public"."hub_app_access" (
 ALTER TABLE "public"."hub_app_access" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."hub_applied" (
+    "client_id" "uuid" NOT NULL,
+    "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "applied_at" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."hub_applied" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."hub_profiles" (
     "user_id" "uuid" NOT NULL,
     "display_name" "text" NOT NULL,
@@ -455,6 +537,7 @@ CREATE TABLE IF NOT EXISTS "public"."nutrition_entries" (
     "fat" numeric(7,2) DEFAULT 0 NOT NULL,
     "carbs" numeric(7,2) DEFAULT 0 NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "client_id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     CONSTRAINT "nutrition_entries_carbs_check" CHECK (("carbs" >= (0)::numeric)),
     CONSTRAINT "nutrition_entries_fat_check" CHECK (("fat" >= (0)::numeric)),
     CONSTRAINT "nutrition_entries_protein_check" CHECK (("protein" >= (0)::numeric)),
@@ -525,6 +608,7 @@ CREATE TABLE IF NOT EXISTS "public"."nutrition_presets" (
     "last_used_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "last_amount" numeric(8,3),
+    "client_id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     CONSTRAINT "nutrition_presets_carbs_check" CHECK (("carbs" >= (0)::numeric)),
     CONSTRAINT "nutrition_presets_fat_check" CHECK (("fat" >= (0)::numeric)),
     CONSTRAINT "nutrition_presets_last_amount_check" CHECK (("last_amount" > (0)::numeric)),
@@ -555,6 +639,7 @@ CREATE TABLE IF NOT EXISTS "public"."todo_tasks" (
     "title" "text" NOT NULL,
     "done" boolean DEFAULT false NOT NULL,
     "position" double precision DEFAULT EXTRACT("epoch" FROM "clock_timestamp"()) NOT NULL,
+    "client_id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     CONSTRAINT "todo_tasks_list_check" CHECK (("list" = ANY (ARRAY['short'::"text", 'long'::"text"]))),
     CONSTRAINT "todo_tasks_title_check" CHECK (("btrim"("title") <> ''::"text"))
 );
@@ -579,6 +664,7 @@ CREATE TABLE IF NOT EXISTS "public"."todo_templates" (
     "user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
     "name" "text" NOT NULL,
     "tasks" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    "client_id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     CONSTRAINT "todo_templates_name_check" CHECK (("btrim"("name") <> ''::"text"))
 );
 
@@ -737,6 +823,11 @@ ALTER TABLE ONLY "public"."hub_app_access"
 
 
 
+ALTER TABLE ONLY "public"."hub_applied"
+    ADD CONSTRAINT "hub_applied_pkey" PRIMARY KEY ("client_id");
+
+
+
 ALTER TABLE ONLY "public"."hub_profiles"
     ADD CONSTRAINT "hub_profiles_pkey" PRIMARY KEY ("user_id");
 
@@ -807,11 +898,31 @@ ALTER TABLE ONLY "public"."wachter_links"
 
 
 
+CREATE UNIQUE INDEX "exercise_sets_client_id_key" ON "public"."exercise_sets" USING "btree" ("client_id");
+
+
+
 CREATE INDEX "exercise_sets_user_exercise_idx" ON "public"."exercise_sets" USING "btree" ("user_id", "exercise_id");
 
 
 
+CREATE UNIQUE INDEX "nutrition_entries_client_id_key" ON "public"."nutrition_entries" USING "btree" ("client_id");
+
+
+
 CREATE INDEX "nutrition_entries_user_id_entry_date_idx" ON "public"."nutrition_entries" USING "btree" ("user_id", "entry_date");
+
+
+
+CREATE UNIQUE INDEX "nutrition_presets_client_id_key" ON "public"."nutrition_presets" USING "btree" ("client_id");
+
+
+
+CREATE UNIQUE INDEX "todo_tasks_client_id_key" ON "public"."todo_tasks" USING "btree" ("client_id");
+
+
+
+CREATE UNIQUE INDEX "todo_templates_client_id_key" ON "public"."todo_templates" USING "btree" ("client_id");
 
 
 
@@ -892,6 +1003,11 @@ ALTER TABLE ONLY "public"."expenses_settings"
 
 ALTER TABLE ONLY "public"."hub_app_access"
     ADD CONSTRAINT "hub_app_access_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."hub_applied"
+    ADD CONSTRAINT "hub_applied_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
 
 
@@ -1063,6 +1179,13 @@ CREATE POLICY "hub_app_access_select_own" ON "public"."hub_app_access" FOR SELEC
 
 
 
+ALTER TABLE "public"."hub_applied" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "hub_applied_own" ON "public"."hub_applied" TO "authenticated" USING (("user_id" = "auth"."uid"())) WITH CHECK (("user_id" = "auth"."uid"()));
+
+
+
 ALTER TABLE "public"."hub_profiles" ENABLE ROW LEVEL SECURITY;
 
 
@@ -1170,6 +1293,16 @@ GRANT ALL ON FUNCTION "public"."exercise_add_set"("p_entry_date" "date", "p_exer
 
 
 
+REVOKE ALL ON FUNCTION "public"."exercise_add_set_once"("p_client_id" "uuid", "p_entry_date" "date", "p_exercise_id" bigint, "p_reps" integer, "p_weight" numeric, "p_duration_sec" integer, "p_distance_m" numeric, "p_side" "text", "p_is_warmup" boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."exercise_add_set_once"("p_client_id" "uuid", "p_entry_date" "date", "p_exercise_id" bigint, "p_reps" integer, "p_weight" numeric, "p_duration_sec" integer, "p_distance_m" numeric, "p_side" "text", "p_is_warmup" boolean) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."exercise_drop_empty_session"("p_entry_date" "date") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."exercise_drop_empty_session"("p_entry_date" "date") TO "authenticated";
+
+
+
 GRANT ALL ON FUNCTION "public"."exercise_progress"("p_exercise_ids" bigint[], "p_from" "date", "p_to" "date") TO "authenticated";
 
 
@@ -1184,6 +1317,11 @@ GRANT ALL ON FUNCTION "public"."expenses_add_entry"("p_entry_date" "date", "p_ca
 
 
 
+REVOKE ALL ON FUNCTION "public"."expenses_add_entry_once"("p_client_id" "uuid", "p_entry_date" "date", "p_category" "text", "p_currency" "text", "p_amount" numeric) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."expenses_add_entry_once"("p_client_id" "uuid", "p_entry_date" "date", "p_category" "text", "p_currency" "text", "p_amount" numeric) TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."hub_has_access"("p_app_id" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."hub_has_access"("p_app_id" "text") TO "authenticated";
 
@@ -1191,6 +1329,11 @@ GRANT ALL ON FUNCTION "public"."hub_has_access"("p_app_id" "text") TO "authentic
 
 REVOKE ALL ON FUNCTION "public"."todo_apply_template"("p_template_id" bigint) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."todo_apply_template"("p_template_id" bigint) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."todo_apply_template_once"("p_template" "uuid", "p_task_ids" "uuid"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."todo_apply_template_once"("p_template" "uuid", "p_task_ids" "uuid"[]) TO "authenticated";
 
 
 
@@ -1252,6 +1395,11 @@ GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."expenses_settings"
 
 GRANT SELECT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_app_access" TO "authenticated";
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_app_access" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_applied" TO "authenticated";
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_applied" TO "service_role";
 
 
 
@@ -1334,6 +1482,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON SEQ
 
 
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS TO "postgres";
+ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS TO "authenticated";
 
 
 
