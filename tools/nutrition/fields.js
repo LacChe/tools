@@ -1,13 +1,13 @@
-// DOM helpers shared by the nutrition views: element builder, labelled field, the entry/food form with its
+// DOM helpers shared by the nutrition views: labelled field, the entry/food form with its
 // validation, a guarded write, a two-tap delete and a bottom sheet. No data logic, no store.
 import { UNITS, formatAmount } from "./units.js?v=3";
 import { parseNum } from "../../shared/numbers.js";
 import { twoTap } from "../../shared/two-tap.js";
 import { checkEntry } from "./rules.js?v=1";
+import { el } from "../../shared/dom.js";
 
 const MAX = 100000; // a macro or quantity must be below this
 
-export const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 export const field = (label, input) => el("label", { className: "field" }, el("span", { textContent: label }), input);
 
 // name, protein, fat, carbs, quantity and unit. read() applies the same rules as the database.

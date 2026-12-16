@@ -1,12 +1,12 @@
 // Boot and wiring only: auth, access check, tabs. No data logic and no DOM beyond the shell.
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=3";
+import { openData } from "../../shared/data.js?v=4";
 import { t, applyStatic } from "./i18n.js?v=10";
 import { createStore } from "./store.js?v=10";
 import * as prefs from "./prefs.js?v=1";
-import { mount as mountSettings } from "./settings.js?v=4";
-import { mount as mountDay } from "./day.js?v=10";
-import { mount as mountTrends } from "./trends.js?v=9";
+import { mount as mountSettings } from "./settings.js?v=5";
+import { mount as mountDay } from "./day.js?v=11";
+import { mount as mountTrends } from "./trends.js?v=10";
 import { today } from "../../shared/dates.js";
 
 applyStatic();

@@ -1,17 +1,13 @@
 // To-do: reads and writes Supabase and draws the page. The rules are in rules.js.
 import { sb, requireAuth } from "../../auth.js";
-import { openData, rows as check } from "../../shared/data.js?v=3";
+import { openData, rows as check } from "../../shared/data.js?v=4";
 import { overlay } from "../../shared/outbox.js?v=1";
 import { twoTap } from "../../shared/two-tap.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=2";
 import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, positionFor, swipeList } from "./rules.js?v=3";
+import { el } from "../../shared/dom.js";
 
 const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-};
 
 let tasks = [];
 let templates = [];

@@ -2,9 +2,9 @@
 // Gets everything through ctx; must not import the store or any other view.
 import { kcal } from "./macros.js?v=3";
 import { parseNum } from "../../shared/numbers.js";
+import { el } from "../../shared/dom.js";
 
 const MAX = 100000; // a macro goal must be below this
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
 export function mount(root, ctx) {
   const { store, t, prefs, today } = ctx;

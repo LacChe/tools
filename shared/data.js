@@ -3,7 +3,7 @@
 import { sb } from "../auth.js";
 import { createCache } from "./cache.js?v=2";
 import { createOutbox } from "./outbox.js?v=1";
-import { showFailed } from "./failed-list.js?v=2";
+import { showFailed } from "./failed-list.js?v=3";
 
 // A faint line at the top edge (base.css) while something on screen could not be refreshed.
 const showStale = (stale) => document.documentElement.toggleAttribute("data-stale", stale);
