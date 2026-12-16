@@ -118,13 +118,17 @@
 }
 
 [data-app="sfdx"] {
-  --accent: #5aa9e6; /* sky blue: the query */
-  --accent-2: #8fd3c0;
+  /* The hub is neutral cream; each tool brings its own hue (see the [data-tool] blocks below). */
+  --accent: #e8e0c8;
+  --accent-2: #6cb4f0;
   --sfdx-side-line-width: 3px;
-  --sfdx-required-line: solid;
-  --sfdx-optional-line: dashed;
+  --sfdx-optional-bar: #5b6373; /* a clause that is not required: about 3:1 on the page */
   --sfdx-dim-opacity: 0.4;
 }
+/* A tool: --tool is its hue. Cards on the SFDX home carry data-tool, and a tool's page sets it on <html>,
+   where it becomes the page accent ("in my query", counts, links). New tool = one block here. */
+[data-app="sfdx"] [data-tool="soql"], [data-app="sfdx"][data-tool="soql"] { --tool: #6cb4f0; }
+[data-app="sfdx"][data-tool] { --accent: var(--tool); }
 
 [data-app="todo"] {
   /* Two lists, two hues: short-term teal, long-term amber. Keep hex: the widget copies these. */
