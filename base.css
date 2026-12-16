@@ -7,6 +7,7 @@
   --surface-hover: #202636;
   --text: #ece6d6;
   --muted: #8b93a3;
+  --faint: #5d6577; /* controls that should recede: a delete x, a drag handle */
   --border: #262c38;
   --accent: #c9a24b;
   --accent-2: #4f9d8a;

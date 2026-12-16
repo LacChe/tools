@@ -191,7 +191,7 @@ function closeTemplates() { closeEditor(); $("templatesOverlay").classList.remov
 const SENT = "todo.widgetSent";
 async function syncWidget() {
   const style = getComputedStyle(document.documentElement);
-  const colors = Object.fromEntries(["bg", "surface", "text", "muted", "accent", "accent-2"]
+  const colors = Object.fromEntries(["bg", "surface", "text", "muted", "faint", "ring", "accent", "accent-2"]
     .map((name) => [name, style.getPropertyValue(`--${name}`).trim()]));
   const { data } = await sb.auth.getSession();
   const row = { user_id: data.session.user.id, lang: getLang(), colors };

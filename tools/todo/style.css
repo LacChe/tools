@@ -1,5 +1,5 @@
 /* To-do only; shared pieces are in base.css. Sizes match the Android widget. */
-.card { background: var(--bg); border: var(--border-width) solid var(--border); border-radius: 24px; padding: 8px; }
+.card { background: var(--surface); border: var(--border-width) solid var(--border); border-radius: 24px; padding: 8px; }
 
 /* Pills: together two thirds of the bar; the shown list's pill is twice as long as the other. */
 .toolbar { display: flex; align-items: center; }
@@ -9,8 +9,10 @@
   transition: flex-grow .25s ease;
 }
 .pills button[aria-pressed="true"] { flex-grow: 2; }
-.pills button::before { content: ""; width: 100%; height: 20px; border-radius: 10px; background: var(--accent-2); transition: background-color .25s ease; }
-.pills button[aria-pressed="true"]::before { background: var(--accent); }
+/* Each list keeps its own color; the shown one is the longer pill. */
+.pills button::before { content: ""; width: 100%; height: 20px; border-radius: 10px; }
+#tab_short::before { background: var(--accent); }
+#tab_long::before { background: var(--accent-2); }
 .toolbar .icon { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; flex-shrink: 0; }
 .toolbar .icon[hidden] { display: none; }
 .toolbar svg { width: 22px; height: 22px; fill: var(--muted); }
@@ -22,14 +24,14 @@
 .tasks button { background: transparent; border: 0; min-height: 0; }
 /* The bubble: a 26px circle in a 52 by 44 tap area. */
 .tasks .bubble { display: flex; align-items: center; justify-content: center; width: 52px; height: 44px; padding: 0; flex-shrink: 0; }
-.tasks .bubble::before { content: ""; box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); }
+.tasks .bubble::before { content: ""; box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ring); }
 .tasks .bubble[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
 .tasks .title { flex: 1; min-width: 0; text-align: left; font-family: var(--font); font-size: 16px; padding: 10px 0; overflow-wrap: anywhere; }
 .tasks button.title { color: var(--text); }
 .tasks .done .title { color: var(--muted); text-decoration: line-through; }
-.tasks .remove { color: var(--muted); width: 44px; font-size: 22px; padding: 0; }
+.tasks .remove { color: var(--faint); width: 44px; font-size: 22px; padding: 0; }
 /* touch-action stops the page scrolling while the handle is dragged. */
-.handle { color: var(--muted); cursor: grab; touch-action: none; user-select: none; padding: 10px 8px; }
+.handle { color: var(--faint); cursor: grab; touch-action: none; user-select: none; padding: 10px 8px; }
 .empty { color: var(--muted); font-size: 14px; margin: 0; padding: 12px; }
 .card .error:empty { display: none; }
 .card .error { padding: 4px; margin: 0; }
@@ -58,4 +60,7 @@
 /* No light blue flash when a button is tapped. */
 html { -webkit-tap-highlight-color: transparent; }
 /* Sideways movement is ours (swipe between lists); up and down still scrolls. The height leaves room to swipe on a short list. */
-#app { touch-action: pan-y; min-height: 100vh; }
+#app { touch-action: pan-y; min-height: 100dvh; }
+/* No scrollbar anywhere on this page; scrolling still works. */
+html, .panel { scrollbar-width: none; }
+html::-webkit-scrollbar, .panel::-webkit-scrollbar { display: none; }
