@@ -2,12 +2,11 @@
 // pickExercise() resolves with the chosen (or newly created) catalog row, or null if a newer pick replaced it.
 import { sb } from "../../auth.js";
 import { state } from "./state.js";
-import { t, nameOf } from "./i18n.js";
 import { openCreate } from "./library.js";
 import { filterCatalog } from "./rules.js?v=2";
+import { exName } from "./names.js";
 
 const $ = (id) => document.getElementById(id);
-const exName = (e) => nameOf(e) || t("unnamed");
 
 let recentIds = null; // exercise ids, most recently used first
 export const resetRecents = () => { recentIds = null; };

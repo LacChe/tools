@@ -1,12 +1,11 @@
 // Cycle entries: encrypted on this device, kept in memory by date. The server only ever sees
 // user_id, day_key (an HMAC of the date), iv, ciphertext and updated_at.
 
+import { check } from "../../shared/db.js";
+import { toB64, fromB64 } from "../../shared/base64.js";
 const PAGE = 1000; // Supabase's default row limit per request
 
 const enc = new TextEncoder();
-const toB64 = (bytes) => btoa(Array.from(new Uint8Array(bytes), (b) => String.fromCharCode(b)).join(""));
-const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 export function createStore(sb, { userId, entryKey, dayKey }) {
   const entries = new Map(); // date -> entry (the plaintext object, unknown fields included)

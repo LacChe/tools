@@ -4,13 +4,13 @@
 // Two keys are derived from the secret: one encrypts entries (AES-GCM), one turns a date into its day_key (HMAC).
 // Only those two are kept on the device, as non-extractable keys in IndexedDB. The password is never stored.
 
+import { check } from "./db.js";
+import { toB64, fromB64 } from "./base64.js";
 const ITERATIONS = 600000;
 const DB_NAME = "hub-cycle";
 const STORE = "keys";
 
 const enc = new TextEncoder();
-const toB64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
-const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const random = (n) => crypto.getRandomValues(new Uint8Array(n));
 
 // Device storage ---------------------------------------------------------------------------------
@@ -88,7 +88,6 @@ async function keep(userId, secret) {
 }
 
 // Sign-in ----------------------------------------------------------------------------------------
-const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 const fetchRow = async (sb, userId) => check(await sb.from("cycle_keys").select("*").eq("user_id", userId).maybeSingle());
 
 // Call after a successful sign-in. Creates the keys the first time, otherwise unlocks them.

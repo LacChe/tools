@@ -6,11 +6,12 @@ import { t, nameOf } from "./i18n.js";
 import { twoTap } from "../../shared/two-tap.js";
 import { pickExercise } from "./picker.js";
 import { filterRoutines, checkRoutine, formMode, findNameClash } from "./rules.js?v=2";
+import { exName } from "./names.js";
 
 const $ = (id) => document.getElementById(id);
 const SELECT = "*, creator:hub_profiles!created_by(display_name)";
 const rtName = (r) => nameOf(r) || t("unnamed");
-const exLabel = (id) => { const e = catalogById().get(id); return e ? nameOf(e) || t("unnamed") : t("missingExercise"); };
+const exLabel = (id) => exName(catalogById().get(id));
 const changed = () => document.dispatchEvent(new Event("exercise:routines"));
 const sortByName = (a, b) => rtName(a).localeCompare(rtName(b));
 

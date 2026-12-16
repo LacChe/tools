@@ -1,9 +1,10 @@
 // History tab: workout days, newest first, loaded as you scroll. Tapping a day opens it in Log.
 import { sb } from "../../auth.js";
 import { catalogById } from "./state.js";
-import { t, nameOf, getLang } from "./i18n.js";
+import { t, getLang } from "./i18n.js";
 import { parseISO } from "../../shared/dates.js";
 import { isListed, daySummary } from "./rules.js?v=2";
+import { exName } from "./names.js";
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 40;
@@ -75,8 +76,7 @@ const render = () => {
     const sets = s.sets.slice().sort((a, b) => a.position - b.position);
     const names = [];
     for (const x of sets) {
-      const e = byId.get(x.exercise_id);
-      const n = e ? nameOf(e) || t("unnamed") : t("missingExercise");
+      const n = exName(byId.get(x.exercise_id));
       if (!names.includes(n)) names.push(n);
     }
     const b = document.createElement("button");

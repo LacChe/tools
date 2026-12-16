@@ -1,15 +1,13 @@
 // Library tab: browse, create, edit, archive, duplicate and delete exercises.
 import { sb } from "../../auth.js";
 import { state, catalogById } from "./state.js";
-import { t, nameOf, labelOf } from "./i18n.js";
+import { t, labelOf } from "./i18n.js";
 import { twoTap } from "../../shared/two-tap.js";
 import { filterCatalog, checkExercise, findNameClash, parentChoices, withoutExercise, routinesUsing, canBeVariant, formMode } from "./rules.js?v=2";
+import { METRICS, metricName, exName } from "./names.js";
 
 const $ = (id) => document.getElementById(id);
-const METRICS = ["reps", "weight", "duration", "distance"];
 const SELECT = "*, creator:hub_profiles!created_by(display_name)";
-const metricName = (m) => t("m" + m[0].toUpperCase() + m.slice(1));
-const exName = (e) => nameOf(e) || t("unnamed");
 const sortByName = (a, b) => exName(a).localeCompare(exName(b));
 const changed = () => document.dispatchEvent(new Event("exercise:catalog"));
 
