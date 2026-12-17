@@ -21,7 +21,7 @@ private const val KEY = "sb_publishable_Gg3S18BZDVZzGD1lU3F0Gw_rjTI3Qw0"
 
 class HttpError(val code: Int, message: String) : Exception(message)
 
-data class Template(val id: Long, val name: String, val tasks: List<String>)
+data class Template(val id: String, val name: String, val tasks: List<String>)
 
 /** A short reason to show: the status and the server's message, or the network error. */
 fun reason(e: Exception): String = if (e is HttpError) {
@@ -109,7 +109,7 @@ object Api {
                         Store.edit(context, "outbox") { it.apply { remove(0) } }
                     }
                     val token = token(context)
-                    val tasks = http("GET", "/rest/v1/todo_tasks?select=id,list,title,done&order=position,id", null, token)
+                    val tasks = http("GET", "/rest/v1/todo_tasks?select=client_id,list,title,done&order=position,id", null, token)
                     val prefs = JSONArray(http("GET", "/rest/v1/todo_widget?select=lang,colors", null, token)).optJSONObject(0)
                     // A change made meanwhile is newer than this answer.
                     if (JSONArray(Store.get(context, "outbox") ?: "[]").length() == 0) Store.put(context, "tasks" to tasks)
@@ -136,41 +136,45 @@ object Api {
     }
 
     private fun JSONArray.rows() = (0 until length()).map { getJSONObject(it) }
-    private fun row(id: Long, list: String, title: String) = JSONObject().put("id", id).put("list", list).put("title", title).put("done", false)
-    private fun temporaryId() = -System.nanoTime() // until the server numbers it
+    private fun row(id: String, list: String, title: String) = JSONObject().put("client_id", id).put("list", list).put("title", title).put("done", false)
+    private fun newId() = UUID.randomUUID().toString() // made here, so a new row can be changed before it is saved
 
-    suspend fun add(context: Context, list: String, title: String) =
-        change(context, "POST", "/rest/v1/todo_tasks?on_conflict=client_id", JSONObject().put("client_id", UUID.randomUUID().toString()).put("list", list).put("title", title), dedupe = true) {
-            it.put(row(temporaryId(), list, title))
+    suspend fun add(context: Context, list: String, title: String) {
+        val id = newId()
+        change(context, "POST", "/rest/v1/todo_tasks?on_conflict=client_id", JSONObject().put("client_id", id).put("list", list).put("title", title), dedupe = true) {
+            it.put(row(id, list, title))
         }
+    }
 
-    private suspend fun patch(context: Context, id: Long, field: String, value: Any) =
-        change(context, "PATCH", "/rest/v1/todo_tasks?id=eq.$id", JSONObject().put(field, value)) { tasks ->
-            tasks.rows().forEach { if (it.getLong("id") == id) it.put(field, value) }
+    private suspend fun patch(context: Context, id: String, field: String, value: Any) =
+        change(context, "PATCH", "/rest/v1/todo_tasks?client_id=eq.$id", JSONObject().put(field, value)) { tasks ->
+            tasks.rows().forEach { if (it.optString("client_id") == id) it.put(field, value) }
             tasks
         }
 
-    suspend fun setDone(context: Context, id: Long, done: Boolean) = patch(context, id, "done", done)
+    suspend fun setDone(context: Context, id: String, done: Boolean) = patch(context, id, "done", done)
 
-    suspend fun rename(context: Context, id: Long, title: String) = patch(context, id, "title", title)
+    suspend fun rename(context: Context, id: String, title: String) = patch(context, id, "title", title)
 
-    suspend fun delete(context: Context, id: Long) =
-        change(context, "DELETE", "/rest/v1/todo_tasks?id=eq.$id", null) { tasks -> JSONArray(tasks.rows().filter { it.getLong("id") != id }) }
+    suspend fun delete(context: Context, id: String) =
+        change(context, "DELETE", "/rest/v1/todo_tasks?client_id=eq.$id", null) { tasks -> JSONArray(tasks.rows().filter { it.optString("client_id") != id }) }
 
     suspend fun templates(context: Context): List<Template> = lock.withLock {
         withContext(Dispatchers.IO) {
-            val rows = JSONArray(http("GET", "/rest/v1/todo_templates?select=id,name,tasks&order=name", null, token(context)))
+            val rows = JSONArray(http("GET", "/rest/v1/todo_templates?select=client_id,name,tasks&order=name", null, token(context)))
             rows.rows().map { row ->
                 val tasks = row.getJSONArray("tasks")
-                Template(row.getLong("id"), row.getString("name"), (0 until tasks.length()).map { tasks.getString(it) })
+                Template(row.getString("client_id"), row.getString("name"), (0 until tasks.length()).map { tasks.getString(it) })
             }
         }
     }
 
-    /** Replaces the short-term list with the template's tasks. */
-    suspend fun applyTemplate(context: Context, template: Template) =
-        change(context, "POST", "/rest/v1/rpc/todo_apply_template", JSONObject().put("p_template_id", template.id)) { tasks ->
+    /** Replaces the short-term list with the template's tasks. Sending it twice does nothing the second time. */
+    suspend fun applyTemplate(context: Context, template: Template) {
+        val ids = template.tasks.map { newId() }
+        change(context, "POST", "/rest/v1/rpc/todo_apply_template_once", JSONObject().put("p_template", template.id).put("p_task_ids", JSONArray(ids))) { tasks ->
             val kept = tasks.rows().filter { it.getString("list") != "short" }
-            JSONArray(kept + template.tasks.mapIndexed { i, title -> row(temporaryId() - i, "short", title) })
+            JSONArray(kept + template.tasks.mapIndexed { i, title -> row(ids[i], "short", title) })
         }
+    }
 }

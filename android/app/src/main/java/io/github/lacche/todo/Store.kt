@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Task(val id: Long, val list: String, val title: String, val done: Boolean)
+// id is the client_id. It is empty in a list saved by an older version, until the next sync.
+data class Task(val id: String, val list: String, val title: String, val done: Boolean)
 
 /** Everything the widget draws. Colours and language are what the web app last saved. */
 data class Snapshot(
@@ -76,7 +77,7 @@ object Store {
             signedIn = prefs.getString("refresh", null) != null,
             list = prefs.getString("list", "short")!!,
             tasks = (0 until rows.length()).map { rows.getJSONObject(it) }
-                .map { Task(it.getLong("id"), it.getString("list"), it.getString("title"), it.getBoolean("done")) },
+                .map { Task(it.optString("client_id"), it.getString("list"), it.getString("title"), it.getBoolean("done")) },
             lang = prefs.getString("lang", "en")!!,
             colors = colors.keys().asSequence().mapNotNull { name ->
                 runCatching { name to Color.parseColor(colors.getString(name)) }.getOrNull()

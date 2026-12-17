@@ -15,7 +15,7 @@ class TaskBoxActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val list = intent.getStringExtra(LIST.name) ?: "short"
-        val id = intent.getLongExtra(TASK_ID.name, 0)
+        val id = intent.getStringExtra(TASK_ID.name) ?: ""
         val old = intent.getStringExtra(TITLE.name) ?: ""
         val state = Store.state(applicationContext).value
 
@@ -31,7 +31,7 @@ class TaskBoxActivity : ComponentActivity() {
         fun send() {
             val title = field.text.toString().trim()
             val app = applicationContext
-            if (id != 0L) {
+            if (id.isNotEmpty()) {
                 // Cleared text keeps the old text.
                 if (title.isNotEmpty() && title != old) Api.scope.launch { Api.rename(app, id, title) }
                 finish()
