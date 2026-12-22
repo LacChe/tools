@@ -17,14 +17,17 @@ export function clearCache(storage) {
   try { keysUnder(storage, ROOT).forEach((k) => storage.removeItem(k)); } catch { /* storage unavailable: nothing saved */ }
 }
 
-// onStale(true) means something on screen could not be refreshed; onStale(false) that all of it has been.
-export function createCache(storage, userId, onStale = () => {}) {
+// onStale(true) means something on screen could not be refreshed, or not yet after slowMs; onStale(false) that all of
+// it has been.
+export function createCache(storage, userId, onStale = () => {}, slowMs = 3000) {
   const prefix = `${PREFIX}${userId}.`;
   const stale = new Set();
   const changed = []; // [name or prefix, sequence number] of every put and drop, to spot answers that are too old
   let sequence = 0;
 
   const mark = (name, is) => { if (is) stale.add(name); else stale.delete(name); onStale(stale.size > 0); };
+  // Marks a saved copy as old if the answer for it is slow. Returns how to stop waiting.
+  const watch = (name) => { const timer = setTimeout(() => mark(name, true), slowMs); return () => clearTimeout(timer); };
   const touched = (name, since) => changed.some(([p, n]) => n > since && name.startsWith(p));
 
   function read(name) {
@@ -54,7 +57,8 @@ export function createCache(storage, userId, onStale = () => {}) {
     if (copy !== undefined) show(copy);
     const since = sequence;
     let fresh;
-    try { fresh = await load(); } catch (e) {
+    const stop = copy === undefined ? () => {} : watch(name);
+    try { fresh = await load().finally(stop); } catch (e) {
       if (copy === undefined) throw e;
       mark(name, true);
       return copy;
@@ -80,7 +84,7 @@ export function createCache(storage, userId, onStale = () => {}) {
       return allowed;
     };
     if (read(name) !== true) return check();
-    check().then((allowed) => { if (!allowed) onRevoked(); }, () => mark(name, true));
+    check().finally(watch(name)).then((allowed) => { if (!allowed) onRevoked(); }, () => mark(name, true));
     return true;
   }
 

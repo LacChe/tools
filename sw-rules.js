@@ -2,6 +2,8 @@
 // test them. A classic script, because sw.js loads it with importScripts.
 (() => {
   const PREFIX = "hub-";
+  const SLOW_MS = 3000; // how long the server gets before a saved copy is used
+  const SLOW_FOR_MS = 10000; // after that, how long other files do not wait either: a page asks for many in turn
 
   // The address a request is cached under, or null if the worker must leave the request alone.
   function cacheKey({ url, method }, root) {
@@ -10,17 +12,37 @@
     return key.endsWith("/") ? `${key}index.html` : key;
   }
 
-  // The server's answer, saved for later; the saved copy when the server cannot be reached.
-  // load(request), match(key) and put(key, response) are passed in.
-  async function networkFirst(key, request, { load, match, put }) {
-    let response;
-    try { response = await load(request); } catch (e) {
-      const copy = await match(key).catch(() => undefined);
-      if (copy !== undefined) return copy;
-      throw e;
+  // The server's answer, saved for later; the saved copy when the server cannot be reached or is slow. A late answer
+  // is still saved, for next time. load(request), match(key) and put(key, response) are passed in. keep(promise) stops
+  // the worker ending first. state remembers slowness between requests.
+  async function networkFirst(key, request, { load, match, put, keep = () => {}, state = { slowUntil: 0 }, slowMs = SLOW_MS }) {
+    let saving;
+    const fresh = load(request).then((response) => {
+      // full storage: serve anyway
+      if (response.ok && !response.redirected) saving = put(key, response.clone()).catch(() => {});
+      return response;
+    });
+    keep(fresh.then(() => saving, () => {}));
+    const copy = () => match(key).catch(() => undefined);
+    if (Date.now() < state.slowUntil) {
+      const now = await copy();
+      if (now !== undefined) return now;
     }
-    if (response.ok && !response.redirected) put(key, response.clone()).catch(() => {}); // full storage: serve anyway
-    return response;
+    let timer;
+    try {
+      const first = await Promise.race([fresh, new Promise((done) => { timer = setTimeout(done, slowMs, null); })]);
+      if (first) return first;
+    } catch (e) {
+      const saved = await copy();
+      if (saved !== undefined) return saved;
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+    const saved = await copy();
+    if (saved === undefined) return fresh;
+    state.slowUntil = Date.now() + SLOW_FOR_MS;
+    return saved;
   }
 
   const staleCaches = (names, current) => names.filter((n) => n.startsWith(PREFIX) && n !== current);

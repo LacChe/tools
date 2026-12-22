@@ -1,6 +1,6 @@
 // Service worker for the hub and every tool. It keeps a copy of the app's files so pages open offline, shows a
-// notification when a push arrives, and opens the right page when it is tapped. The network is always tried first, so
-// the ?v=N versioning in CONVENTIONS.md keeps working. It only connects events to sw-rules.js.
+// notification when a push arrives, and opens the right page when it is tapped. The network is tried first, with a
+// saved copy used if it fails or is slow, so the ?v=N versioning in CONVENTIONS.md keeps working. It only connects events to sw-rules.js.
 // Requests to other origins (Supabase) are never touched.
 //
 // Push payload (JSON): { "title": "...", "body": "...", "url": "tools/expenses/" }, where url is relative to the hub root.
@@ -23,11 +23,14 @@ self.addEventListener("activate", (event) => event.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
+const state = { slowUntil: 0 };
 self.addEventListener("fetch", (event) => {
   const key = self.swRules.cacheKey(event.request, ROOT);
   if (!key) return;
   const cache = caches.open(cacheName());
   event.respondWith(self.swRules.networkFirst(key, event.request, {
+    state,
+    keep: (promise) => event.waitUntil(promise),
     load: (request) => fetch(request),
     match: async (k) => (await cache).match(k, { ignoreVary: true }),
     put: async (k, response) => (await cache).put(k, response),

@@ -73,3 +73,10 @@ test("G1.7 a server or network failure is passed on, so the queue retries", asyn
     }
   }
 });
+
+test("G1.8 a delete with no saved version deletes nothing", async () => {
+  const there = fakeTable(row(1, "theirs"));
+  assert.equal((await send(there, change(null, null))).status, 409);
+  assert.equal(there.row.body, "theirs");
+  assert.equal((await send(fakeTable(null), change(null, null))).error, null);
+});

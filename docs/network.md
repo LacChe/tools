@@ -13,6 +13,8 @@ There is no sync engine, no expiry time and no merge rule. Two small shared file
 
 A screen asks for its data with a name that starts with the app id. The saved copy draws first; the server's answer redraws only if it differs.
 
+If the server has not answered after 3 seconds, the faint top line shows until it does.
+
 ```mermaid
 flowchart LR
   open([Screen opens]) --> copy{Copy on this device?}
@@ -96,7 +98,7 @@ To add a kind of save:
 
 After one online visit the hub and its tools open with no connection:
 
-- `sw.js` keeps a copy of the app's files. It tries the network first and falls back to the copy. It never touches Supabase requests, so data still goes through the layer above.
+- `sw.js` keeps a copy of the app's files. It tries the network first and falls back to the copy when the request fails or takes more than 3 seconds (the late answer is saved for next time). It never touches Supabase requests, so data still goes through the layer above.
 - `sw-files.js` lists the files. The `precache.yml` workflow regenerates it after every change to `main`.
 - `requireAuth()` continues with the sign-in saved on the device when the server cannot be asked (`shared/session-rules.js`).
 

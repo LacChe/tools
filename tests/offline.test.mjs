@@ -108,3 +108,67 @@ test("O2.8 the hash ignores order and changes with any byte", () => {
   assert.notEqual(contentHash(a), contentHash([["a.js", "1"], ["b.js", "3"]]));
   assert.notEqual(contentHash(a), contentHash([["a.js", "1"], ["c.js", "2"]]));
 });
+
+// Slow connections ---------------------------------------------------------------------------------
+const soon = () => new Promise((r) => setTimeout(r, 30));
+const response = (body) => ({ ok: true, redirected: false, body, clone() { return body; } });
+// A network that answers only when told to, and a worker that gives up after 5 ms.
+const slowNet = () => {
+  let answer;
+  const { saved, io } = fakes(() => new Promise((r) => { answer = r; }));
+  const kept = [];
+  return { saved, kept, answer: (body) => answer(response(body)), io: { ...io, slowMs: 5, state: { slowUntil: 0 }, keep: (p) => kept.push(p) } };
+};
+
+test("O2.9 a slow file is answered from the copy, and the late answer is saved", async () => {
+  const net = slowNet();
+  assert.equal(await networkFirst(get("base.css"), {}, net.io), "cached");
+  net.answer("new");
+  await Promise.all(net.kept);
+  assert.equal(net.saved.get(`${ROOT}base.css`), "new");
+});
+
+test("O2.10 a slow file with no copy is waited for", async () => {
+  const net = slowNet();
+  const waiting = networkFirst(get("nothing.js"), {}, net.io);
+  await soon();
+  net.answer("late");
+  assert.equal((await waiting).body, "late");
+});
+
+test("O2.11 after one slow file, the next is answered from its copy at once", async () => {
+  const net = slowNet();
+  await networkFirst(get("base.css"), {}, net.io);
+  net.saved.set(`${ROOT}auth.js`, "auth copy");
+  assert.equal(await networkFirst(get("auth.js"), {}, { ...net.io, slowMs: 60000 }), "auth copy");
+});
+
+// The bar that says what is on screen could not be refreshed yet.
+const { createCache } = await import("../shared/cache.js");
+const slowRead = () => {
+  const items = new Map([["hub.cache.v2.u.todo.x", JSON.stringify("old")]]);
+  const storage = { getItem: (k) => items.get(k) ?? null, setItem: (k, v) => items.set(k, v) };
+  const bar = [], shown = [];
+  let answer;
+  const cache = createCache(storage, "u", (on) => bar.push(on), 5);
+  const done = cache.cached("todo.x", () => new Promise((r) => { answer = r; }), (v) => shown.push(v));
+  return { bar, shown, done, answer: (v) => answer(v) };
+};
+
+test("O3.1 a slow read shows the copy and the bar, then updates when the answer comes", async () => {
+  const read = slowRead();
+  assert.deepEqual(read.shown, ["old"]);
+  await soon();
+  assert.deepEqual(read.bar, [true]);
+  read.answer("new");
+  await read.done;
+  assert.deepEqual([read.bar, read.shown], [[true, false], ["old", "new"]]);
+});
+
+test("O3.2 a quick answer never shows the bar", async () => {
+  const read = slowRead();
+  read.answer("new");
+  await read.done;
+  await soon();
+  assert.ok(!read.bar.includes(true));
+});

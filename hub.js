@@ -1,6 +1,6 @@
 // The hub: the apps you can open, and the settings (language, sign out) that apply to all of them.
 import { sb, requireAuth, signOut } from "./auth.js";
-import { openData } from "./shared/data.js?v=6";
+import { openData } from "./shared/data.js?v=7";
 import { LANGS, getLang, t, nameOf, applyStatic, setLang } from "./hub-i18n.js";
 import { getState, enable, disable, sendTest } from "./push.js";
 import { visibleTools } from "./hub-rules.js?v=1";
