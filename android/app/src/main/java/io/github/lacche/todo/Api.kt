@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
@@ -22,6 +23,12 @@ private const val KEY = "sb_publishable_Gg3S18BZDVZzGD1lU3F0Gw_rjTI3Qw0"
 class HttpError(val code: Int, message: String) : Exception(message)
 
 data class Template(val id: String, val name: String, val tasks: List<String>)
+
+/** No network, or the server could not be reached. A refusal from the server is an HttpError instead. */
+fun isNetworkFailure(e: Exception): Boolean = e is IOException
+
+/** The line that says a sync failed. With no network there is nothing to add to it. */
+fun failureLine(label: String, why: String): String = if (why.isEmpty()) label else "$label: $why"
 
 /** A short reason to show: the status and the server's message, or the network error. */
 fun reason(e: Exception): String = if (e is HttpError) {
@@ -80,7 +87,7 @@ object Api {
     }
 
     fun signOut(context: Context) =
-        Store.put(context, "access" to null, "refresh" to null, "expires" to null, "tasks" to null, "failed" to null, "outbox" to null)
+        Store.put(context, "access" to null, "refresh" to null, "expires" to null, "tasks" to null, "templates" to null, "failed" to null, "outbox" to null)
 
     suspend fun signIn(context: Context, email: String, password: String) {
         withContext(Dispatchers.IO) {
@@ -111,13 +118,17 @@ object Api {
                     val token = token(context)
                     val tasks = http("GET", "/rest/v1/todo_tasks?select=client_id,list,title,done&order=position,id", null, token)
                     val prefs = JSONArray(http("GET", "/rest/v1/todo_widget?select=lang,colors", null, token)).optJSONObject(0)
+                    val templates = http("GET", "/rest/v1/todo_templates?select=client_id,name,tasks&order=name", null, token)
+                    Store.put(context, "templates" to templates) // for the templates screen, with or without a network
                     // A change made meanwhile is newer than this answer.
                     if (JSONArray(Store.get(context, "outbox") ?: "[]").length() == 0) Store.put(context, "tasks" to tasks)
                     Store.put(context, "failed" to refused)
                     if (prefs != null) Store.put(context, "lang" to prefs.getString("lang"), "colors" to prefs.getJSONObject("colors").toString())
                     true
                 } catch (e: Exception) {
-                    if (Store.get(context, "refresh") != null) Store.put(context, "failed" to reason(e))
+                    val offline = isNetworkFailure(e)
+                    if (Store.get(context, "refresh") != null) Store.put(context, "failed" to if (offline) "" else reason(e))
+                    if (offline) RefreshWorker.refreshOnReconnect(context)
                     false
                 }
             }
@@ -159,13 +170,11 @@ object Api {
     suspend fun delete(context: Context, id: String) =
         change(context, "DELETE", "/rest/v1/todo_tasks?client_id=eq.$id", null) { tasks -> JSONArray(tasks.rows().filter { it.optString("client_id") != id }) }
 
-    suspend fun templates(context: Context): List<Template> = lock.withLock {
-        withContext(Dispatchers.IO) {
-            val rows = JSONArray(http("GET", "/rest/v1/todo_templates?select=client_id,name,tasks&order=name", null, token(context)))
-            rows.rows().map { row ->
-                val tasks = row.getJSONArray("tasks")
-                Template(row.getString("client_id"), row.getString("name"), (0 until tasks.length()).map { tasks.getString(it) })
-            }
+    /** The templates saved at the last sync, or null if none have been saved yet. */
+    fun templates(context: Context): List<Template>? = Store.get(context, "templates")?.let { saved ->
+        JSONArray(saved).rows().map { row ->
+            val tasks = row.getJSONArray("tasks")
+            Template(row.getString("client_id"), row.getString("name"), (0 until tasks.length()).map { tasks.getString(it) })
         }
     }
 
