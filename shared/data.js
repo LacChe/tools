@@ -5,12 +5,14 @@ import { createCache } from "./cache.js?v=2";
 import { createOutbox } from "./outbox.js?v=1";
 import { showFailed } from "./failed-list.js?v=3";
 import { check } from "./db.js";
+import { sendGuarded } from "./guarded.js";
 
 // A faint line at the top edge (base.css) while something on screen could not be refreshed.
 const showStale = (stale) => document.documentElement.toggleAttribute("data-stale", stale);
 
 // The one place a queued change becomes a request. Every op is safe to send twice.
 function request(c) {
+  if (c.op === "guarded") return sendGuarded(() => sb.from(c.table), c);
   if (c.op === "rpc") return sb.rpc(c.fn, c.args);
   const table = sb.from(c.table);
   if (c.op === "insert") return table.upsert(c.values, { onConflict: "client_id", ignoreDuplicates: true });

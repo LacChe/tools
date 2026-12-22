@@ -1,6 +1,8 @@
 // Wachter page: draws the items and their links from the database as a diagram, and shows an item's entry in a
 // panel. Entry bodies are HTML and only go on screen through sanitize.js.
 import { sb, requireAuth } from "../../auth.js";
+import { openData } from "../../shared/data.js?v=6";
+import { check } from "../../shared/db.js";
 import { t, getLang, applyStatic } from "./i18n.js";
 import { safeFragment } from "./sanitize.js?v=2";
 
@@ -41,86 +43,104 @@ document.querySelector(".legend").prepend(...Object.entries(BOOKS).map(([id, boo
 }));
 
 applyStatic(); // so "Loading…" and the title are already in the saved language
-await requireAuth();
+const { cache, hasAccess } = openData(await requireAuth());
 const status = $("status");
-
-const [ex, ln] = await Promise.all([
-  sb.from("wachter_items").select("*").order("id"),
-  sb.from("wachter_links").select("*"),
-]);
-if (ex.error || ln.error || !ex.data.length) {
-  status.textContent = t("loadFail", { msg: ex.error?.message || ln.error?.message || "no rows" });
-  throw new Error("load failed");
-}
-status.remove();
-$("app").hidden = false;
-
-ex.data.forEach((r) => byId.set(r.id, r));
-
-// Links that point at an item that is not there are skipped instead of breaking the whole diagram.
-const links = ln.data.filter((l) => {
-  const ok = byId.has(l.from_id) && byId.has(l.to_id);
-  if (!ok) console.warn(`wachter: link ${l.from_id} -> ${l.to_id} points at a missing item; skipped`);
-  return ok;
-});
 
 const canvas = $("canvas");
 const svg = $("edges");
 
-// Canvas size from the data (never smaller than the original layout).
-const points = ex.data.map(px);
-const width = Math.max(MIN_W, Math.max(...points.map((p) => p.x)) + NODE_W / 2 + (X0 - NODE_W / 2));
-const height = Math.max(MIN_H, Math.max(...points.map((p) => p.y)) + Y0);
-canvas.style.width = width + "px";
-canvas.style.height = height + "px";
-svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+// Draws the diagram, replacing any earlier drawing: the device copy first, then the server's answer if it differs.
+function draw({ items, links: all }) {
+  byId.clear();
+  items.forEach((r) => byId.set(r.id, r));
+  svg.replaceChildren();
+  canvas.querySelectorAll(".node-box").forEach((n) => n.remove());
+  activeEl = null;
+  selectedEdge = null;
 
-// Edges
-for (const l of links) {
-  const a = byId.get(l.from_id), b = byId.get(l.to_id);
-  const pa = px(a), pb = px(b);
-  let d;
-  if (l.back_ref) {
-    const x1 = pa.x + 0, y1 = pa.y + 22, x2 = pb.x, y2 = pb.y + 22;
-    d = `M ${x1} ${y1} C ${x1} ${y1 + 100}, ${x2} ${y1 + 100}, ${x2} ${y2}`;
-  } else {
-    const x1 = pa.x + 75, x2 = pb.x - 75, mx = (x1 + x2) / 2;
-    d = `M ${x1} ${pa.y} C ${mx} ${pa.y}, ${mx} ${pb.y}, ${x2} ${pb.y}`;
+  // Links that point at an item that is not there are skipped instead of breaking the whole diagram.
+  const links = all.filter((l) => {
+    const ok = byId.has(l.from_id) && byId.has(l.to_id);
+    if (!ok) console.warn(`wachter: link ${l.from_id} -> ${l.to_id} points at a missing item; skipped`);
+    return ok;
+  });
+
+  // Canvas size from the data (never smaller than the original layout).
+  const points = items.map(px);
+  const width = Math.max(MIN_W, Math.max(...points.map((p) => p.x)) + NODE_W / 2 + (X0 - NODE_W / 2));
+  const height = Math.max(MIN_H, Math.max(...points.map((p) => p.y)) + Y0);
+  canvas.style.width = width + "px";
+  canvas.style.height = height + "px";
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+  // Edges
+  for (const l of links) {
+    const a = byId.get(l.from_id), b = byId.get(l.to_id);
+    const pa = px(a), pb = px(b);
+    let d;
+    if (l.back_ref) {
+      const x1 = pa.x + 0, y1 = pa.y + 22, x2 = pb.x, y2 = pb.y + 22;
+      d = `M ${x1} ${y1} C ${x1} ${y1 + 100}, ${x2} ${y1 + 100}, ${x2} ${y2}`;
+    } else {
+      const x1 = pa.x + 75, x2 = pb.x - 75, mx = (x1 + x2) / 2;
+      d = `M ${x1} ${pa.y} C ${mx} ${pa.y}, ${mx} ${pb.y}, ${x2} ${pb.y}`;
+    }
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "edge-group");
+    g.dataset.id = `e-${l.from_id}-${l.to_id}`;
+    const hit = document.createElementNS(NS, "path");
+    hit.setAttribute("class", "edge-hit");
+    hit.setAttribute("d", d);
+    const line = document.createElementNS(NS, "path");
+    line.setAttribute("class", "edge-line");
+    line.setAttribute("d", d);
+    line.style.stroke = bookColor(a.book);
+    const optional = l.kind === "optional";
+    if (optional) line.classList.add("optional");
+    g.append(hit, line);
+    svg.append(g);
   }
-  const g = document.createElementNS(NS, "g");
-  g.setAttribute("class", "edge-group");
-  g.dataset.id = `e-${l.from_id}-${l.to_id}`;
-  const hit = document.createElementNS(NS, "path");
-  hit.setAttribute("class", "edge-hit");
-  hit.setAttribute("d", d);
-  const line = document.createElementNS(NS, "path");
-  line.setAttribute("class", "edge-line");
-  line.setAttribute("d", d);
-  line.style.stroke = bookColor(a.book);
-  const optional = l.kind === "optional";
-  if (optional) line.classList.add("optional");
-  g.append(hit, line);
-  svg.append(g);
-}
 
-// Nodes
-for (const r of ex.data) {
-  const p = px(r);
-  const el = document.createElement("div");
-  el.className = "node-box";
-  el.dataset.node = r.id;
-  el.tabIndex = 0;
-  el.setAttribute("role", "button");
-  el.style.left = p.x + "px";
-  el.style.top = p.y + "px";
-  el.style.setProperty("--node-accent", bookColor(r.book));
-  const num = document.createElement("span");
-  num.className = "node-num";
-  num.textContent = r.id;
-  const label = document.createElement("span");
-  label.className = "node-label";
-  el.append(num, label);
-  canvas.append(el);
+  // Nodes
+  for (const r of items) {
+    const p = px(r);
+    const el = document.createElement("div");
+    el.className = "node-box";
+    el.dataset.node = r.id;
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.style.left = p.x + "px";
+    el.style.top = p.y + "px";
+    el.style.setProperty("--node-accent", bookColor(r.book));
+    const num = document.createElement("span");
+    num.className = "node-num";
+    num.textContent = r.id;
+    const label = document.createElement("span");
+    label.className = "node-label";
+    el.append(num, label);
+    canvas.append(el);
+  }
+
+  document.querySelectorAll(".node-box").forEach((n) => {
+    n.addEventListener("click", (e) => { e.stopPropagation(); openNode(n.dataset.node); });
+    n.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openNode(n.dataset.node); }
+    });
+  });
+  document.querySelectorAll(".edge-group").forEach((g) => {
+    g.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (selectedEdge === g) { clearEdgeSelection(); return; }
+      document.querySelectorAll(".edge-group").forEach((o) => {
+        o.classList.toggle("selected", o === g);
+        o.classList.toggle("dimmed", o !== g);
+      });
+      selectedEdge = g;
+    });
+  });
+  renderLanguage();
+  status.hidden = true;
+  $("app").hidden = false;
 }
 
 const overlay = $("overlay");
@@ -164,32 +184,30 @@ function openNode(id) {
 }
 const closePanel = () => overlay.classList.remove("open");
 
-document.querySelectorAll(".node-box").forEach((n) => {
-  n.addEventListener("click", (e) => { e.stopPropagation(); openNode(n.dataset.node); });
-  n.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openNode(n.dataset.node); }
-  });
-});
 $("panelClose").addEventListener("click", closePanel);
 overlay.addEventListener("click", (e) => { if (e.target === overlay) closePanel(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
 
-const edgeGroups = document.querySelectorAll(".edge-group");
 function clearEdgeSelection() {
-  edgeGroups.forEach((g) => g.classList.remove("selected", "dimmed"));
+  document.querySelectorAll(".edge-group").forEach((g) => g.classList.remove("selected", "dimmed"));
   selectedEdge = null;
 }
-edgeGroups.forEach((g) => {
-  g.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (selectedEdge === g) { clearEdgeSelection(); return; }
-    edgeGroups.forEach((o) => {
-      o.classList.toggle("selected", o === g);
-      o.classList.toggle("dimmed", o !== g);
-    });
-    selectedEdge = g;
-  });
-});
 $("frame").addEventListener("click", clearEdgeSelection);
 
-renderLanguage();
+// An empty answer is a failure, so it never replaces the saved copy.
+async function load() {
+  const [items, links] = await Promise.all([
+    sb.from("wachter_items").select("*").order("id"),
+    sb.from("wachter_links").select("*"),
+  ]);
+  const data = { items: check(items), links: check(links) };
+  if (!data.items.length) throw new Error("no rows");
+  return data;
+}
+
+try {
+  if (!await hasAccess("wachter")) status.textContent = t("noAccess");
+  else await cache.cached("wachter.data", load, draw);
+} catch (e) {
+  status.textContent = t("loadFail", { msg: e.message });
+}

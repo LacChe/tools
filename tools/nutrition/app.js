@@ -1,6 +1,6 @@
 // Boot and wiring only: auth, access check, tabs. No data logic and no DOM beyond the shell.
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=5";
+import { openData } from "../../shared/data.js?v=6";
 import { t, applyStatic } from "./i18n.js?v=10";
 import { createStore } from "./store.js?v=11";
 import * as prefs from "./prefs.js?v=1";
