@@ -1,4 +1,5 @@
 import { createClient } from "./shared/vendor/supabase.js";
+import "./shared/sw-register.js";
 import { clearKeys } from "./shared/cycle-keys.js";
 import { clearCache } from "./shared/cache.js?v=2";
 import { unsent, clearOutboxes } from "./shared/outbox.js?v=1";

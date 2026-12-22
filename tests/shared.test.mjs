@@ -183,7 +183,7 @@ const loadWorker = () => {
     registration: { showNotification: async (title, opts) => { calls.shown.push({ title, opts }); } },
     addEventListener: (type, fn) => { handlers[type] = fn; },
   };
-  vm.runInNewContext(readFileSync(new URL("../sw.js", import.meta.url), "utf8"), { self, URL, JSON });
+  vm.runInNewContext(readFileSync(new URL("../sw.js", import.meta.url), "utf8"), { self, URL, JSON, importScripts() {} });
   return { handlers, calls, self };
 };
 
