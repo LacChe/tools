@@ -1,8 +1,9 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/+esm";
+import { createClient } from "./shared/vendor/supabase.js";
 import { clearKeys } from "./shared/cycle-keys.js";
 import { clearCache } from "./shared/cache.js?v=2";
 import { unsent, clearOutboxes } from "./shared/outbox.js?v=1";
 import { createI18n } from "./shared/i18n.js";
+import { isNetworkError, savedSession, sessionToUse } from "./shared/session-rules.js";
 
 // Publishable key: safe to ship. Access is enforced by row-level security.
 const SUPABASE_URL = "https://ystddrpqrtduvfwsdvft.supabase.co";
@@ -15,7 +16,6 @@ const HOME_URL = new URL("index.html", import.meta.url).href;
 const goLogin = () => {
   if (location.href.split(/[?#]/)[0] !== LOGIN_URL) location.replace(LOGIN_URL);
 };
-const isNetworkError = (e) => e?.name === "AuthRetryableFetchError"; // offline or server unreachable: not a reason to sign out
 
 // Every database request goes through here. If the server rejects the sign-in token (401: expired, or the device
 // clock is off so the browser did not notice), refresh it once and retry. If it cannot be refreshed, go to login.
@@ -39,18 +39,27 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fe
 // Signed out here, in another tab, or because the refresh token is no longer valid: back to login.
 sb.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") { clearCache(localStorage); goLogin(); } });
 
+// Offline, the library retries an expired token for about 30 seconds before it answers. Pages do not wait for that.
+const SESSION_WAIT_MS = 3000;
+const savedText = () => localStorage.getItem(sb.auth.storageKey);
+
 export async function requireAuth() {
-  const { data } = await sb.auth.getSession();
-  if (!data.session) {
+  const result = navigator.onLine
+    ? await Promise.race([sb.auth.getSession(), new Promise((done) => setTimeout(done, SESSION_WAIT_MS, null))])
+    : null;
+  // Without an answer the page carries on with the saved sign-in. If the server later refuses it, SIGNED_OUT fires.
+  const session = sessionToUse(result, savedText());
+  if (!session) {
     goLogin();
     return new Promise(() => {}); // never resolves; page is navigating away
   }
-  return data.session;
+  return session;
 }
 
 export async function signOut() {
-  const { data } = await sb.auth.getSession();
-  const waiting = data.session ? unsent(localStorage, data.session.user.id) : 0;
+  // From the saved sign-in, so the warning about unsent changes also works offline.
+  const session = savedSession(savedText());
+  const waiting = session ? unsent(localStorage, session.user.id) : 0;
   const { t } = createI18n({ strings: {
     en: { lose: "{n} changes are not saved yet. Sign out and lose them?" },
     zh: { lose: "有 {n} 项更改尚未保存。退出登录并丢弃？" },
