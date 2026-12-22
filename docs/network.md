@@ -46,7 +46,7 @@ flowchart TD
 
 A browser lock stops two tabs sending at once. Sign-out warns if changes are unsent. Because a change can be sent more than once (a reply can be lost), every kind of save must be safe to repeat; see the recipe below.
 
-Known limits, accepted on purpose: a change made offline and sent hours later wins over a newer edit made meanwhile on another device (the last change to arrive wins, as it did before), and unsent changes are lost if the browser clears the site's storage before they are sent. Edits send only the fields that changed, which keeps the first case small.
+Known limits, accepted on purpose: a change made offline and sent hours later wins over a newer edit made meanwhile on another device (the last change to arrive wins, as it did before; `guarded` changes, below, are the exception), and unsent changes are lost if the browser clears the site's storage before they are sent. Edits send only the fields that changed, which keeps the first case small.
 
 ## Works offline by default
 

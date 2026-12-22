@@ -7,7 +7,7 @@ import { createStore, fetchRows, applyChanges } from "./store.js?v=3";
 import { openData } from "../../shared/data.js?v=6";
 import { createEditor } from "./editor.js?v=9";
 import { renderDetails } from "./details.js?v=8";
-import { renderSpiral } from "./spiral.js?v=8";
+import { renderSpiral } from "./spiral.js?v=9";
 import { addDays, parseISO, today } from "../../shared/dates.js";
 
 applyStatic();
