@@ -1,13 +1,11 @@
 // Web Push for the hub: ask permission, subscribe this device, and save the subscription in hub_push_subscriptions.
 // No user-facing text here: functions return a state or throw, and hub.js turns that into words (hub-i18n.js).
 import { sb } from "./auth.js";
+import { registerWorker, SCOPE_URL } from "./shared/sw-register.js";
 
 // Public VAPID key (safe to ship); the private half stays in Supabase. While this is empty, push counts as not set up
 // and the hub hides the Notifications section.
 const VAPID_PUBLIC_KEY = "BPqoOUKUwDE4VDSUIhVzxs7wAurfCOD1P8gnRNF-JY6AWbLmT7KpKFuL2iZOSbXlCKcSlYGJDjwW9VMNRPDUQV0";
-
-const SW_URL = new URL("sw.js", import.meta.url).href;
-const SCOPE_URL = new URL("./", import.meta.url).href;
 
 // iPhone and iPad only allow push from the Home Screen icon, not from a Safari tab.
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -35,7 +33,7 @@ export async function getState() {
 // Must run straight from a tap: Safari only shows the permission prompt for a user gesture.
 export async function enable() {
   if ((await Notification.requestPermission()) !== "granted") return getState();
-  await navigator.serviceWorker.register(SW_URL, { scope: SCOPE_URL });
+  await registerWorker();
   const reg = await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription())
     ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(VAPID_PUBLIC_KEY) }));

@@ -9,7 +9,8 @@ the files are served as they are.
 | --- | --- |
 | `index.html`, `hub.js` | The hub: the list of tools and the settings |
 | `login.html`, `auth.js` | Signing in and out, the Supabase client |
-| `sw.js`, `push.js` | Notifications |
+| `sw.js`, `sw-rules.js`, `sw-files.js` | Opening offline and notifications (`sw-files.js` is generated) |
+| `push.js` | Notification setup |
 | `base.css`, `theme.css` | Shared styles and each app's colours |
 | `shared/` | Code used by more than one page (saving, languages, dates, database and page helpers) |
 | `tools/<id>/` | One tool each; `tools.json` lists them |

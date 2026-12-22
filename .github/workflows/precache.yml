@@ -1,0 +1,46 @@
+name: Precache list
+
+# Regenerates sw-files.js, the list of files the service worker keeps for offline use, after every change to main.
+# Never edit sw-files.js by hand.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: precache
+  cancel-in-progress: false
+
+jobs:
+  precache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/precache-list.mjs
+      - name: Commit and publish if the list changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sw-files.js
+          if git diff --cached --quiet; then
+            echo "List unchanged; nothing to commit."
+          else
+            git commit -m "Update sw-files.js"
+            git push origin HEAD
+            # A push made with the workflow's own token does not rebuild GitHub Pages, so ask for a build.
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi

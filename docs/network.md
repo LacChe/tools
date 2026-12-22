@@ -88,6 +88,14 @@ To add a kind of save:
 2. **Queue it** with `save({ ... })`.
 3. **Show it.** Add the change to the screen's `apply` function so unsent changes appear on top of fetched data.
 
+## Opening offline
+
+After one online visit the hub and its tools open with no connection:
+
+- `sw.js` keeps a copy of the app's files. It tries the network first and falls back to the copy. It never touches Supabase requests, so data still goes through the layer above.
+- `sw-files.js` lists the files. The `precache.yml` workflow regenerates it after every change to `main`.
+- `requireAuth()` continues with the sign-in saved on the device when the server cannot be asked (`shared/session-rules.js`).
+
 ## What still waits for the server
 
 These call Supabase directly and show an error if it cannot be reached:
