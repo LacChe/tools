@@ -28,6 +28,14 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             WorkManager.getInstance(context).enqueueUniqueWork("send", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
         }
 
+        /** Reads the list again once there is a connection, after a sync that had none. */
+        fun refreshOnReconnect(context: Context) {
+            val request = OneTimeWorkRequestBuilder<RefreshWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork("reconnect", ExistingWorkPolicy.KEEP, request)
+        }
+
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<RefreshWorker>(15, TimeUnit.MINUTES)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())

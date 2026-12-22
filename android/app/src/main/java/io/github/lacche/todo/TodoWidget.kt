@@ -126,7 +126,7 @@ private fun Content(state: Snapshot) {
             if (state.list == "short") IconButton(R.drawable.ic_templates, state.color("muted"), actionStartActivity<TemplatesActivity>())
             IconButton(R.drawable.ic_add, state.color("accent"), actionStartActivity<TaskBoxActivity>(actionParametersOf(LIST to state.list)))
         }
-        if (state.failed != null) Text("${state.text("offline")}: ${state.failed}", GlanceModifier.padding(4.dp), style(state.color("muted"), 12))
+        if (state.failed != null) Text(failureLine(state.text("offline"), state.failed), GlanceModifier.padding(4.dp), style(state.color("muted"), 12))
         val rows = state.tasks.filter { it.list == state.list }
         if (rows.isEmpty()) Text(state.text("empty"), GlanceModifier.padding(12.dp), style(state.color("muted"), 14))
         else LazyColumn(GlanceModifier.fillMaxWidth()) {

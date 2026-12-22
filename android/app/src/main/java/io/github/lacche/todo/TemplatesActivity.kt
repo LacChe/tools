@@ -52,26 +52,33 @@ class TemplatesActivity : ComponentActivity() {
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         setFinishOnTouchOutside(true)
 
-        lifecycleScope.launch {
-            try {
-                val rows = Api.templates(applicationContext)
-                if (rows.isEmpty()) templates.addView(label(state.text("noTemplates")))
-                for (template in rows) {
-                    var armed = false
-                    templates.addView(button(template.name, "text") {
-                        if (wouldLose && !armed) {
-                            armed = true
-                            text = "${template.name} · ${state.text("useArm")}"
-                        } else {
-                            val app = applicationContext
-                            Api.scope.launch { Api.applyTemplate(app, template) }
-                            finish()
-                        }
-                    })
-                }
-            } catch (e: Exception) {
-                templates.addView(label("${state.text("offline")}: ${reason(e)}"))
+        var shown: List<Template>? = null
+        fun show(rows: List<Template>) {
+            shown = rows
+            templates.removeAllViews()
+            if (rows.isEmpty()) templates.addView(label(state.text("noTemplates")))
+            for (template in rows) {
+                var armed = false
+                templates.addView(button(template.name, "text") {
+                    if (wouldLose && !armed) {
+                        armed = true
+                        text = "${template.name} · ${state.text("useArm")}"
+                    } else {
+                        val app = applicationContext
+                        Api.scope.launch { Api.applyTemplate(app, template) }
+                        finish()
+                    }
+                })
             }
+        }
+        // The saved list shows at once, then again if a sync finds it has changed.
+        Api.templates(applicationContext)?.let(::show)
+        lifecycleScope.launch {
+            val app = applicationContext
+            Api.scope.launch { Api.sync(app) }.join() // closing this screen does not cancel the sync
+            val fresh = Api.templates(app)
+            if (fresh == null) templates.addView(label(state.text("offline")))
+            else if (fresh != shown) show(fresh)
         }
     }
 }
