@@ -1,7 +1,7 @@
 // Ties the device copy (cache.js) and the save queue (outbox.js) to the signed-in user, Supabase and the page.
 //   const { cache, hasAccess, save, live } = openData(await requireAuth());
 import { sb } from "../auth.js";
-import { createCache } from "./cache.js?v=2";
+import { createCache } from "./cache.js?v=3";
 import { createOutbox } from "./outbox.js?v=1";
 import { showFailed } from "./failed-list.js?v=3";
 import { check } from "./db.js";

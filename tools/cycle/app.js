@@ -4,7 +4,7 @@ import { sb, requireAuth, signOut } from "../../auth.js";
 import { loadKeys } from "../../shared/cycle-keys.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=7";
 import { createStore, fetchRows, applyChanges } from "./store.js?v=3";
-import { openData } from "../../shared/data.js?v=6";
+import { openData } from "../../shared/data.js?v=7";
 import { createEditor } from "./editor.js?v=9";
 import { renderDetails } from "./details.js?v=8";
 import { renderSpiral } from "./spiral.js?v=9";

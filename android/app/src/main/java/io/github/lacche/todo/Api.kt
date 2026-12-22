@@ -118,12 +118,13 @@ object Api {
                     val token = token(context)
                     val tasks = http("GET", "/rest/v1/todo_tasks?select=client_id,list,title,done&order=position,id", null, token)
                     val prefs = JSONArray(http("GET", "/rest/v1/todo_widget?select=lang,colors", null, token)).optJSONObject(0)
-                    val templates = http("GET", "/rest/v1/todo_templates?select=client_id,name,tasks&order=name", null, token)
-                    Store.put(context, "templates" to templates) // for the templates screen, with or without a network
                     // A change made meanwhile is newer than this answer.
                     if (JSONArray(Store.get(context, "outbox") ?: "[]").length() == 0) Store.put(context, "tasks" to tasks)
                     Store.put(context, "failed" to refused)
                     if (prefs != null) Store.put(context, "lang" to prefs.getString("lang"), "colors" to prefs.getJSONObject("colors").toString())
+                    // Last, and on its own: failing to read the templates must not lose the new tasks. The old list stays.
+                    runCatching { http("GET", "/rest/v1/todo_templates?select=client_id,name,tasks&order=name", null, token) }
+                        .onSuccess { Store.put(context, "templates" to it) }
                     true
                 } catch (e: Exception) {
                     val offline = isNetworkFailure(e)
