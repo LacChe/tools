@@ -1,6 +1,6 @@
 // The entry form: one day at a time. A day with an entry always shows its saved values.
 import { today } from "../../shared/dates.js";
-import { t } from "./i18n.js?v=6";
+import { t } from "./i18n.js?v=7";
 import { FLOWS, PAINS } from "./rules.js?v=4";
 
 // One form, used both at the top of the page and in the day panel (it is moved there and back).
@@ -13,6 +13,8 @@ export function createEditor(store, onChange) {
   const clear = $("clearBtn");
   let busy = false;
   let armed = false; // Clear day needs a second tap
+  let seen = null; // the version of the day the form was filled from: a save builds on this one
+  let dirty = false; // something was typed or chosen since
   let tickTimer;
   const tick = (on) => {
     clearTimeout(tickTimer);
@@ -27,7 +29,7 @@ export function createEditor(store, onChange) {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = t(`${prefix}_${v}`);
-      b.addEventListener("click", () => set(optional && value === v ? null : v));
+      b.addEventListener("click", () => { dirty = true; set(optional && value === v ? null : v); });
       return b;
     });
     const set = (v) => {
@@ -49,6 +51,8 @@ export function createEditor(store, onChange) {
     date.max = today();
     const chosen = date.value;
     const entry = store.entries.get(chosen);
+    seen = store.version(chosen);
+    dirty = false;
     flow.set(entry?.flow ?? "none");
     pain.set(entry?.pain ?? null);
     note.value = entry?.note ?? "";
@@ -91,8 +95,8 @@ export function createEditor(store, onChange) {
     if (busy) return;
     if (!valid()) return message(t("badDate"));
     run(async (day) => {
-      const result = await store.save(day, { flow: flow.get(), pain: pain.get(), note: note.value });
-      return result === "changed" ? { error: t("changedElsewhere"), reload: true } : { reload: true, saved: true };
+      await store.save(day, { flow: flow.get(), pain: pain.get(), note: note.value }, seen);
+      return { reload: true, saved: true };
     });
   });
   clear.addEventListener("click", () => {
@@ -101,15 +105,18 @@ export function createEditor(store, onChange) {
       clear.textContent = t("deleteArm");
       return;
     }
-    run(async (day) => { await store.remove(day); return { reload: true }; });
+    run(async (day) => { await store.remove(day, seen); return { reload: true }; });
   });
   date.addEventListener("change", () => { tick(false); show(); });
+  note.addEventListener("input", () => { dirty = true; });
   // The app can stay open past midnight.
   date.value = today();
   show();
 
   return {
     isBusy: () => busy,
+    // The entries changed: show the new values, unless something is being typed.
+    refresh: () => { if (!busy && !dirty && store.version(date.value) !== seen) show(); },
     date: () => date.value,
     open: (day) => { tick(false); date.max = today(); date.value = day; return show(); },
     // A new day has started: move on if the form was still showing the old today.

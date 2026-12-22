@@ -46,7 +46,11 @@ flowchart TD
 
 A browser lock stops two tabs sending at once. Sign-out warns if changes are unsent. Because a change can be sent more than once (a reply can be lost), every kind of save must be safe to repeat; see the recipe below.
 
-Known limits, accepted on purpose: a change made offline and sent hours later wins over a newer edit made meanwhile on another device (the last change to arrive wins, as it did before), and unsent changes are lost if the browser clears the site's storage before they are sent. Edits send only the fields that changed, which keeps the first case small.
+Known limits, accepted on purpose: a change made offline and sent hours later wins over a newer edit made meanwhile on another device (the last change to arrive wins, as it did before; `guarded` changes, below, are the exception), and unsent changes are lost if the browser clears the site's storage before they are sent. Edits send only the fields that changed, which keeps the first case small.
+
+## Works offline by default
+
+Every new app and screen uses the two recipes below, so it opens and saves with no connection. An exception needs the owner's agreement and a line under "What still waits for the server". New files need no setup: the precache list picks them up.
 
 ## Recipe: a screen that reads
 
@@ -73,7 +77,7 @@ save({ app: "myapp", label: "shown in the not-saved list", op: "update", table: 
 
 | Field | Meaning |
 | --- | --- |
-| `op` | `insert`, `update`, `delete`, `upsert`, or `rpc` (with `fn` and `args`) |
+| `op` | `insert`, `update`, `delete`, `upsert`, `rpc` (with `fn` and `args`), or `guarded` (below) |
 | `makes` | The `client_id`s this change creates |
 | `needs` | The `client_id`s it refers to. If their create is refused, this change fails with it |
 | `label` | Words for the not-saved list |
@@ -96,13 +100,16 @@ After one online visit the hub and its tools open with no connection:
 - `sw-files.js` lists the files. The `precache.yml` workflow regenerates it after every change to `main`.
 - `requireAuth()` continues with the sign-in saved on the device when the server cannot be asked (`shared/session-rules.js`).
 
+## When one device must never overwrite another
+
+A `guarded` change is written only if the row is still as this device last saw it (`shared/guarded.js`). It carries `match`, `onConflict`, `base` (the row's `updated_at` as seen, or null for no row), `values` (the new row with its own `updated_at`, or null to delete) and `conflict` (words for the not-saved list). A change made against an older row is not written; it goes to the not-saved list. The table needs an `updated_at` column. Cycle uses this; its queue and device copy hold only encrypted rows, plus the date in the not-saved label.
+
 ## What still waits for the server
 
 These call Supabase directly and show an error if it cannot be reached:
 
 - Sign-in, sign-out and notification setup.
 - Shared exercises and routines, because a duplicate name is refused and the person should see that straight away.
-- Cycle entries, because they are encrypted and a conflict between devices must never overwrite one.
 - Long history reads (Trends, Reports, Progress).
 
 ## Where the code lives
@@ -112,6 +119,7 @@ These call Supabase directly and show an error if it cannot be reached:
 | `shared/cache.js` | The device copy: `cached`, `access`, `put`, `drop` | Touch the page or the database |
 | `shared/outbox.js` | The queue, the not-saved list, `overlay` | Touch the page or the database |
 | `shared/data.js` | Connects both to the user and Supabase; the only place a change becomes a request | Hold any app's rules |
+| `shared/guarded.js` | The write that refuses to overwrite a newer row | Touch the page |
 | `shared/failed-list.js` | The "not saved" button and list | Know about any app |
 | `<tool>/store.js` | An app's reads and saves, where it has one | Touch the page |
 

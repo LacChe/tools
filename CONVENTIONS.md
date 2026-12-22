@@ -25,6 +25,7 @@
 
 These are goals for all new work. Where older code falls short, bring it in line when you touch it.
 
+- **Works offline by default.** A new app or screen opens with no connection, shows the last data it saw and queues its saves (`shared/data.js`; recipes in `docs/network.md`). Something that needs the server is an exception: the owner agrees to it first, and it is listed in `docs/network.md`.
 - **Dark only.** There is no light mode, and the system light/dark setting is ignored.
 - **Each app has its own identity** and its own themes. Do not assume apps look alike.
 - **Repainting is easy.** A theme changes the whole look and feel by changing values only, never markup, layout code or scripts. That covers colors, fonts, text sizes, border widths and radii, spacing, shadows, motion and any other experiential setting.
@@ -44,7 +45,7 @@ These are goals for all new work. Where older code falls short, bring it in line
 
 New code and new apps are designed test first. The expected results come from the owner, not from the code: a test that only repeats what the code does proves nothing.
 
-1. **Write examples first.** Describe the behavior as situations: *given* a state, *when* something happens, *then* a result (for example "weight unit lb, a set stored as 45 kg, it shows 99.21 lb"). Give each example an id. Keep them in the owner's stories doc (or, for a small change, in the pull request description).
+1. **Write examples first.** For a new app or screen, include what happens with no connection. Describe the behavior as situations: *given* a state, *when* something happens, *then* a result (for example "weight unit lb, a set stored as 45 kg, it shows 99.21 lb"). Give each example an id. Keep them in the owner's stories doc (or, for a small change, in the pull request description).
 2. **The owner confirms the expected result.** Claude or a developer may draft the examples, but only examples the owner has marked Confirmed become tests. When the code and a confirmed example disagree, either the code has a bug (fix it) or the rule is unclear (ask the owner, update the example, then change the test). Never change a test just to make it pass.
 3. **Then write the tests, then the code.** Tests fail first and pass once the behavior exists. Name each test after its example id (`test("X2.3 three identical sets show as 3 x 10 @ 45 kg", ...)`).
 4. **Keep rules testable.** Logic goes in plain modules (`logic.js`, `rules.js`, `units.js`) that take values in and return values out, with no page, DOM or database code, so Node can import them. Pages only read input, call the rules, and show the result. Where a rule needs time or storage, pass it in or fake it in the test.

@@ -1,7 +1,7 @@
 // Exercise page: loads the shared setup (categories, exercises, routines) into state.js, then loads each tab's
 // module. Also handles the tabs, closing overlays, and Settings (units, display name).
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=5";
+import { openData } from "../../shared/data.js?v=6";
 import { overlay } from "../../shared/outbox.js?v=1";
 import { t, applyStatic } from "./i18n.js";
 import { state } from "./state.js";
