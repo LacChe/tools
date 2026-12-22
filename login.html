@@ -38,6 +38,7 @@
   <script type="module">
     import { sb, HOME_URL } from "./auth.js";
     import { t, applyStatic } from "./hub-i18n.js";
+    import { isNetworkError } from "./shared/session-rules.js";
     import { clearKeys, setUpKeys, rewrapKeys } from "./shared/cycle-keys.js";
     applyStatic();
     document.title = t("signIn");
@@ -48,7 +49,7 @@
     // Offline with an expired token also reports no session, but the saved sign-in survives: keep the keys then.
     const start = sb.auth.getSession().then(({ data, error }) => {
       if (data.session) return goHome();
-      if (error?.name !== "AuthRetryableFetchError") return clearKeys();
+      if (!isNetworkError(error)) return clearKeys();
     });
 
     let signedIn = null; // { userId, password }, kept only while the old password is being asked for
