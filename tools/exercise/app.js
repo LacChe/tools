@@ -1,15 +1,14 @@
 // Exercise page: loads the shared setup (categories, exercises, routines) into state.js, then loads each tab's
-// module. Also handles the tabs, closing overlays, and Settings (units, display name).
+// module. Also handles the tabs, closing overlays, and Settings (units).
 import { sb, requireAuth } from "../../auth.js";
 import { openData } from "../../shared/data.js?v=7";
-import { overlay } from "../../shared/outbox.js?v=1";
 import { t, applyStatic } from "./i18n.js";
 import { state } from "./state.js";
 import { units, saveUnits } from "./common.js";
 
 applyStatic();
 const session = await requireAuth();
-const { cache, outbox, hasAccess, save, live } = openData(session);
+const { cache, hasAccess, save, live } = openData(session);
 const $ = (id) => document.getElementById(id);
 const status = $("status");
 
@@ -27,15 +26,13 @@ const fail = (msg) => {
 // Shared state: the view modules import it from state.js. It is kept on this device too, so it shows before the server answers.
 const SETUP = "exercise.data.setup";
 const fetchSetup = async () => {
-  const [cat, prof, cata, rout] = await Promise.all([
+  const [cat, cata, rout] = await Promise.all([
     sb.from("exercise_categories").select("*").order("sort_order"),
-    sb.from("hub_profiles").select("display_name").eq("user_id", session.user.id).maybeSingle(),
     sb.from("exercise_catalog").select("*, creator:hub_profiles!created_by(display_name)").order("id"),
     sb.from("exercise_routines").select("*, creator:hub_profiles!created_by(display_name)").order("id"),
   ]);
   for (const r of [cat, cata, rout]) if (r.error) throw new Error(r.error.message);
-  // A missing profile row is tolerated.
-  return { categories: cat.data, profile: prof.error ? null : prof.data, catalog: cata.data, routines: rout.data };
+  return { categories: cat.data, catalog: cata.data, routines: rout.data };
 };
 const redraw = () => {
   document.dispatchEvent(new Event("exercise:catalog"));
@@ -46,8 +43,6 @@ Object.assign(state, { save, live });
 let drawn = false, started = false;
 const loading = cache.cached(SETUP, fetchSetup, (data) => {
   Object.assign(state, data);
-  // A display name still waiting to be sent wins over the server's.
-  if (state.profile) state.profile = overlay([{ ...state.profile, user_id: state.userId }], outbox.pending(), "hub_profiles")[0];
   drawn = true;
   if (started) redraw(); // the views were built from the device copy
 }).then(() => null, (e) => e);
@@ -76,7 +71,7 @@ await import("./progress.js");
 // A change to the shared lists (made here, after the server saved it) is kept on the device too.
 for (const event of ["exercise:catalog", "exercise:routines"]) {
   document.addEventListener(event, () => cache.put(SETUP, {
-    categories: state.categories, profile: state.profile, catalog: state.catalog, routines: state.routines,
+    categories: state.categories, catalog: state.catalog, routines: state.routines,
   }));
 }
 
@@ -107,12 +102,10 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") document.querySelectorAll(".overlay.open").item(document.querySelectorAll(".overlay.open").length - 1)?.classList.remove("open");
 });
 
-// Settings (the language is chosen in the hub; units and display name live here)
+// Settings (the language is chosen in the hub; units live here)
 $("openSettings").addEventListener("click", () => {
   $("sWeight").value = units.weight;
   $("sDist").value = units.distance;
-  $("sName").value = state.profile?.display_name ?? "";
-  $("sError").textContent = "";
   $("settingsOverlay").classList.add("open");
 });
 
@@ -126,21 +119,3 @@ const onUnits = () => {
 };
 $("sWeight").addEventListener("change", onUnits);
 $("sDist").addEventListener("change", onUnits);
-
-// Display name: shown as "created by" on shared exercises and routines.
-$("sName").addEventListener("change", () => {
-  const name = $("sName").value.trim();
-  $("sError").textContent = "";
-  if (!name || name.length > 40) {
-    $("sName").value = state.profile?.display_name ?? "";
-    $("sError").textContent = t("badName");
-    return;
-  }
-  if (!state.profile) { $("sError").textContent = t("profileMissing"); return; }
-  if (name === state.profile.display_name) return;
-  save({ app: "exercise", label: name, op: "update", table: "hub_profiles", values: { display_name: name }, match: { user_id: state.userId } });
-  state.profile = { ...state.profile, display_name: name };
-  for (const row of [...state.catalog, ...state.routines]) if (row.created_by === state.userId) row.creator = { display_name: name };
-  document.dispatchEvent(new Event("exercise:catalog"));
-  document.dispatchEvent(new Event("exercise:routines"));
-});

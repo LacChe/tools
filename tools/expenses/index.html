@@ -119,16 +119,14 @@
         <h2 class="panel-title" id="settingsTitle" data-i18n="settings">Settings</h2>
         <button type="button" class="panel-close" data-close aria-label="Close" data-i18n-aria="close">×</button>
       </div>
-      <form class="stack" id="settingsForm">
+      <form class="stack" id="settingsForm" onsubmit="return false">
         <label class="field"><span data-i18n="defaultCurrency">Default currency</span>
           <select id="sCurrency" required></select>
         </label>
-        <button type="submit" id="settingsSave" data-i18n="save">Save</button>
-        <p class="error" id="settingsError" role="alert"></p>
       </form>
     </div>
   </div>
 
-  <script type="module" src="app.js?v=17"></script>
+  <script type="module" src="app.js?v=18"></script>
 </body>
 </html>
