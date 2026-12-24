@@ -280,21 +280,14 @@ $("deleteBtn").addEventListener("click", () => {
 
 // Settings --------------------------------------------------------------
 $("openSettings").addEventListener("click", () => {
-  $("settingsError").textContent = "";
   $("sCurrency").value = defaultCurrency;
   open($("settingsOverlay"));
 });
-$("settingsForm").addEventListener("submit", (ev) => {
-  ev.preventDefault();
+$("sCurrency").addEventListener("change", () => {
   const next = $("sCurrency").value;
   save({ app: "expenses", label: next, op: "upsert", table: "expenses_settings", values: { default_currency: next }, onConflict: "user_id" });
   if ($("fCurrency").value === defaultCurrency) $("fCurrency").value = next;
   defaultCurrency = next;
   remember();
-  closeAll();
-  const ok = $("formOk");
-  ok.textContent = t("defaultSet", { cur: next });
-  clearTimeout(okTimer);
-  okTimer = setTimeout(() => { ok.textContent = ""; }, 3000);
 });
 
