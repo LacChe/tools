@@ -233,24 +233,6 @@ $$;
 ALTER FUNCTION "public"."rls_auto_enable"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."todo_apply_template"("p_template_id" bigint) RETURNS "void"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-declare
-  v_tasks text[];
-begin
-  select tasks into v_tasks from public.todo_templates where id = p_template_id and user_id = auth.uid();
-  if not found then raise exception 'template not found'; end if;
-  delete from public.todo_tasks where list = 'short' and user_id = auth.uid();
-  insert into public.todo_tasks (list, title, position)
-    select 'short', x.title, x.n from unnest(v_tasks) with ordinality as x(title, n);
-end $$;
-
-
-ALTER FUNCTION "public"."todo_apply_template"("p_template_id" bigint) OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."todo_apply_template_once"("p_template" "uuid", "p_task_ids" "uuid"[]) RETURNS "void"
     LANGUAGE "plpgsql"
     SET "search_path" TO ''
@@ -268,19 +250,6 @@ end $$;
 
 
 ALTER FUNCTION "public"."todo_apply_template_once"("p_template" "uuid", "p_task_ids" "uuid"[]) OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."todo_reorder"("p_ids" bigint[]) RETURNS "void"
-    LANGUAGE "sql"
-    SET "search_path" TO ''
-    AS $$
-  update public.todo_tasks t set position = x.n
-  from unnest(p_ids) with ordinality as x(id, n)
-  where t.id = x.id and t.user_id = auth.uid();
-$$;
-
-
-ALTER FUNCTION "public"."todo_reorder"("p_ids" bigint[]) OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."cycle_entries" (
@@ -1195,10 +1164,6 @@ CREATE POLICY "hub_profiles_read" ON "public"."hub_profiles" FOR SELECT USING ((
 
 
 
-CREATE POLICY "hub_profiles_update_own" ON "public"."hub_profiles" FOR UPDATE USING (("user_id" = "auth"."uid"())) WITH CHECK (("user_id" = "auth"."uid"()));
-
-
-
 ALTER TABLE "public"."hub_push_subscriptions" ENABLE ROW LEVEL SECURITY;
 
 
@@ -1327,18 +1292,8 @@ GRANT ALL ON FUNCTION "public"."hub_has_access"("p_app_id" "text") TO "authentic
 
 
 
-REVOKE ALL ON FUNCTION "public"."todo_apply_template"("p_template_id" bigint) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."todo_apply_template"("p_template_id" bigint) TO "authenticated";
-
-
-
 REVOKE ALL ON FUNCTION "public"."todo_apply_template_once"("p_template" "uuid", "p_task_ids" "uuid"[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."todo_apply_template_once"("p_template" "uuid", "p_task_ids" "uuid"[]) TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "public"."todo_reorder"("p_ids" bigint[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."todo_reorder"("p_ids" bigint[]) TO "authenticated";
 
 
 
@@ -1406,10 +1361,6 @@ GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_applied" TO "s
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_profiles" TO "anon";
 GRANT SELECT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_profiles" TO "authenticated";
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."hub_profiles" TO "service_role";
-
-
-
-GRANT UPDATE("display_name") ON TABLE "public"."hub_profiles" TO "authenticated";
 
 
 
