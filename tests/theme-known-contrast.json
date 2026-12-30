@@ -1,0 +1,12 @@
+[
+ "hub: --border on --bg is 1.37, needs 3",
+ "login: --border on --bg is 1.37, needs 3",
+ "wachter: --border on --bg is 1.55, needs 3",
+ "expenses: --border on --bg is 1.37, needs 3",
+ "exercise: --border on --bg is 1.61, needs 3",
+ "cycle: --border on --bg is 1.37, needs 3",
+ "cycle: --cycle-pain-off on --bg is 2.37, needs 3",
+ "nutrition: --border on --bg is 1.37, needs 3",
+ "sfdx: --border on --bg is 1.37, needs 3",
+ "todo: --border on --bg is 1.31, needs 3"
+]

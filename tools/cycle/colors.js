@@ -1,4 +1,4 @@
-// The colour of a day, as CSS. The tokens are in theme.css. Position colours show position only, not a medical phase.
+// The colour of a day, as CSS. The tokens are in themes/. Position colours show position only, not a medical phase.
 const STOPS = ["--cycle-near", "--cycle-between-1", "--cycle-between-2", "--cycle-mid"];
 const PAIN_MIX = { mild: 35, moderate: 65, severe: 92 };
 

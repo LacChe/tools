@@ -1,13 +1,13 @@
 // Wachter page: draws the items and their links from the database as a diagram, and shows an item's entry in a
 // panel. Entry bodies are HTML and only go on screen through sanitize.js.
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=7";
+import { openData } from "../../shared/data.js?v=8";
 import { check } from "../../shared/db.js";
 import { t, getLang, applyStatic } from "./i18n.js";
 import { safeFragment } from "./sanitize.js?v=2";
 
 const NS = "http://www.w3.org/2000/svg";
-// The books, in legend order. The nth book is drawn in --book-<n> (theme.css, which has spare slots).
+// The books, in legend order. The nth book is drawn in --book-<n> (themes/, which has spare slots).
 // A new book needs a line here, its two strings in i18n.js and the database check on wachter_items.book.
 const BOOKS = {
   wf: { name: "bookWf", legend: "legendWF" },

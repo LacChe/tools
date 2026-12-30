@@ -8,9 +8,11 @@
   <link rel="icon" type="image/svg+xml" href="icons/hub.svg">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <title>Tools</title>
-  <script src="shared/theme.js?v=1"></script>
-  <link rel="stylesheet" href="base.css?v=29">
-  <link rel="stylesheet" href="theme.css?v=29">
+  <link rel="stylesheet" href="base.css?v=30">
+  <link rel="stylesheet" href="themes/default/shared.css?v=30">
+  <link rel="stylesheet" href="themes/default/apps/hub.css?v=30">
+  <link rel="stylesheet" href="themes/default/icons.css?v=30">
+  <script src="shared/theme.js?v=2"></script>
 </head>
 <body>
   <main class="page" hidden id="app">
@@ -30,6 +32,10 @@
         <label class="field"><span data-i18n="language">Language</span>
           <select id="sLang"></select>
         </label>
+        <label class="field"><span data-i18n="theme">Theme</span>
+          <select id="sTheme"></select>
+        </label>
+        <p class="error" id="themeError" role="alert" hidden></p>
         <!-- Notifications: shown by hub.js only when push is set up (push.js). Direct children of the form so they get its spacing. -->
         <h3 class="sec-title" data-push hidden data-i18n="notifications">Notifications</h3>
         <p class="edit-info" id="pushStatus" data-push hidden role="status"></p>
@@ -41,6 +47,6 @@
       </form>
     </div>
   </div>
-  <script type="module" src="hub.js?v=10"></script>
+  <script type="module" src="hub.js?v=11"></script>
 </body>
 </html>

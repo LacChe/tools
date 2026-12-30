@@ -1,7 +1,7 @@
 # Tools for Android
 
 A small companion to the web hub: you sign in with your hub account, and it offers the To-do home screen widget
-(`tools/todo/`, same Supabase tables). The app icon and sign-in colours are taken from `icons/` and `base.css` at build time.
+(`tools/todo/`, same Supabase tables). The app icon and sign-in colours are taken from `icons/` and `themes/default/shared.css` at build time.
 
 ## One-time signing setup
 

@@ -11,7 +11,8 @@ the files are served as they are.
 | `login.html`, `auth.js` | Signing in and out, the Supabase client |
 | `sw.js`, `sw-rules.js`, `sw-files.js` | Opening offline and notifications (`sw-files.js` is generated) |
 | `push.js` | Notification setup |
-| `base.css`, `theme.css` | Shared styles and each app's colours |
+| `base.css`, `themes/` | Shared styles and the themes (see [docs/themes.md](docs/themes.md)) |
+| `preview/` | One page showing every shared component, for designing themes |
 | `shared/` | Code used by more than one page (saving, languages, dates, database and page helpers) |
 | `tools/<id>/` | One tool each; `tools.json` lists them |
 | `android/` | The to-do home screen widget ([README](android/README.md)) |

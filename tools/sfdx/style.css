@@ -1,4 +1,4 @@
-/* SFDX only. Colors and sizes are variables; the tokens are in theme.css. */
+/* SFDX only. Colors and sizes are variables; the tokens are in themes/. */
 .pages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(12px * var(--space-scale)); }
 .section-label { display: flex; align-items: center; gap: calc(8px * var(--space-scale)); margin: 0 0 calc(12px * var(--space-scale)); font-family: var(--font-mono); font-size: calc(12px * var(--text-scale)); color: var(--muted); }
 .section-label::after { content: ""; flex: 1; border-top: var(--border-width) solid var(--border); }
@@ -66,7 +66,7 @@
 
 .legend { font-family: var(--font-mono); font-size: calc(12px * var(--text-scale)); display: flex; flex-wrap: wrap; gap: calc(4px * var(--space-scale)) calc(14px * var(--space-scale)); }
 .legend .dashed { padding: 0 calc(6px * var(--space-scale)); border: var(--border-width) dashed var(--muted); border-radius: var(--radius-pill); }
-.plain li.unverified { padding-left: calc(6px * var(--space-scale)); border-left: 2px dashed var(--muted); }
+.plain li.unverified { padding-left: calc(6px * var(--space-scale)); border-left: var(--border-width-strong) dashed var(--muted); }
 .panel.unverified { border-style: dashed; }
 
 .note { margin: calc(8px * var(--space-scale)) 0 calc(24px * var(--space-scale)); font-size: calc(13px * var(--text-scale)); color: var(--muted); }
@@ -83,7 +83,9 @@
 /* The popup is a bottom sheet with smaller text than the shared panel. */
 .overlay { align-items: flex-end; padding: 0; }
 .panel { border-radius: var(--radius) var(--radius) 0 0; padding: calc(16px * var(--space-scale)); font-size: calc(14px * var(--text-scale)); }
-.panel-title { font-size: calc(17px * var(--text-scale)); }
+.panel-title { font-size: calc(17px * var(--text-scale) * var(--title-scale)); }
 .panel-close { width: var(--control-height-xs); height: var(--control-height-xs); }
 .edit-info { margin: 0 0 calc(10px * var(--space-scale)); line-height: var(--leading); }
 .sec-title { font-size: calc(13px * var(--text-scale)); color: var(--text-soft); }
+/* A tool's page takes its hue as the accent. */
+html[data-app="sfdx"][data-tool] { --accent: var(--tool); }

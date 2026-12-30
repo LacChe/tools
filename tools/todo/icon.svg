@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    .c1 { stroke: var(--accent, #8fbfb0); }
-    .c2 { stroke: var(--accent-2, #a08a55); }
-    .t1 { fill: color-mix(in srgb, var(--accent, #8fbfb0) 24%, transparent); }
+    .c1 { stroke: var(--icon-1, #8fbfb0); }
+    .c2 { stroke: var(--icon-2, #a08a55); }
+    .t1 { fill: color-mix(in srgb, var(--icon-1, #8fbfb0) 24%, transparent); }
   </style>
   <path class="c2" d="M13 7 H37 A6 6 0 0 1 43 13 V33"/>
   <rect class="c1 t1" x="5" y="14" width="30" height="28" rx="7"/>

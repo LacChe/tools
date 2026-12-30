@@ -15,7 +15,7 @@
 /* A type whose net is negative (refund): striped, width is the absolute amount. */
 .day-seg.neg {
   background: repeating-linear-gradient(135deg, var(--cat) 0 3px, transparent 3px 6px);
-  box-shadow: inset 0 0 0 1px var(--cat);
+  box-shadow: inset 0 0 0 var(--border-width) var(--cat);
 }
 .day-amt { margin-left: auto; font-weight: var(--weight-normal); letter-spacing: 0; white-space: nowrap; }
 
@@ -64,7 +64,7 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: calc(2px * var(--space-scale)); padding: 0 22%; text-align: center; pointer-events: none;
 }
-.donut-amt { font-size: calc(22px * var(--text-scale)); font-weight: var(--weight-strong); }
+.donut-amt { font-family: var(--font-number); font-size: calc(22px * var(--text-scale) * var(--number-scale)); font-variant-numeric: var(--number-variant); font-weight: var(--number-weight); }
 .donut-sub { font-size: calc(12px * var(--text-scale)); color: var(--muted); }
 #typeList .row .amt { display: inline-flex; align-items: baseline; gap: calc(10px * var(--space-scale)); }
 #typeList .row .pct { font-size: calc(13px * var(--text-scale)); color: var(--muted); }

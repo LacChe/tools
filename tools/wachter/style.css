@@ -1,6 +1,6 @@
 .wrap { max-width: 2070px; margin: 0 auto; padding: calc(24px * var(--space-scale)) calc(12px * var(--space-scale)) calc(64px * var(--space-scale)); }
 .top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(16px * var(--space-scale)); margin-bottom: calc(4px * var(--space-scale)); flex-wrap: wrap; }
-h1 { font-size: calc(24px * var(--text-scale)); letter-spacing: var(--wachter-title-tracking); margin: 0 0 calc(4px * var(--space-scale)); font-weight: var(--weight-strong); }
+h1 { font-family: var(--font-title); font-size: calc(24px * var(--text-scale) * var(--title-scale)); letter-spacing: var(--wachter-title-tracking); margin: 0 0 calc(4px * var(--space-scale)); font-weight: var(--title-weight); }
 .subtitle { color: var(--muted); font-size: calc(13.5px * var(--text-scale)); margin-bottom: calc(22px * var(--space-scale)); max-width: 760px; }
 .actions { display: flex; gap: calc(8px * var(--space-scale)); align-items: center; }
 

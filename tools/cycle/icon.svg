@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    .cyc-s1 { stop-color: var(--cycle-near, #5B82D6); }
-    .cyc-s2 { stop-color: var(--cycle-between-2, #46B3B4); }
-    .cyc-s3 { stop-color: var(--cycle-mid, #62BC7E); }
+    .cyc-s1 { stop-color: var(--icon-1, #5B82D6); }
+    .cyc-s2 { stop-color: var(--icon-2, #46B3B4); }
+    .cyc-s3 { stop-color: var(--icon-3, #62BC7E); }
     .cyc-c1 { stroke: url(#cyc-moon); fill: url(#cyc-moon); fill-opacity: .24; }
-    .cyc-c2 { stroke: var(--cycle-bleed, #EE6C85); fill: color-mix(in srgb, var(--cycle-bleed, #EE6C85) 24%, transparent); }
+    .cyc-c2 { stroke: var(--icon-4, #EE6C85); fill: color-mix(in srgb, var(--icon-4, #EE6C85) 24%, transparent); }
   </style>
   <linearGradient id="cyc-moon" gradientUnits="userSpaceOnUse" x1="14" y1="8" x2="34" y2="42">
     <stop class="cyc-s1" offset="0"/><stop class="cyc-s2" offset=".55"/><stop class="cyc-s3" offset="1"/>

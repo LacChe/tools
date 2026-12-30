@@ -1,0 +1,12 @@
+/* Default theme, sfdx. */
+[data-app="sfdx"] {
+  /* The hub is neutral cream; each tool brings its own hue (see the [data-tool] blocks below). */
+  --accent: #e8e0c8;
+  --accent-2: #6cb4f0;
+  --sfdx-side-line-width: 3px;
+  --sfdx-optional-bar: #5b6373; /* a clause that is not required: about 3:1 on the page */
+  --sfdx-dim-opacity: 0.4;
+}
+/* A tool: --tool is its hue. Cards on the SFDX home carry data-tool, and a tool's page sets it on <html>,
+   where it becomes the page accent ("in my query", counts, links). New tool = one block here. */
+[data-app="sfdx"] [data-tool="soql"], [data-app="sfdx"][data-tool="soql"] { --tool: #6cb4f0; }

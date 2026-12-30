@@ -5,7 +5,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const NOT_SERVED = /^(\.|tests\/|docs\/|db\/|android\/|scripts\/)|\.md$|^sw-files\.js$/;
+// Themes other than the default are not listed: a device keeps only the one chosen (shared/theme-rules.js).
+const NOT_SERVED = /^(\.|tests\/|docs\/|db\/|android\/|scripts\/|preview\/|themes\/(?!default\/|themes\.json$))|\.md$|^sw-files\.js$/;
 
 export const servedFiles = (files) => files.filter((f) => !NOT_SERVED.test(f)).sort();
 
