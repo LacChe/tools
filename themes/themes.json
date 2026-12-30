@@ -1,0 +1,3 @@
+[
+  {"id": "default", "name_en": "Default", "name_zh": "默认", "files": ["shared.css", "icons.css", "words.js", "art.js", "apps/hub.css", "apps/login.css", "apps/wachter.css", "apps/expenses.css", "apps/exercise.css", "apps/cycle.css", "apps/nutrition.css", "apps/sfdx.css", "apps/todo.css"]}
+]

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Theme preview</title>
+  <!-- For designing themes: every shared component and art slot, no sign-in. ?theme=<id>&app=<app id> -->
+  <script>
+    const query = new URLSearchParams(location.search);
+    const app = /^\w+$/.test(query.get("app") ?? "") ? query.get("app") : "hub";
+    document.documentElement.dataset.app = app;
+    document.documentElement.dataset.previewTheme = query.get("theme") ?? "default";
+  </script>
+  <link rel="stylesheet" href="../base.css?v=30">
+  <link rel="stylesheet" href="../themes/default/shared.css?v=30">
+  <link rel="stylesheet" href="../themes/default/icons.css?v=30">
+  <script>document.write(`<link rel="stylesheet" href="../themes/default/apps/${app}.css?v=30">`);</script>
+  <script src="../shared/theme.js?v=2"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="bar bar-centered">
+      <button type="button" class="bar-icon" aria-label="Home">⌂</button>
+      <h1 id="title">Title</h1>
+      <button type="button" class="bar-icon" aria-label="Settings">⚙</button>
+    </header>
+    <form class="stack" id="choose">
+      <label class="field">Theme <select name="theme"></select></label>
+      <label class="field">App <select name="app"></select></label>
+    </form>
+    <h2 class="sec-title">Icons</h2>
+    <div id="icons" style="display:flex;flex-wrap:wrap;gap:12px"></div>
+    <h2 class="sec-title">Card and controls</h2>
+    <section class="card">
+      <p>Body text with a <a href="#">link</a>. Amounts 1,234.50 and dates 2026-01-31.</p>
+      <p class="note">A quiet note.</p>
+      <form class="stack">
+        <label class="field">Name <input value="Typed text"></label>
+        <div class="segmented"><button type="button" aria-pressed="true">One</button><button type="button" aria-pressed="false">Two</button></div>
+        <button type="button" class="btn-primary">Primary</button>
+        <button type="button">Secondary</button>
+        <button type="button" disabled>Disabled</button>
+        <p class="error">An error message.</p>
+        <p class="success">A success message.</p>
+      </form>
+    </section>
+    <div class="view-toggle"><button type="button" aria-pressed="true">Day</button><button type="button" aria-pressed="false">Trends</button></div>
+    <p class="empty">Nothing here yet.</p>
+    <p class="status">Loading…</p>
+    <p class="list-end">No more entries</p>
+    <button type="button" id="save">Show the after-save moment</button>
+    <section class="panel">
+      <div class="panel-header"><h2 class="panel-title">Panel title</h2><button type="button" class="panel-close" aria-label="Close">×</button></div>
+      <p>A sheet or dialog.</p>
+    </section>
+  </main>
+  <script type="module">
+    const root = document.documentElement;
+    const [themes, tools] = await Promise.all(["../themes/themes.json", "../tools.json"].map(async (u) => (await fetch(u)).json()));
+    const form = document.getElementById("choose");
+    const fill = (select, ids, current) => select.replaceChildren(...ids.map((id) => new Option(id, id, false, id === current)));
+    fill(form.theme, themes.map((t) => t.id), root.dataset.previewTheme);
+    fill(form.app, ["hub", "login", ...tools.map((t) => t.id)], root.dataset.app);
+    form.addEventListener("change", () => { location.search = new URLSearchParams(new FormData(form)); });
+    document.getElementById("title").textContent = root.dataset.app;
+    document.getElementById("save").addEventListener("click", () => document.dispatchEvent(new Event("hub:done")));
+    for (const tool of tools) {
+      const icon = document.createElement("span");
+      icon.className = "tile-icon";
+      icon.style.cssText = "width:56px;height:56px;display:block";
+      window.applyTheme(icon, tool.id);
+      icon.innerHTML = await (await fetch(`../${tool.icon}`)).text(); // the repo's own icon files
+      document.getElementById("icons").append(icon);
+    }
+  </script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 // To-do: reads and writes Supabase and draws the page. The rules are in rules.js.
 import { sb, requireAuth } from "../../auth.js";
-import { openData } from "../../shared/data.js?v=7";
+import { openData } from "../../shared/data.js?v=8";
 import { overlay } from "../../shared/outbox.js?v=1";
 import { twoTap } from "../../shared/two-tap.js";
 import { t, getLang, applyStatic } from "./i18n.js?v=2";
-import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, positionFor, swipeList } from "./rules.js?v=3";
+import { taskView, parseTasks, newTask, listTasks, needsConfirm, editedTitle, positionFor, swipeList, widgetColors } from "./rules.js?v=4";
 import { el } from "../../shared/dom.js";
 import { check } from "../../shared/db.js";
 
@@ -184,12 +184,16 @@ function openEditor(template) {
 function closeEditor() { editing = null; renderTemplates(); }
 function closeTemplates() { closeEditor(); $("templatesOverlay").classList.remove("open"); }
 
-// The widget cannot read theme.css or this browser's language, so save both for it, when they have changed.
+// The widget cannot read the theme files or this browser's language, so save both for it, when they have changed.
 const SENT = "todo.widgetSent";
 async function syncWidget() {
   const style = getComputedStyle(document.documentElement);
-  const colors = Object.fromEntries(["bg", "surface", "text", "muted", "faint", "ring", "accent", "accent-2"]
+  const onPage = Object.fromEntries(["bg", "surface", "text", "muted", "faint", "ring", "accent", "accent-2"]
     .map((name) => [name, style.getPropertyValue(`--${name}`).trim()]));
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem(SENT))?.colors ?? null; } catch { /* nothing usable saved */ }
+  const colors = widgetColors(document.documentElement.dataset.theme, onPage, last);
+  if (!colors) return;
   const { data } = await sb.auth.getSession();
   const row = { user_id: data.session.user.id, lang: getLang(), colors };
   if (localStorage.getItem(SENT) === JSON.stringify(row)) return;

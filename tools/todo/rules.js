@@ -21,6 +21,10 @@ export function swipeList(list, dx, dy) {
   return dx < 0 ? "long" : "short";
 }
 
+// The colours to send to the home screen widget, which keeps the default look: under a chosen theme the page's colours
+// are the theme's, so the last ones sent stay (none yet: null, send nothing).
+export const widgetColors = (theme, onPage, lastSent) => (theme ? lastSent ?? null : onPage);
+
 // The position a task takes when dropped at index `to` of its list: between its new neighbours. rows are the list's
 // tasks in order (client_id and position); only the moved task is saved.
 export function positionFor(rows, id, to) {

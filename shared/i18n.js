@@ -3,6 +3,8 @@
 // One saved choice for the whole hub (localStorage "hub.lang", set in the hub's settings); each app keeps its own strings and
 // builds its translator with createI18n(). Text that comes from the database (names, labels) is not
 // translated here: those rows carry _en / _zh columns and are picked with nameOf / labelOf.
+// A theme may reword the strings listed in shared/theme-rules.js (FLAVOR), through its words.js.
+import { themedStrings } from "./theme-rules.js";
 
 export const LANGS = { en: "English", zh: "简体中文" };
 const KEY = "hub.lang";
@@ -39,7 +41,7 @@ const readSaved = () => {
 
 // strings: { en: {...}, zh: {...} } for this page. The language is chosen in the hub; apps only read it.
 export function createI18n({ strings }) {
-  const STR = Object.fromEntries(Object.keys(LANGS).map((l) => [l, { ...COMMON[l], ...strings[l] }]));
+  const STR = Object.fromEntries(Object.keys(LANGS).map((l) => [l, themedStrings({ ...COMMON[l], ...strings[l] }, globalThis.hubWords?.[l], globalThis.document?.documentElement?.dataset?.app)]));
   for (const k of Object.keys(STR.en)) if (!(k in STR.zh)) console.warn(`i18n: "${k}" has no zh string`);
 
   let lang = readSaved();

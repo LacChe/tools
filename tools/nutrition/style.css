@@ -1,4 +1,4 @@
-/* Nutrition-specific rules. Variables only: no hex or rgb outside theme.css. */
+/* Nutrition-specific rules. Variables only: no hex or rgb outside themes/. */
 /* The page fills the screen: header, the current view, then the tabs at the bottom. */
 #app.page:not([hidden]) {
   display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow-y: auto;
@@ -29,7 +29,7 @@
 .m-carbs { --c: var(--macro-carbs); }
 .m-kcal { --c: var(--macro-kcal); }
 .kcal-line { display: flex; justify-content: space-between; align-items: baseline; gap: calc(12px * var(--space-scale)); margin-bottom: calc(4px * var(--space-scale)); font-size: calc(14px * var(--text-scale)); }
-.kcal-line strong { font-size: calc(28px * var(--text-scale)); font-weight: var(--weight-strong); }
+.kcal-line strong { font-family: var(--font-number); font-size: calc(28px * var(--text-scale) * var(--number-scale)); font-variant-numeric: var(--number-variant); font-weight: var(--number-weight); }
 .kcal-pct { color: var(--c); font-size: calc(18px * var(--text-scale)); }
 .macro-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(10px * var(--space-scale)); align-items: end; }
 .track { height: 6px; margin-top: calc(4px * var(--space-scale)); border-radius: var(--radius-bar); background: var(--surface-hover); overflow: hidden; }

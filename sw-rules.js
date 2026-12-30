@@ -45,7 +45,14 @@
     return saved;
   }
 
+  // Where a file is kept: a chosen theme has a cache of its own, so an app update does not drop it (shared/theme-rules.js
+  // saves it there). Everything else, the default theme included, is in the app's cache for this version.
+  function cacheNameFor(key, root, current) {
+    const theme = key.slice(root.length).match(/^themes\/(?!default\/)([a-z0-9-]+)\//);
+    return theme ? `theme-${theme[1]}` : current;
+  }
+
   const staleCaches = (names, current) => names.filter((n) => n.startsWith(PREFIX) && n !== current);
 
-  globalThis.swRules = { PREFIX, cacheKey, networkFirst, staleCaches };
+  globalThis.swRules = { PREFIX, cacheKey, cacheNameFor, networkFirst, staleCaches };
 })();

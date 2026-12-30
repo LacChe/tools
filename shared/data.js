@@ -46,7 +46,11 @@ export function openData(session) {
   flush();
 
   // Shows the change now (through live() below), then sends it.
-  const save = (change) => { outbox.add(change); flush(); };
+  const save = (change) => {
+    outbox.add(change);
+    flush();
+    document.dispatchEvent(new Event("hub:done")); // a theme may mark the moment (shared/theme-slots.js)
+  };
 
   // Data on screen = what the server has, plus the changes it does not have yet.
   //   name()            the copy's name, starting with the app id

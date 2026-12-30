@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    .exp-c1 { stroke: var(--accent, #c9a24b); }
-    .exp-t1 { fill: color-mix(in srgb, var(--accent, #c9a24b) 24%, transparent); }
-    .exp-c2 { stroke: var(--cat-food, #e8894a); }
-    .exp-t2 { fill: color-mix(in srgb, var(--cat-food, #e8894a) 24%, transparent); }
-    .exp-c3 { stroke: var(--cat-drink, #3f8fd8); }
-    .exp-t3 { fill: color-mix(in srgb, var(--cat-drink, #3f8fd8) 24%, transparent); }
-    .exp-c4 { stroke: var(--cat-housing, #7fdc9c); }
-    .exp-t4 { fill: color-mix(in srgb, var(--cat-housing, #7fdc9c) 24%, transparent); }
+    .exp-c1 { stroke: var(--icon-1, #c9a24b); }
+    .exp-t1 { fill: color-mix(in srgb, var(--icon-1, #c9a24b) 24%, transparent); }
+    .exp-c2 { stroke: var(--icon-2, #e8894a); }
+    .exp-t2 { fill: color-mix(in srgb, var(--icon-2, #e8894a) 24%, transparent); }
+    .exp-c3 { stroke: var(--icon-3, #3f8fd8); }
+    .exp-t3 { fill: color-mix(in srgb, var(--icon-3, #3f8fd8) 24%, transparent); }
+    .exp-c4 { stroke: var(--icon-4, #7fdc9c); }
+    .exp-t4 { fill: color-mix(in srgb, var(--icon-4, #7fdc9c) 24%, transparent); }
   </style>
   <path class="exp-c3 exp-t3" d="M11 20 V9 C11 7.9 11.9 7 13 7 H15 C16.1 7 17 7.9 17 9 V20"/>
   <path class="exp-c4 exp-t4" d="M21 20 V12 C21 10.9 21.9 10 23 10 H25 C26.1 10 27 10.9 27 12 V20"/>

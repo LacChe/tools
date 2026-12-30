@@ -1,0 +1,16 @@
+/* Default theme, todo. */
+[data-app="todo"] {
+  /* Two lists, two hues: short-term teal, long-term amber. Keep hex: the widget copies these. */
+  --bg: #0e1012;
+  --surface: #121618; /* the list card */
+  --border: #232a2c;
+  --muted: #9aa3a1;
+  --faint: #626b69; /* the x and the drag handle: quieter than muted */
+  --ring: #7a8a86; /* an open bubble */
+  --accent: #8fbfb0; /* short-term: its pill, filled bubbles, + */
+  --accent-2: #a08a55; /* long-term: its pill */
+  --on-accent: #0e1012;
+  --font: system-ui, -apple-system, Roboto, 'PingFang SC', sans-serif; /* the widget's font */
+  --todo-card-radius: 24px;
+  --todo-pill-radius: 10px;
+}

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    .c1 { stroke: var(--accent, #5cc9ad); }
-    .c2 { stroke: var(--accent-2, #e5b567); }
-    .t1 { fill: color-mix(in srgb, var(--accent, #5cc9ad) 24%, transparent); }
-    .t2 { fill: color-mix(in srgb, var(--accent-2, #e5b567) 24%, transparent); }
+    .c1 { stroke: var(--icon-1, #5cc9ad); }
+    .c2 { stroke: var(--icon-2, #e5b567); }
+    .t1 { fill: color-mix(in srgb, var(--icon-1, #5cc9ad) 24%, transparent); }
+    .t2 { fill: color-mix(in srgb, var(--icon-2, #e5b567) 24%, transparent); }
   </style>
   <g transform="translate(24 24) rotate(-35) scale(.92) translate(-24 -24)">
     <path class="c1" d="M17 24 H31"/>

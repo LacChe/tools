@@ -27,7 +27,7 @@ const state = { slowUntil: 0 };
 self.addEventListener("fetch", (event) => {
   const key = self.swRules.cacheKey(event.request, ROOT);
   if (!key) return;
-  const cache = caches.open(cacheName());
+  const cache = caches.open(self.swRules.cacheNameFor(key, ROOT, cacheName()));
   event.respondWith(self.swRules.networkFirst(key, event.request, {
     state,
     keep: (promise) => event.waitUntil(promise),

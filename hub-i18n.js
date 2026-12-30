@@ -4,7 +4,7 @@ import { LANGS, createI18n } from "./shared/i18n.js";
 const STR = {
   en: {
     title: "Tools", signOut: "Sign out", signIn: "Sign in", email: "Email", password: "Password",
-    notifications: "Notifications",
+    notifications: "Notifications", theme: "Theme", themeFail: "Could not save that theme. Try again with a connection.",
     oldPasswordInfo: "Your password has changed. Enter the previous one once to keep your Cycle entries.",
     oldPassword: "Previous password", unlock: "Unlock", continueWithoutCycle: "Continue without Cycle",
     wrongOldPassword: "That password does not open your Cycle entries.",
@@ -22,7 +22,7 @@ const STR = {
   },
   zh: {
     title: "工具", signOut: "退出登录", signIn: "登录", email: "邮箱", password: "密码",
-    notifications: "通知",
+    notifications: "通知", theme: "主题", themeFail: "无法保存该主题。请联网后重试。",
     oldPasswordInfo: "密码已更改。请输入一次旧密码，以保留“周期”记录。",
     oldPassword: "旧密码", unlock: "解锁", continueWithoutCycle: "暂不使用“周期”",
     wrongOldPassword: "该密码无法打开“周期”记录。",

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <style>
-    .n-fat { stroke: var(--macro-fat, #e8925a); fill: color-mix(in srgb, var(--macro-fat, #e8925a) 24%, transparent); }
-    .n-protein { stroke: var(--macro-protein, #62a8ea); fill: color-mix(in srgb, var(--macro-protein, #62a8ea) 24%, transparent); }
-    .n-carbs { stroke: var(--macro-carbs, #7fc47f); fill: color-mix(in srgb, var(--macro-carbs, #7fc47f) 24%, transparent); }
+    .n-fat { stroke: var(--icon-1, #e8925a); fill: color-mix(in srgb, var(--icon-1, #e8925a) 24%, transparent); }
+    .n-protein { stroke: var(--icon-2, #62a8ea); fill: color-mix(in srgb, var(--icon-2, #62a8ea) 24%, transparent); }
+    .n-carbs { stroke: var(--icon-3, #7fc47f); fill: color-mix(in srgb, var(--icon-3, #7fc47f) 24%, transparent); }
   </style>
   <path class="n-fat" d="M24 6 L29 16 H19 Z"/>
   <path class="n-protein" d="M16 22 H32 L35.5 29 H12.5 Z"/>

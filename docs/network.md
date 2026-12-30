@@ -100,6 +100,7 @@ After one online visit the hub and its tools open with no connection:
 
 - `sw.js` keeps a copy of the app's files. It tries the network first and falls back to the copy when the request fails or takes more than 3 seconds (the late answer is saved for next time). It never touches Supabase requests, so data still goes through the layer above.
 - `sw-files.js` lists the files. The `precache.yml` workflow regenerates it after every change to `main`.
+- A theme other than the default is left out of that list. Choosing it in the hub saves its files to their own cache, `theme-<id>`, so the first switch needs a connection (`docs/themes.md`).
 - `requireAuth()` continues with the sign-in saved on the device when the server cannot be asked (`shared/session-rules.js`).
 
 ## When one device must never overwrite another

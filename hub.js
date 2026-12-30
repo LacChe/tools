@@ -1,10 +1,11 @@
 // The hub: the apps you can open, and the settings (language, sign out) that apply to all of them.
 import { sb, requireAuth, signOut } from "./auth.js";
-import { openData } from "./shared/data.js?v=7";
+import { openData } from "./shared/data.js?v=8";
 import { LANGS, getLang, t, nameOf, applyStatic, setLang } from "./hub-i18n.js";
 import { getState, enable, disable, sendTest } from "./push.js";
 import { visibleTools } from "./hub-rules.js?v=1";
 import { check } from "./shared/db.js";
+import { resolveTheme, themeOptions, keepTheme, DEFAULT_THEME, THEME_KEY } from "./shared/theme-rules.js";
 
 const { cache } = openData(await requireAuth());
 applyStatic();
@@ -50,7 +51,45 @@ cache.cached("hub.apps", async () => check(await sb.from("hub_app_access").selec
 // Settings ---------------------------------------------------------------------------------------
 for (const [code, name] of Object.entries(LANGS)) $("sLang").append(new Option(name, code));
 $("sLang").value = getLang();
-$("sLang").addEventListener("change", () => { setLang($("sLang").value); renderTiles(); renderPush(); });
+$("sLang").addEventListener("change", () => { setLang($("sLang").value); renderTiles(); renderThemes(); renderPush(); });
+// Theme: one for the hub and every app (shared/theme.js). Its files are saved on this device before it is switched on.
+// Nothing here is awaited at the top level, so the rest of the settings work even if the list cannot be read.
+let themes = [], theme = DEFAULT_THEME;
+const keep = (id) => keepTheme(id, themes.find((x) => x.id === id).files, { caches, root: new URL("./", location.href).href });
+function renderThemes() {
+  $("sTheme").replaceChildren(...themeOptions(themes, theme, navigator.onLine).map((o) => {
+    const option = new Option(nameOf(o), o.id, false, o.id === theme);
+    option.disabled = !o.enabled;
+    return option;
+  }));
+}
+$("sTheme").addEventListener("change", async () => {
+  const id = $("sTheme").value;
+  $("themeError").hidden = true;
+  $("sTheme").disabled = true;
+  try {
+    await keep(id);
+    localStorage.setItem(THEME_KEY, id);
+    location.reload(); // themes load before the page draws
+  } catch {
+    $("themeError").textContent = t("themeFail");
+    $("themeError").hidden = false;
+    $("sTheme").disabled = false;
+    renderThemes();
+  }
+});
+addEventListener("online", renderThemes);
+addEventListener("offline", renderThemes);
+async function loadThemes() {
+  themes = await (await fetch("themes/themes.json")).json();
+  const saved = localStorage.getItem(THEME_KEY);
+  theme = resolveTheme(saved, themes);
+  if (saved && theme === DEFAULT_THEME) localStorage.removeItem(THEME_KEY); // the chosen one is gone
+  renderThemes();
+  if (theme !== DEFAULT_THEME && navigator.onLine) keep(theme).catch(() => {}); // picks up a theme's changed files
+}
+loadThemes().catch(() => {});
+
 // Notifications (push.js). The section stays hidden until push is set up; the buttons only appear when they can work.
 const PUSH_TEXT = {
   on: "pushStateOn", off: "pushStateOff", "needs-install": "pushNeedsInstall", unsupported: "pushUnsupported", denied: "pushDenied",
