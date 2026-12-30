@@ -40,8 +40,7 @@ const pick = (selector, value) => ["pick", selector, value];
 
 const TODO = "tools/todo/", EXP = "tools/expenses/", EXC = "tools/exercise/", CYC = "tools/cycle/";
 const NUT = "tools/nutrition/", SFDX = "tools/sfdx/", WAC = "tools/wachter/";
-// Tapping the Routines sub-tab also reaches the page's tab handler, which hides every view; Library shows it again.
-const routines = [tap("#libTabRt"), tap('[data-view="library"]')];
+const routines = [tap("#libTabRt")];
 const chooseExercise = [tap("#prEx"), tap("#pickList .ex-row:has-text('Bench press')")];
 
 const SCREENS = [

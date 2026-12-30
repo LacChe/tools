@@ -78,7 +78,7 @@ for (const event of ["exercise:catalog", "exercise:routines"]) {
 // Tabs: all views live in this page; the current one is kept in the URL hash.
 const VIEWS = ["log", "history", "progress", "library"];
 const showView = (view) => {
-  for (const b of document.querySelectorAll(".view-toggle button")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
+  for (const b of document.querySelectorAll(".view-toggle button[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
   for (const s of document.querySelectorAll("[data-view-section]")) s.hidden = s.dataset.viewSection !== view;
   const same = location.hash.slice(1).split("?")[0] === view; // keep "#log?date=..." when already on that view
   try { history.replaceState(null, "", same ? location.hash : `#${view}`); } catch { /* ignore */ }
@@ -88,7 +88,7 @@ const viewFromHash = () => {
   const v = location.hash.slice(1).split("?")[0];
   return VIEWS.includes(v) ? v : "log";
 };
-for (const b of document.querySelectorAll(".view-toggle button")) b.addEventListener("click", () => showView(b.dataset.view));
+for (const b of document.querySelectorAll(".view-toggle button[data-view]")) b.addEventListener("click", () => showView(b.dataset.view));
 window.addEventListener("hashchange", () => showView(viewFromHash()));
 showView(viewFromHash());
 
