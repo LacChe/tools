@@ -22,11 +22,12 @@ test("AD2 a blink goes out over 400 ms, stays dark 600 ms, returns", () => {
   assert.equal(rules.blinkLight(rules.BLINK_MS), 1);
 });
 
-test("AD3 the notice: stars slide, everything holds, stars ease back", () => {
+test("AD3 the notice: stars pulse out fast and ease back slowly", () => {
   assert.equal(rules.noticeShift(0), 0);
-  assert.equal(rules.noticeShift(600), 1);
-  assert.equal(rules.noticeShift(1300), 1);
-  assert.equal(rules.noticeShift(2000), 0);
+  assert.equal(rules.noticeShift(rules.PULSE_OUT_MS), 1);
+  assert.equal(rules.noticeShift(rules.NOTICE_MS), 0);
+  assert.ok(rules.PULSE_OUT_MS * 3 < rules.NOTICE_MS - rules.PULSE_OUT_MS, "the way back takes far longer");
+  assert.ok(rules.noticeShift(rules.PULSE_OUT_MS / 2) > 0.8, "most of the way out at once");
 });
 
 test("AD4 the two stars of a blink are neighbours", () => {
@@ -55,17 +56,26 @@ test("AD7 it is never tied to what was recorded: the art reads no data", () => {
 
 test("AD8 a moving star trails a tail that fades behind it, and a still one has none", () => {
   assert.equal(rules.tail(0).length, 0);
-  const moving = rules.tail(450);
+  const moving = rules.tail(200);
   assert.ok(moving.length > 0);
   moving.forEach((part, i) => {
     assert.ok(part.to < part.from, "each part lies further back along the way");
     if (i) assert.ok(part.alpha < moving[i - 1].alpha, "and is fainter");
   });
-  assert.equal(rules.tail(1200).length, 0, "while everything holds, the tail is gone");
-  assert.ok(rules.tail(1700).length > 0, "it trails on the way back too");
+  assert.ok(rules.tail(1200).length > 0, "it trails on the way back too");
   assert.equal(rules.tail(rules.NOTICE_MS + rules.TAIL_MS).length, 0);
 });
 
 test("AD9 a save draws no arc", () => {
   assert.ok(!/createElementNS|<path/.test(files["art.js"]));
+});
+
+test("AD10 stars radiate from a little up and right of centre, further ones much more", () => {
+  const { ORIGIN } = rules;
+  assert.ok(ORIGIN.x > 0.5 && ORIGIN.x < 0.7 && ORIGIN.y < 0.5 && ORIGIN.y > 0.3);
+  const at = (dx, dy) => rules.push({ x: ORIGIN.x + dx, y: ORIGIN.y + dy }, 400, 800);
+  const near = at(-0.1, 0), far = at(-0.4, 0);
+  assert.ok(near.x < 0 && near.y === 0, "away from the origin");
+  assert.ok(at(0.1, 0.1).x > 0 && at(0.1, 0.1).y > 0);
+  assert.ok(far.x / near.x > 4, "four times as far moves more than four times as much");
 });

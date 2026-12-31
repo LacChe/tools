@@ -21,7 +21,8 @@ It does not speak, write or signal. It has no face. You know it only by what hap
 ## Five laws (when in doubt, obey these)
 
 1. **It is never shown.** No eyes, tentacles, faces, mouths, silhouettes or runes.
-2. **It is in one place.** Off screen, below and to the left. Every rim light and every lean points there, in every app.
+2. **It is in one place.** Off screen, below and to the left. Every rim light points there, in every app. The one exception
+   is the notice, when the sky pulses out from a point near the middle.
 3. **Warm is yours, cold is its.** Your data, buttons and marks are warm. The only cold light is what it casts.
 4. **Stillness is the default.** A behavior is frightening because it is rare.
 5. **The instruments stay honest.** Nothing distorts, hides or moves text, numbers, charts or controls.
@@ -61,9 +62,9 @@ It never reacts to what you typed. The art reads no data and keeps no memory, so
 
 ### The notice (the signature moment, 2 s)
 
-1. **0–600 ms:** nearby stars slide a short way toward the lower left, each trailing a fading tail.
-2. **600–1300 ms:** everything holds. The tails fade away.
-3. **1300–2000 ms:** stars ease back, trailing again.
+1. **0–300 ms:** every star pulses outward, fast, each trailing a fading tail. They radiate from a point a little up and
+   right of centre, so the spread is uneven, and the further a star is, the harder it is thrown.
+2. **300–2000 ms:** they ease slowly back.
 
 No flash, no sound, no shake. The screen stays readable and usable throughout.
 
