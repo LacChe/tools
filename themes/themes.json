@@ -1,4 +1,5 @@
 [
   {"id":"default","name_en":"Default","name_zh":"默认","files":["shared.css","icons.css","words.js","art.js","apps/hub.css","apps/login.css","apps/wachter.css","apps/expenses.css","apps/exercise.css","apps/cycle.css","apps/nutrition.css","apps/sfdx.css","apps/todo.css"]},
-  {"id":"attentive-dark","name_en":"The Attentive Dark","name_zh":"凝渊","files":["apps/cycle.css","apps/exercise.css","apps/expenses.css","apps/hub.css","apps/login.css","apps/nutrition.css","apps/sfdx.css","apps/todo.css","apps/wachter.css","art.js","icons.css","shared.css","words.js"]}
+  {"id":"attentive-dark","name_en":"The Attentive Dark","name_zh":"凝渊","files":["apps/cycle.css","apps/exercise.css","apps/expenses.css","apps/hub.css","apps/login.css","apps/nutrition.css","apps/sfdx.css","apps/todo.css","apps/wachter.css","art.js","icons.css","shared.css","words.js"]},
+  {"id":"hearthside-apothecary","name_en":"The Hearthside Apothecary","name_zh":"炉边药铺","files":["apps/cycle.css","apps/exercise.css","apps/expenses.css","apps/hub.css","apps/login.css","apps/nutrition.css","apps/sfdx.css","apps/todo.css","apps/wachter.css","art.js","icons.css","shared.css","words.js"]}
 ]

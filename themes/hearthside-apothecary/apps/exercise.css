@@ -1,0 +1,26 @@
+/* Theme hearthside-apothecary, exercise. */
+[data-theme="hearthside-apothecary"][data-app="exercise"] {
+  --bg: #f4e4c4;
+  --surface: #fcf3df;
+  --surface-hover: #f3e2bc;
+  --border: #8a6a47;
+  --accent: #8f481f;
+  --accent-2: #4a6a3f;
+  --on-accent: #fff8e8;
+  --exercise-archived-opacity: 0.6;
+  --exercise-disabled-label-opacity: 0.4;
+  --exercise-warmup-opacity: 0.7;
+  --exercise-disabled-opacity: 0.35;
+  --exercise-grid-width: 1;
+  --exercise-line-width: 2;
+  --exercise-dot-width: 2;
+  --exercise-focus-width: 3;
+}
+
+/* Rows are slips of paper. */
+[data-theme="hearthside-apothecary"][data-app="exercise"] .ex-row,
+[data-theme="hearthside-apothecary"][data-app="exercise"] .log-set,
+[data-theme="hearthside-apothecary"][data-app="exercise"] .hist-row { background-color: var(--surface); background-image: var(--ap-paper); background-size: var(--ap-paper-size); border: 1px solid #a9855a; border-radius: 17px 14px 18px 13px; box-shadow: inset 0 0 0 3px var(--rim), 0 2px 5px var(--lift); }
+
+[data-theme="hearthside-apothecary"][data-app="exercise"] .log-group { position: relative; padding-bottom: 20px; }
+[data-theme="hearthside-apothecary"][data-app="exercise"] .log-group::after { content: ""; position: absolute; left: -5px; right: -5px; bottom: 4px; height: 11px; border: 1px solid #5a3a1c; border-radius: 6px; background: #c08c56 var(--ap-wood) center / var(--ap-wood-size); box-shadow: inset 0 -3px 0 color-mix(in srgb, #3d2010 30%, transparent), 0 4px 6px var(--lift); }

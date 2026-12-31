@@ -1,0 +1,42 @@
+/* Theme hearthside-apothecary, wachter. */
+[data-theme="hearthside-apothecary"][data-app="wachter"] {
+  --bg: #f4e4c4;
+  --bg2: #efdcb6;
+  --surface: #fcf3df;
+  --surface-hover: #f3e2bc;
+  --border: #8a6a47;
+  --accent: #8f481f;
+  --accent-2: #4f6b45;
+  --on-accent: #fff8e8;
+  --panel-bg-top: #fdf6e6;
+  --panel-bg-bottom: #f8ebcf;
+  --panel-border: #a07a52;
+  --surface-2: #f0ddb4;
+  /* One color per book, in the order of BOOKS in tools/wachter/app.js; 3 to 6 are spare. */
+  --book-1: #8a5a0a;
+  --book-2: #1d6680;
+  --book-3: #a8362a;
+  --book-4: #3f7030;
+  --book-5: #64489c;
+  --book-6: #9a3468;
+  --wachter-edge-opacity: 0.85;
+  --wachter-optional-opacity: 0.5;
+  --wachter-optional-dash: 4 5;
+  --wachter-title-tracking: 0.03em;
+  --wachter-node-border-width: 1.6px;
+  --wachter-edge-hit-width: 14;
+  --wachter-edge-width: 1.8;
+  --wachter-dim-opacity: 0.08;
+  --wachter-edge-selected-width: 3.4;
+  --wachter-edge-glow: drop-shadow(0 0 5px color-mix(in srgb, var(--text) 55%, transparent));
+  --wachter-node-radius: 14px;
+  --wachter-node-glow: 0 3px 8px color-mix(in srgb, var(--accent) 40%, transparent);
+  --wachter-node-active-border-width: 2.2px;
+  --wachter-label-tracking: 0.1em;
+  --wachter-heading-tracking: 0.02em;
+}
+
+/* Rows are slips of paper. */
+[data-theme="hearthside-apothecary"][data-app="wachter"] .node-box { background-color: var(--surface); background-image: var(--ap-paper); background-size: var(--ap-paper-size);  border-radius: 17px 14px 18px 13px; box-shadow: 0 2px 5px var(--lift); }
+/* The chart is drawn on paper. */
+[data-theme="hearthside-apothecary"][data-app="wachter"] .diagram-frame { background-color: var(--bg); background-image: var(--ap-paper); background-size: var(--ap-paper-size); }

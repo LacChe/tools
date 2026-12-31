@@ -1,0 +1,18 @@
+/* Theme hearthside-apothecary, todo. */
+[data-theme="hearthside-apothecary"][data-app="todo"] {
+  /* Two lists, two hues: short-term teal, long-term amber. Keep hex: the widget copies these. */
+  --bg: #f4e4c4;
+  --surface: #fcf3df; /* the list card */
+  --border: #8a6a47;
+  --muted: #634c38;
+  --faint: #8a6a47; /* the x and the drag handle: quieter than muted */
+  --ring: #8a6a47; /* an open bubble */
+  --accent: #4a6a3f; /* short-term: its pill, filled bubbles, + */
+  --accent-2: #8f481f; /* long-term: its pill */
+  --on-accent: #fff8e8;
+  --font: system-ui, -apple-system, Roboto, 'PingFang SC', sans-serif; /* the widget's font */
+  --todo-card-radius: 26px;
+  --todo-pill-radius: 14px;
+}
+/* The new-task line stays a ruled line. */
+[data-theme="hearthside-apothecary"][data-app="todo"] .add input { background: transparent; box-shadow: none; }
