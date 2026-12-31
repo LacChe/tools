@@ -1,16 +1,16 @@
 /* Theme hearthside-apothecary, nutrition. */
 [data-theme="hearthside-apothecary"][data-app="nutrition"] {
   /* Macro colors, read as var(--macro-<name>). The sheet tokens make bottom sheets lighter than the page. */
-  --accent: #e8e0c8; /* cream, so only the macros are strong colors */
-  --macro-protein: #62a8ea;
-  --macro-fat: #e8925a;
-  --macro-carbs: #7fc47f;
-  --macro-kcal: #e087cf;
+  --accent: #5a432e; /* cream, so only the macros are strong colors */
+  --macro-protein: #23658f;
+  --macro-fat: #b0501a;
+  --macro-carbs: #4c7428;
+  --macro-kcal: #80488f;
   /* Bottom sheets: lighter than the page, with darker fields, so fields stand out. */
-  --sheet-bg: #2a3140;
-  --sheet-scrim: rgba(2, 3, 5, 0.86);
-  --field-bg: #10131a;
-  --field-border: #7b849a;
+  --sheet-bg: #f8ebcf;
+  --sheet-scrim: rgb(59 42 30 / 0.65);
+  --field-bg: #fdf6e6;
+  --field-border: #8a6a47;
   --nutrition-line-width: 1.5;
   --nutrition-kcal-line-width: 3;
   --nutrition-weight-line-width: 2;
@@ -19,3 +19,9 @@
   --nutrition-grid-width: 1;
   --nutrition-disabled-opacity: 0.4;
 }
+
+/* Rows are slips of paper. */
+[data-theme="hearthside-apothecary"][data-app="nutrition"] .entry-row { background-color: var(--surface); background-image: var(--ap-paper); background-size: var(--ap-paper-size); border: 1px solid #a9855a; border-radius: 17px 14px 18px 13px; box-shadow: inset 0 0 0 3px var(--rim), 0 2px 5px var(--lift); }
+
+[data-theme="hearthside-apothecary"][data-app="nutrition"] .sheet-overlay .sheet { background-color: var(--sheet-bg); border-radius: 24px 22px 0 0; }
+[data-theme="hearthside-apothecary"][data-app="nutrition"] .entry-row { padding-left: 12px; padding-right: 12px; margin-bottom: 5px; }

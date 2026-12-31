@@ -1,12 +1,18 @@
 /* Theme hearthside-apothecary, sfdx. */
 [data-theme="hearthside-apothecary"][data-app="sfdx"] {
   /* The hub is neutral cream; each tool brings its own hue (see the [data-tool] blocks below). */
-  --accent: #e8e0c8;
-  --accent-2: #6cb4f0;
+  --accent: #5a432e;
+  --accent-2: #285f8c;
   --sfdx-side-line-width: 3px;
-  --sfdx-optional-bar: #5b6373; /* a clause that is not required: about 3:1 on the page */
+  --sfdx-optional-bar: #8a6a47; /* a clause that is not required: about 3:1 on the page */
   --sfdx-dim-opacity: 0.4;
 }
 /* A tool: --tool is its hue. Cards on the SFDX home carry data-tool, and a tool's page sets it on <html>,
    where it becomes the page accent ("in my query", counts, links). New tool = one block here. */
-[data-theme="hearthside-apothecary"][data-app="sfdx"] [data-tool="soql"], [data-theme="hearthside-apothecary"][data-app="sfdx"][data-tool="soql"] { --tool: #6cb4f0; }
+[data-theme="hearthside-apothecary"][data-app="sfdx"] [data-tool="soql"], [data-theme="hearthside-apothecary"][data-app="sfdx"][data-tool="soql"] { --tool: #285f8c; }
+
+/* Rows are slips of paper. */
+[data-theme="hearthside-apothecary"][data-app="sfdx"] .tool-card { background-color: var(--surface); background-image: var(--ap-paper); background-size: var(--ap-paper-size); border: 1px solid #a9855a; border-radius: 17px 14px 18px 13px; box-shadow: inset 0 0 0 3px var(--rim), 0 2px 5px var(--lift); }
+
+/* A reference shelf: plain paper behind code. */
+[data-theme="hearthside-apothecary"][data-app="sfdx"][data-tool] body { background-image: var(--ap-paper); background-size: var(--ap-paper-size); }

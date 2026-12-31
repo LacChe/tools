@@ -78,6 +78,9 @@ Where each slot shows up:
 
 An unfilled slot stays empty.
 
+A theme that paints its own textures (no image files) may put a `<style>` inside its `backdrop` layer to hand them to
+its CSS, as The Hearthside Apothecary does. It goes away with the layer, and the CSS must read fine without it.
+
 `layer` sits behind the content, takes no taps and is hidden from screen readers. Draw only inside it. With `still` true
 (reduced motion, or the page is hidden) draw without movement. The cleanup stops timers and animation frames.
 

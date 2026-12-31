@@ -2,3 +2,4 @@
 /* Nothing of its own: the shared values are the look. */
 [data-theme="hearthside-apothecary"][data-app="login"] {
 }
+[data-theme="hearthside-apothecary"][data-app="login"] h1 { font-family: var(--font-title); }

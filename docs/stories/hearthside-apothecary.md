@@ -1,6 +1,6 @@
 # The Hearthside Apothecary · 炉边药铺
 
-Theme id: `hearthside-apothecary` · Status: story agreed, not built
+Theme id: `hearthside-apothecary` · Status: built, being tuned
 
 ## The story
 
@@ -30,6 +30,13 @@ Attentive, fussy, kind, a little proud of its shelves. It chatters, but never sc
 The cottage itself is the heart; no one resident carries it.
 
 Cinder is drawn in profile, chin down, with a real snout, one horn nub and a soft ridge along her back.
+
+## How it is drawn
+
+Painted, never flat: limewashed plaster, grained wood, handmade paper, watercolour with fine ink lines, all made in
+code. Only Cinder, Wick, Bristle and Old Copper have faces; jars, toadstools and herbs do not. Small touches: herbs
+drying under the beam, headings as specimen labels, faded herbal drawings in the margins, a rough stone hearth along
+the bottom, and a wax seal after the cork.
 
 ## Rules that never bend
 
