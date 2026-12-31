@@ -73,6 +73,25 @@ test("AD17 every hub icon is silver, lit from the same point as the box edges", 
   assert.match(files["shared.css"], /radial-gradient\(circle at 32% 30%, var\(--rim\), transparent 18vmax\)/);
 });
 
+test("AD19 app data colors stay aligned with default while large controls use tinted fills", () => {
+  const colorTokens = (path) => Object.fromEntries(
+    [...readFileSync(path, "utf8").matchAll(/(--(?:accent(?:-2)?|book-\d|cat-[\w-]+|cycle-[\w-]+|macro-[\w-]+|tool):\s*#[\da-f]{6})/gi)]
+      .map(([, declaration]) => declaration.replace(/\s+/g, "").toLowerCase().split(":")),
+  );
+  for (const app of ["wachter", "expenses", "exercise", "cycle", "nutrition", "sfdx", "todo"]) {
+    const defaults = colorTokens(`themes/default/apps/${app}.css`);
+    const themed = colorTokens(`themes/attentive-dark/apps/${app}.css`);
+    for (const [token, value] of Object.entries(defaults)) {
+      if (!/^--(?:accent(?:-2)?|book-|cat-|cycle-|macro-|tool)/.test(token)) continue;
+      if (app === "cycle" && token === "--cycle-pain-off") assert.equal(themed[token], "#3b54c8", `${app} ${token}`);
+      else assert.equal(themed[token], value, `${app} ${token}`);
+    }
+  }
+  assert.match(files["shared.css"], /form\.stack button:not\(\.neutral-btn\):not\(\.danger-btn\)[\s\S]*background: linear-gradient\(180deg, color-mix\(in srgb, var\(--accent\) 14%/);
+  assert.match(readFileSync("themes/attentive-dark/apps/sfdx.css", "utf8"), /\.item\.selected \{[\s\S]*color-mix\(in srgb, var\(--accent\) 16%, var\(--surface\)\)/);
+  assert.match(readFileSync("themes/attentive-dark/apps/nutrition.css", "utf8"), /\.cal-day\.cal-logged \{[\s\S]*color-mix\(in srgb, var\(--accent\) 14%, var\(--surface\)\)/);
+});
+
 test("AD18 the hub entry pulse sweeps once across the grid and respects reduced motion", () => {
   const css = readFileSync("themes/attentive-dark/apps/hub.css", "utf8");
   const hub = readFileSync("hub.js", "utf8");
