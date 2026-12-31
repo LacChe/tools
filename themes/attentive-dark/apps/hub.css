@@ -1,21 +1,27 @@
 /* Theme attentive-dark, hub. */
 
-/* Icons are silver, lit like the box edges: brighter near the same point fixed in the view. Each icon's own drawing
-   masks the silver, so its soft fills stay soft. */
+/* Keep each icon's separate details, recolored as silver; overlay the same fixed light as the box edges. */
 [data-theme="attentive-dark"] .tile .icon {
+  position: relative;
   width: var(--control-height-sm);
   height: var(--control-height-sm);
-  background:
-    radial-gradient(circle at 32% 30%, var(--rim), transparent 46vmax) fixed,
-    linear-gradient(#7d838c, #7d838c);
+  --icon-1: #929ba6;
+  --icon-2: #b2bac4;
+  --icon-3: #78838f;
+  --icon-4: #a1aab5;
+}
+[data-theme="attentive-dark"] .tile .icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--rim) 70%, transparent), transparent 28vmax) fixed;
   -webkit-mask: center / contain no-repeat;
   mask: center / contain no-repeat;
 }
-[data-theme="attentive-dark"] .tile .icon > * { visibility: hidden; }
-[data-theme="attentive-dark"] .tile .icon[data-app="wachter"] { -webkit-mask-image: url(../../../tools/wachter/icon.svg?v=4); mask-image: url(../../../tools/wachter/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="expenses"] { -webkit-mask-image: url(../../../tools/expenses/icon.svg?v=4); mask-image: url(../../../tools/expenses/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="exercise"] { -webkit-mask-image: url(../../../tools/exercise/icon.svg?v=4); mask-image: url(../../../tools/exercise/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="cycle"] { -webkit-mask-image: url(../../../tools/cycle/icon.svg?v=4); mask-image: url(../../../tools/cycle/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="nutrition"] { -webkit-mask-image: url(../../../tools/nutrition/icon.svg?v=4); mask-image: url(../../../tools/nutrition/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="sfdx"] { -webkit-mask-image: url(../../../tools/sfdx/icon.svg?v=4); mask-image: url(../../../tools/sfdx/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="todo"] { -webkit-mask-image: url(../../../tools/todo/icon.svg?v=4); mask-image: url(../../../tools/todo/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="wachter"]::after { -webkit-mask-image: url(../../../tools/wachter/icon.svg?v=4); mask-image: url(../../../tools/wachter/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="expenses"]::after { -webkit-mask-image: url(../../../tools/expenses/icon.svg?v=4); mask-image: url(../../../tools/expenses/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="exercise"]::after { -webkit-mask-image: url(../../../tools/exercise/icon.svg?v=4); mask-image: url(../../../tools/exercise/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="cycle"]::after { -webkit-mask-image: url(../../../tools/cycle/icon.svg?v=4); mask-image: url(../../../tools/cycle/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="nutrition"]::after { -webkit-mask-image: url(../../../tools/nutrition/icon.svg?v=4); mask-image: url(../../../tools/nutrition/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="sfdx"]::after { -webkit-mask-image: url(../../../tools/sfdx/icon.svg?v=4); mask-image: url(../../../tools/sfdx/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="todo"]::after { -webkit-mask-image: url(../../../tools/todo/icon.svg?v=4); mask-image: url(../../../tools/todo/icon.svg?v=4); }

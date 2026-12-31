@@ -63,9 +63,13 @@ test("AD16 the edges of every kind of box are lit from one point in the view, so
 test("AD17 every hub icon is silver, lit from the same point as the box edges", () => {
   const css = readFileSync("themes/attentive-dark/apps/hub.css", "utf8");
   for (const { id, icon } of JSON.parse(readFileSync("tools.json", "utf8"))) {
-    assert.ok(css.includes(`mask-image: url(../../../${icon})`), id);
+    assert.ok(css.includes(`::after { -webkit-mask-image: url(../../../${icon})`), id);
   }
-  assert.match(css, /radial-gradient\(circle at 32% 30%, var\(--rim\)[^;]*fixed/);
+  assert.match(css, /--icon-1: #[0-9a-f]{6};[\s\S]*--icon-4: #[0-9a-f]{6};/);
+  assert.doesNotMatch(css, /visibility:\s*hidden/);
+  assert.match(css, /radial-gradient\(circle at 32% 30%, color-mix\(in srgb, var\(--rim\) 70%, transparent\), transparent 28vmax\) fixed/);
+  assert.match(files["shared.css"], /--rim: #b7c0ca/);
+  assert.match(files["shared.css"], /radial-gradient\(circle at 32% 30%, var\(--rim\), transparent 28vmax\)/);
 });
 
 test("AD16 one hub icon shimmers at a time, at random intervals, never twice running", () => {
