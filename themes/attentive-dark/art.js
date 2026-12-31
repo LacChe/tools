@@ -2,10 +2,10 @@
 // the notice after a save. It is never shown: only what happens to the light. It reads no data and keeps no memory.
 (() => {
   const OUT_MS = 400, DARK_MS = 600, BACK_MS = 400;
-  const SLIDE_END = 600, HOLD_END = 1300, NOTICE_MS = 2000;
-  const SLIDE_PX = 16; // far enough for the tail to be seen
+  const PULSE_OUT_MS = 300, NOTICE_MS = 2000;
   const TAIL_MS = 500, TAIL_PARTS = 10; // the tail is where a star has been in the last half second
-  const NEAR = 0.65; // how far from the lower-left corner, in screen units, a star still moves in the notice
+  const ORIGIN = { x: 0.58, y: 0.42 }; // where the pulse comes from, in screen units: a little up and right of centre
+  const PUSH_PX = 140; // how far a star one screen-diagonal from the origin would go
 
   const rules = {
     BLINK_MS: OUT_MS + DARK_MS + BACK_MS,
@@ -20,18 +20,27 @@
       if (t <= OUT_MS + DARK_MS) return 0;
       return Math.min(1, (t - OUT_MS - DARK_MS) / BACK_MS);
     },
-    // How far the nearby stars have leaned, t ms into the notice: 0 to 1.
+    PULSE_OUT_MS,
+    ORIGIN,
+    // How far out the pulse is, t ms into the notice: 0 to 1. Fast out, slow back.
     noticeShift(t) {
       if (t <= 0 || t >= NOTICE_MS) return 0;
-      if (t < SLIDE_END) return Math.sin((t / SLIDE_END) * (Math.PI / 2));
-      if (t <= HOLD_END) return 1;
-      return (1 + Math.cos(((t - HOLD_END) / (NOTICE_MS - HOLD_END)) * Math.PI)) / 2;
+      if (t < PULSE_OUT_MS) return 1 - (1 - t / PULSE_OUT_MS) ** 3;
+      return (1 + Math.cos(((t - PULSE_OUT_MS) / (NOTICE_MS - PULSE_OUT_MS)) * Math.PI)) / 2;
     },
-    // The tail of a leaning star, t ms into the notice: parts from the star backwards, each fainter. Every part runs
-    // between two earlier leans; parts where the star did not move are left out.
+    // Where a star goes at the top of the pulse, in px from its place. The distance grows with the square of how far it
+    // is from the origin, so the far ones are thrown much further.
+    push(star, width, height) {
+      const dx = (star.x - ORIGIN.x) * width, dy = (star.y - ORIGIN.y) * height;
+      const far = Math.hypot(dx, dy) / Math.hypot(width, height);
+      const scale = (PUSH_PX * far) / Math.hypot(width, height);
+      return { x: dx * scale, y: dy * scale };
+    },
+    // The tail of a moving star, t ms into the notice: parts from the star backwards, each fainter. Every part runs
+    // between two earlier places; parts where the star did not move are left out.
     tail(t) {
-      const lean = (part) => rules.noticeShift(t - (part * TAIL_MS) / TAIL_PARTS);
-      return Array.from({ length: TAIL_PARTS }, (_, i) => ({ from: lean(i), to: lean(i + 1), alpha: 1 - (i + 1) / (TAIL_PARTS + 1) }))
+      const was = (part) => rules.noticeShift(t - (part * TAIL_MS) / TAIL_PARTS);
+      return Array.from({ length: TAIL_PARTS }, (_, i) => ({ from: was(i), to: was(i + 1), alpha: 1 - (i + 1) / (TAIL_PARTS + 1) }))
         .filter((part) => Math.abs(part.from - part.to) > 0.001);
     },
     // A star and its nearest neighbour.
@@ -78,30 +87,27 @@
       pen.setTransform(scale, 0, 0, scale, 0, 0);
       pen.clearRect(0, 0, width, height);
       pen.fillStyle = colour;
-      const shift = still || notice === null ? 0 : rules.noticeShift(now - notice) * SLIDE_PX;
+      const shift = still || notice === null ? 0 : rules.noticeShift(now - notice);
       const tail = still || notice === null ? [] : rules.tail(now - notice);
       pen.strokeStyle = colour;
       pen.lineCap = "round";
       const lit = blink ? rules.blinkLight(now - blink.at) : 1;
       const sky = now - opened >= rules.LINGER_MS && !isLogin() ? [...stars, rules.LINGER_STAR] : stars;
       sky.forEach((star, i) => {
-        const near = Math.hypot(star.x, 1 - star.y) < NEAR;
-        const x = (px) => star.x * width - px * 0.8, y = (px) => star.y * height + px * 0.6;
+        const out = rules.push(star, width, height);
+        const x = (lean) => star.x * width + out.x * lean, y = (lean) => star.y * height + out.y * lean;
         const alpha = star.a * (blink?.pair.includes(i) ? lit : 1);
-        if (near) {
-          for (const part of tail) {
-            pen.globalAlpha = alpha * part.alpha;
-            pen.lineWidth = star.r * 2 * part.alpha; // thinner as it fades
-            pen.beginPath();
-            pen.moveTo(x(part.from * SLIDE_PX), y(part.from * SLIDE_PX));
-            pen.lineTo(x(part.to * SLIDE_PX), y(part.to * SLIDE_PX));
-            pen.stroke();
-          }
+        for (const part of tail) {
+          pen.globalAlpha = alpha * part.alpha;
+          pen.lineWidth = star.r * 2 * part.alpha; // thinner as it fades
+          pen.beginPath();
+          pen.moveTo(x(part.from), y(part.from));
+          pen.lineTo(x(part.to), y(part.to));
+          pen.stroke();
         }
-        const at = near ? shift : 0;
         pen.globalAlpha = alpha;
         pen.beginPath();
-        pen.arc(x(at), y(at), star.r, 0, Math.PI * 2);
+        pen.arc(x(shift), y(shift), star.r, 0, Math.PI * 2);
         pen.fill();
       });
     }
@@ -143,7 +149,7 @@
 
   window.hubArt = {
     backdrop,
-    // The notice after a save. It draws nothing of its own: the stars lean in the backdrop.
+    // The notice after a save. It draws nothing of its own: the stars pulse in the backdrop.
     done(layer, { still }) {
       if (still) return;
       notice = performance.now();
