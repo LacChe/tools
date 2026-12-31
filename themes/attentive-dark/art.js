@@ -129,7 +129,6 @@
 
   window.hubArt = {
     backdrop,
-    empty(layer) { arc(layer, "M -5 12 C 45 20, 80 55, 88 105"); },
     // The notice. The stars lean in the backdrop; here a faint cold arc rises from the lower left.
     done(layer, { still }) {
       arc(layer, "M -2 83 C 14 85, 26 92, 31 102");
