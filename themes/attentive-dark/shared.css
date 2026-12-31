@@ -120,16 +120,7 @@
 /* empty: nothing but room around it. */
 [data-theme="attentive-dark"] .empty { padding-top: calc(48px * var(--space-scale)); padding-bottom: calc(48px * var(--space-scale)); text-align: center; }
 
-/* tile: a crescent of cold light; the shimmer is a band art.js runs across one tile at a time. */
-[data-theme="attentive-dark"] .tile .icon { position: relative; }
-[data-theme="attentive-dark"] .tile .icon::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--rim) 55%, transparent);
-  pointer-events: none;
-}
+/* tile: the shimmer is a band art.js runs across one tile at a time. */
 [data-theme="attentive-dark"] [data-art="tile"] {
   border-radius: inherit;
   background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--rim) 45%, transparent) 50%, transparent 65%) 150% 0 / 250% 100% no-repeat;
