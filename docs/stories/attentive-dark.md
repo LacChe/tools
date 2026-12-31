@@ -24,6 +24,7 @@ and no words. It only breathes. The light is stark and bleak: pure black, hard w
 | Header | A glint crosses the hairline once per 7 s |
 | Dividers | A gap creeps along the line |
 | Hub icons | Distinct steel-to-silver shades, with a strong highlight from the same point as the card edges |
+| Hub entry | One faint, slightly angled silver pulse sweeps left to right across the app grid |
 | Hub icons | One at a time, at random intervals, a shimmer passes |
 
 Empty lists and sign-in are still. SFDX reference pages have no spiral.

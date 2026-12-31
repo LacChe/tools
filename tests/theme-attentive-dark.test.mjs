@@ -73,6 +73,16 @@ test("AD17 every hub icon is silver, lit from the same point as the box edges", 
   assert.match(files["shared.css"], /radial-gradient\(circle at 32% 30%, var\(--rim\), transparent 18vmax\)/);
 });
 
+test("AD18 the hub entry pulse sweeps once across the grid and respects reduced motion", () => {
+  const css = readFileSync("themes/attentive-dark/apps/hub.css", "utf8");
+  const hub = readFileSync("hub.js", "utf8");
+  assert.match(hub, /if \(items\.length && !hubEntryPulsePlayed\)/);
+  assert.match(css, /#grid\.entry-pulse::after/);
+  assert.match(css, /linear-gradient\(102deg/);
+  assert.match(css, /animation: hub-entry-pulse 1\.25s ease-out 1 both/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*#grid\.entry-pulse::after \{ animation: none; \}/);
+});
+
 test("AD16 one hub icon shimmers at a time, at random intervals, never twice running", () => {
   assert.ok(rules.shimmerDelay(0) >= 2000);
   assert.ok(rules.shimmerDelay(1) > rules.shimmerDelay(0));
