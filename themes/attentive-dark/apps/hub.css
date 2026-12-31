@@ -1,21 +1,46 @@
 /* Theme attentive-dark, hub. */
 
-/* Icons are silver, lit like the box edges: brighter near the same point fixed in the view. Each icon's own drawing
-   masks the silver, so its soft fills stay soft. */
+/* Keep each icon's separate details in steel shades; add a strong silver highlight at the shared light source. */
 [data-theme="attentive-dark"] .tile .icon {
+  position: relative;
   width: var(--control-height-sm);
   height: var(--control-height-sm);
-  background:
-    radial-gradient(circle at 32% 30%, var(--rim), transparent 46vmax) fixed,
-    linear-gradient(#7d838c, #7d838c);
+  --icon-1: #90969d;
+  --icon-2: #c3c8ce;
+  --icon-3: #757c84;
+  --icon-4: #aeb4bb;
+}
+[data-theme="attentive-dark"] .tile .icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--rim) 78%, transparent), transparent 18vmax) fixed;
   -webkit-mask: center / contain no-repeat;
   mask: center / contain no-repeat;
 }
-[data-theme="attentive-dark"] .tile .icon > * { visibility: hidden; }
-[data-theme="attentive-dark"] .tile .icon[data-app="wachter"] { -webkit-mask-image: url(../../../tools/wachter/icon.svg?v=4); mask-image: url(../../../tools/wachter/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="expenses"] { -webkit-mask-image: url(../../../tools/expenses/icon.svg?v=4); mask-image: url(../../../tools/expenses/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="exercise"] { -webkit-mask-image: url(../../../tools/exercise/icon.svg?v=4); mask-image: url(../../../tools/exercise/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="cycle"] { -webkit-mask-image: url(../../../tools/cycle/icon.svg?v=4); mask-image: url(../../../tools/cycle/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="nutrition"] { -webkit-mask-image: url(../../../tools/nutrition/icon.svg?v=4); mask-image: url(../../../tools/nutrition/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="sfdx"] { -webkit-mask-image: url(../../../tools/sfdx/icon.svg?v=4); mask-image: url(../../../tools/sfdx/icon.svg?v=4); }
-[data-theme="attentive-dark"] .tile .icon[data-app="todo"] { -webkit-mask-image: url(../../../tools/todo/icon.svg?v=4); mask-image: url(../../../tools/todo/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="wachter"]::after { -webkit-mask-image: url(../../../tools/wachter/icon.svg?v=4); mask-image: url(../../../tools/wachter/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="expenses"]::after { -webkit-mask-image: url(../../../tools/expenses/icon.svg?v=4); mask-image: url(../../../tools/expenses/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="exercise"]::after { -webkit-mask-image: url(../../../tools/exercise/icon.svg?v=4); mask-image: url(../../../tools/exercise/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="cycle"]::after { -webkit-mask-image: url(../../../tools/cycle/icon.svg?v=4); mask-image: url(../../../tools/cycle/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="nutrition"]::after { -webkit-mask-image: url(../../../tools/nutrition/icon.svg?v=4); mask-image: url(../../../tools/nutrition/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="sfdx"]::after { -webkit-mask-image: url(../../../tools/sfdx/icon.svg?v=4); mask-image: url(../../../tools/sfdx/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="todo"]::after { -webkit-mask-image: url(../../../tools/todo/icon.svg?v=4); mask-image: url(../../../tools/todo/icon.svg?v=4); }
+
+[data-theme="attentive-dark"] #grid { position: relative; }
+[data-theme="attentive-dark"] #grid.entry-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(102deg, transparent 46%, color-mix(in srgb, var(--rim) 12%, transparent) 48%, color-mix(in srgb, var(--rim) 24%, transparent) 50%, color-mix(in srgb, var(--rim) 12%, transparent) 52%, transparent 54%) 100% 0 / 200% 100% no-repeat;
+  animation: hub-entry-pulse 1.25s ease-out 1 both;
+}
+@keyframes hub-entry-pulse {
+  from { opacity: 1; background-position: 100% 0; }
+  to { opacity: 0; background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="attentive-dark"] #grid.entry-pulse::after { animation: none; }
+}

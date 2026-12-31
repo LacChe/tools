@@ -1,11 +1,11 @@
 /* Theme attentive-dark, nutrition. */
 [data-theme="attentive-dark"][data-app="nutrition"] {
   /* Macro colors, read as var(--macro-<name>). The sheet tokens make bottom sheets lighter than the page. */
-  --accent: #f2f2f2; /* white, so only the macros are strong colors */
-  --macro-protein: #d46a5c;
-  --macro-fat: #e0a24e;
-  --macro-carbs: #9db56c;
-  --macro-kcal: #d394b4;
+  --accent: #e8e0c8; /* cream, so only the macros are strong colors */
+  --macro-protein: #62a8ea;
+  --macro-fat: #e8925a;
+  --macro-carbs: #7fc47f;
+  --macro-kcal: #e087cf;
   /* Bottom sheets: lighter than the page, with darker fields, so fields stand out. */
   --sheet-bg: #121212;
   --sheet-scrim: rgba(1, 1, 3, 0.88);
@@ -18,4 +18,15 @@
   --nutrition-guide-dash: 3 3;
   --nutrition-grid-width: 1;
   --nutrition-disabled-opacity: 0.4;
+}
+[data-theme="attentive-dark"][data-app="nutrition"] .cal-day.cal-logged {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+  color: var(--accent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent);
+}
+[data-theme="attentive-dark"][data-app="nutrition"] .sheet .shortcuts button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
 }
