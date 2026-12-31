@@ -4,12 +4,15 @@ Theme id: `hearthside-apothecary` · Status: story agreed, not built
 
 ## The story
 
-Once upon a drizzly evening, at the edge of a mossy wood, there stood a shop that leaned a little to one side, because
+Once upon a drizzly evening, at the edge of a mossy wood, there stood an apothecary's cottage that leaned a little to one side, because
 it liked to listen.
 
 When you step in, the floorboards say hello and the lamps perk up. You are its alchemist, and it has been waiting all
-day to help. It believes no task is small: a few coins, a bowl of soup, a mark on the moon chart. Each is an
+day to help. It believes no task is small: a note of what was spent, a bowl of soup, a mark on the moon chart. Each is an
 ingredient, and each deserves a proper jar. The Great Work here is ordinary care, turning a plain day into gold.
+
+It is not a shop. Nothing is bought or sold here: this is earthy, homely provisioning, herbs drying, jars filling, a fire
+kept in.
 
 ## Personality
 
@@ -24,7 +27,7 @@ Attentive, fussy, kind, a little proud of its shelves. It chatters, but never sc
 | Twine | Loves tying bows | Section headings |
 | Wick, a candle | Shy, gentle | Title bar |
 
-The shop itself is the heart; no one resident carries it.
+The cottage itself is the heart; no one resident carries it.
 
 Cinder is drawn in profile, chin down, with a real snout, one horn nub and a soft ridge along her back.
 
@@ -75,14 +78,14 @@ With reduce motion, each is a still picture.
 
 ## Words
 
-The shop speaks. Short and homely. Lines that tell you what to do keep that information. SFDX is not reworded.
+The cottage speaks. Short and homely. Lines that tell you what to do keep that information. SFDX is not reworded.
 
 | App · key | English | 中文 |
 | --- | --- | --- |
 | All · `loading` | Old Copper is thinking about it… | 老铜壶正在琢磨… |
 | All · `end` | That’s every jar, dear. | 罐子都在这儿啦。 |
 | To-do · `empty` | Nothing to do. Bristle checked twice. | 没有要做的事啦，扫帚查过两遍了。 |
-| Expenses · `noEntries` | The coin tin is waiting. No entries yet. | 钱罐子等着呢，还没有记录。 |
+| Expenses · `noEntries` | The jars are waiting. No entries yet. | 罐子们等着呢，还没有记录。 |
 | Expenses · `noRange` | No entries on these shelves for this range. | 这段时间的架子上没有记录。 |
 | Exercise · `noSets` | Nothing logged this day. | 这一天还没记东西呢。 |
 | Exercise · `noHistory` | No workouts logged yet. The pages are fresh. | 还没有训练记录，本子新着呢。 |

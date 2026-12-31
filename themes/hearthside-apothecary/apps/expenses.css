@@ -1,0 +1,22 @@
+/* Theme hearthside-apothecary, expenses. */
+[data-theme="hearthside-apothecary"][data-app="expenses"] {
+  /* One color per category slug (--cat-<slug>), read through catColor(); a slug without one uses --muted. */
+  --cat-food: #a9521f;
+  --cat-drink: #2f6690;
+  --cat-transport: #5f7a2a;
+  --cat-supplies: #6a579c;
+  --cat-clothes: #8e3b5e;
+  --cat-gift: #a87a12;
+  --cat-maintenance: #7a5a40;
+  --cat-entertainment: #1f7468;
+  --cat-health: #a83440;
+  --cat-housing: #3f7a4a;
+  --cat-utilities: #a04a80;
+  --cat-education: #b06a3c;
+  --cat-travel: #2a7590;
+  --cat-other: #6e6a63;
+  --expenses-stripe-width: 4px;
+  --expenses-donut-width: 16;
+  --expenses-dim-opacity: 0.35;
+  --expenses-neg-opacity: 0.45;
+}
