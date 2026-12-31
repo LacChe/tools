@@ -20,10 +20,10 @@ and no words. It only breathes. The light is stark and bleak: pure black, hard w
 | Spiral | 4000 dots, core bottom right. Shimmering bands flow outward; the glow swells and fades every 7 s |
 | Save | The dots stretch away from the core and shake, settled within 2 s |
 | Loading | Only the flow speeds up |
-| Cards and rows | A crisp hairline, brighter near a point opposite the spiral core (upper left of centre); scrolling moves boxes past it |
+| Cards and rows | A flat silver hairline, strongly brighter near a point opposite the spiral core (upper left of centre); scrolling moves boxes past it |
 | Header | A glint crosses the hairline once per 7 s |
 | Dividers | A gap creeps along the line |
-| Hub icons | Differently shaded silver, lit more strongly from the same point as the card edges |
+| Hub icons | Distinct steel-to-silver shades, with a strong highlight from the same point as the card edges |
 | Hub icons | One at a time, at random intervals, a shimmer passes |
 
 Empty lists and sign-in are still. SFDX reference pages have no spiral.
