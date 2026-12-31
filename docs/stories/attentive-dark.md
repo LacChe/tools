@@ -83,32 +83,19 @@ No flash, no sound, no shake. The screen stays readable and usable throughout.
 
 With reduce motion on: no blinks or drifting. Stars stay uneven and rim light stays. There is no notice.
 
-## In each app
+## By function
 
-The character is the same everywhere. Only the data colors change.
+The character is the same everywhere. What happens belongs to a function (the art slots and behaviors above), never to
+one app, and a new app does not invent a new behavior for the dark. Only the data colors and icon paint change.
 
-| App | Its role in the station | Care needed |
-| --- | --- | --- |
-| Hub | The instrument rack | The one place the rim light is easiest to read |
-| Login | The airlock | Backdrop only. Stillest screen |
-| Wachter | A chart you are drawing of things that connect | Lines stay crisp; 6 book colors stay distinct |
-| Expenses | The stores ledger | 14 warm and mid tones, told apart over near-black |
-| Exercise | Keeping the body in order | 2 warm accents; progress lines clearly visible |
-| Cycle | The private calendar | All 7 day colors distinct, both pain colors at 3:1 or better. No extra effects on the spiral |
-| Nutrition | Rations and mass | 4 macro colors distinct |
-| SFDX | The reference shelf | Calmest reading surface; no art behind code |
-| To-do | Matters still open | 2 list colors distinct |
-
-### A new app
-
-Before styling a new app in this theme, decide these and add its row to the table above:
-
-- What role does it play in the station?
-- Which colors are its data? Keep them warm and easy to tell apart.
-- What needs quiet here (code, dense charts, private records)?
-- Its empty and waiting lines, as plain readouts, added to the words table below.
-
-The five laws and the existing behaviors apply unchanged. A new app does not invent a new behavior for the dark.
+| Where there is | Care needed |
+| --- | --- |
+| Data colors | Warm, and easy to tell apart over near-black |
+| Lines, charts and marks | Crisp, and clearly visible (at least 3:1) |
+| A crowded figure, such as the cycle spiral | No extra effects |
+| Code or reference text | Calmest reading surface; no art behind it |
+| Sign-in | Backdrop only. Stillest screen |
+| The hub | Where the rim light is easiest to read |
 
 ## Words
 

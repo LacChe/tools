@@ -1,0 +1,105 @@
+# The Hearthside Apothecary · 炉边药铺
+
+Theme id: `hearthside-apothecary` · Status: story agreed, not built
+
+## The story
+
+Once upon a drizzly evening, at the edge of a mossy wood, there stood a shop that leaned a little to one side, because
+it liked to listen.
+
+When you step in, the floorboards say hello and the lamps perk up. You are its alchemist, and it has been waiting all
+day to help. It believes no task is small: a few coins, a bowl of soup, a mark on the moon chart. Each is an
+ingredient, and each deserves a proper jar. The Great Work here is ordinary care, turning a plain day into gold.
+
+## Personality
+
+Attentive, fussy, kind, a little proud of its shelves. It chatters, but never scolds. Its residents are its moods.
+
+| Resident | Nature | Appears |
+| --- | --- | --- |
+| Cinder, a plump salamander | Sleepy, proud, warm | End of a list |
+| Old Copper, a kettle | Grumbly, dependable | Loading |
+| Bristle, a broom | Tidy, easily flustered | Empty list |
+| The jars | Eager busybodies | After a save |
+| Twine | Loves tying bows | Section headings |
+| Wick, a candle | Shy, gentle | Title bar |
+
+The shop itself is the heart; no one resident carries it.
+
+Cinder is drawn in profile, chin down, with a real snout, one horn nub and a soft ridge along her back.
+
+## Rules that never bend
+
+1. One situation, one small action.
+2. Only one resident moves at a time.
+3. Residents stay at the edges and never cover text, numbers, charts or controls.
+4. Behavior belongs to a function, so any new app gets it without a new design.
+5. Never judge spending, food, exercise or bodies. No health advice, skulls or poison.
+
+## Look
+
+| Thing | Feel | Starting value |
+| --- | --- | --- |
+| Page | Cream parchment | `#f6ecd6` |
+| Cards | Lighter paper | `#fff8e8` |
+| Ink | Warm brown | `#3b2a1e` |
+| Quiet ink | Faded brown | `#6b5440` |
+| Control edges | Honey wood | `#8a6a47` |
+| Main accent | Copper | `#9a4f24` |
+| Second accent | Sage | `#4f6b45` |
+| Third | Berry | `#8e3b5e` |
+
+Soft rounded corners, slightly hand-made edges, small warm shadows. A storybook serif for titles, plain readable text
+elsewhere. Drawings have simple shapes and a warm brown outline, readable at phone size.
+
+Data colors stay distinct. Alchemy can inspire them: the seven classical metals for the cycle's seven day colors, the
+four elements for the four macros. Meaning and contrast come before the theme.
+
+## By function
+
+Behavior belongs to what is on screen, never to one app. A new app needs only its data colors and icon paint.
+
+| Function | Slot | What happens |
+| --- | --- | --- |
+| Page | `backdrop` | Still parchment and wood |
+| Title | `header` | Wick gives a steady glow |
+| Card | `panel` | Paper with a tied corner |
+| Heading | `divider` | A twine string with one dried sprig |
+| Loading | `wait` (`.status`) | Old Copper puffs three small curls of steam |
+| End of list | `wait` (`.list-end`) | Cinder is curled beside the last jar |
+| Empty | `empty` | Bristle naps against a bare shelf |
+| Save | `done` | A cork pops into one jar |
+| Hub icon | `tile` | A little shelf, perfectly still |
+
+With reduce motion, each is a still picture.
+
+## Words
+
+The shop speaks. Short and homely. Lines that tell you what to do keep that information. SFDX is not reworded.
+
+| App · key | English | 中文 |
+| --- | --- | --- |
+| All · `loading` | Old Copper is thinking about it… | 老铜壶正在琢磨… |
+| All · `end` | That’s every jar, dear. | 罐子都在这儿啦。 |
+| To-do · `empty` | Nothing to do. Bristle checked twice. | 没有要做的事啦，扫帚查过两遍了。 |
+| Expenses · `noEntries` | The coin tin is waiting. No entries yet. | 钱罐子等着呢，还没有记录。 |
+| Expenses · `noRange` | No entries on these shelves for this range. | 这段时间的架子上没有记录。 |
+| Exercise · `noSets` | Nothing logged this day. | 这一天还没记东西呢。 |
+| Exercise · `noHistory` | No workouts logged yet. The pages are fresh. | 还没有训练记录，本子新着呢。 |
+| Exercise · `noExercises` | No exercises found. | 没有找到动作呢。 |
+| Exercise · `noMatch` | No matching exercises. | 没有匹配的动作呢。 |
+| Exercise · `noRoutines` | No routines found. | 没有找到训练计划呢。 |
+| Exercise · `noRoutinesYet` | No routines yet. Create one in Library, or use Save as routine. | 还没有训练计划。可在动作库中创建，或使用「保存为训练计划」。 |
+| Exercise · `prHint` | Pick an exercise to see its trend. | 选一个动作，看看它的趋势吧。 |
+| Exercise · `prNoData` | No sets for this exercise in this range. | 这段时间没有这个动作的记录。 |
+| Nutrition · `noEntries` | Nothing logged this day. | 这一天还没记东西呢。 |
+| Nutrition · `noMatch` | No match on the shelves. | 架子上没找到匹配项。 |
+| Nutrition · `noGoals` | No goal set yet. | 还没有设置目标呢。 |
+| Nutrition · `noWeights` | No weights logged yet. | 还没有体重记录呢。 |
+| Nutrition · `noFoods` | No saved foods yet. | 还没有常用食物呢。 |
+| Nutrition · `noPercent` | No complete days with entries and a goal in this range. | 这段时间没有完整、有记录且有目标的日子。 |
+| Cycle · `notEnough` | Not enough data yet. Figures appear after two completed cycles. | 数据还不够。完成两个周期后显示统计。 |
+
+## It would never
+
+Scold, beg, rush, crowd the screen, or bury a number under decoration.
