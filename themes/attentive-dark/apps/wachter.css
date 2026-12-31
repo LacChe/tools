@@ -1,17 +1,17 @@
 /* Theme attentive-dark, wachter. */
 [data-theme="attentive-dark"][data-app="wachter"] {
-  --bg: #050508;
-  --bg2: #08080d;
-  --surface: #0c0c13;
-  --surface-hover: #181722;
-  --border: #6b667f;
-  --accent: #d9a96a;
+  --bg: #000000;
+  --bg2: #050505;
+  --surface: #08080a;
+  --surface-hover: #1a1a1a;
+  --border: #6b6b6b;
+  --accent: #f2f2f2;
   --accent-2: #cf7a62;
-  --on-accent: #100b05;
-  --panel-bg-top: #0c0c13;
-  --panel-bg-bottom: #0c0c13;
-  --panel-border: #24222f;
-  --surface-2: #11111a;
+  --on-accent: #000000;
+  --panel-bg-top: #08080a;
+  --panel-bg-bottom: #08080a;
+  --panel-border: #333333;
+  --surface-2: #101010;
   /* One color per book, in the order of BOOKS in tools/wachter/app.js; 3 to 6 are spare. */
   --book-1: #dba96b;
   --book-2: #d16959;
@@ -30,7 +30,7 @@
   --wachter-edge-selected-width: 3.4;
   --wachter-edge-glow: drop-shadow(0 0 5px color-mix(in srgb, var(--text) 55%, transparent));
   --wachter-node-radius: 3px;
-  --wachter-node-glow: -2px 2px 6px color-mix(in srgb, #8f86d9 28%, transparent);
+  --wachter-node-glow: -2px 2px 6px color-mix(in srgb, #ffffff 28%, transparent);
   --wachter-node-active-border-width: 2.2px;
   --wachter-label-tracking: 0.1em;
   --wachter-heading-tracking: 0.02em;

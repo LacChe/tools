@@ -1,7 +1,7 @@
 /* Theme attentive-dark, sfdx. */
 [data-theme="attentive-dark"][data-app="sfdx"] {
-  /* The hub is neutral cream; each tool brings its own hue (see the [data-tool] blocks below). */
-  --accent: #d9d5cc;
+  /* The hub is neutral white; each tool brings its own hue (see the [data-tool] blocks below). */
+  --accent: #f2f2f2;
   --accent-2: #d9a96a;
   --sfdx-side-line-width: 3px;
   --sfdx-optional-bar: #6b667f; /* a clause that is not required: about 3:1 on the page */

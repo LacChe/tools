@@ -5,7 +5,7 @@ changing how that theme looks, or before dressing a new app in it.
 
 | Theme | Story | Status |
 | --- | --- | --- |
-| The Attentive Dark · 凝渊 | [attentive-dark.md](attentive-dark.md) | Built |
+| Shimmering Void · 流光虚空 | [attentive-dark.md](attentive-dark.md) | Built |
 | The Hearthside Apothecary · 炉边药铺 | [hearthside-apothecary.md](hearthside-apothecary.md) | Built |
 
 `default` has no story: it is the look the apps started with.

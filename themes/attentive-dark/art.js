@@ -1,159 +1,175 @@
-// The Attentive Dark: the drawn art (docs/stories/attentive-dark.md). A few uneven stars that now and then blink, and
-// the notice after a save. It is never shown: only what happens to the light. It reads no data and keeps no memory.
+// Shimmering Void: the drawn art (docs/stories/attentive-dark.md). A spiral of dust that breathes and flows, a
+// stretch after a save, card edges lit by where they are in view, and one hub icon shimmering now and then.
+// It reads nothing recorded. The one thing it looks for is whether a loading line is showing.
 (() => {
-  const OUT_MS = 400, DARK_MS = 600, BACK_MS = 400;
-  const PULSE_OUT_MS = 300, NOTICE_MS = 2000;
-  const TAIL_MS = 500, TAIL_PARTS = 10; // the tail is where a star has been in the last half second
-  const ORIGIN = { x: 0.58, y: 0.42 }; // where the pulse comes from, in screen units: a little up and right of centre
-  const PUSH_PX = 140; // how far a star one screen-diagonal from the origin would go
+  const BREATH_MS = 7000, SURGE_MS = 2000, SHIMMER_MS = 1200;
+  const DOTS = 4000, FLOW = 1, SHIMMER = 1, GLARE = 10, SURGE = 0.2;
+  const LOADING = /^(Loading…|加载中…)/;
 
   const rules = {
-    BLINK_MS: OUT_MS + DARK_MS + BACK_MS,
-    NOTICE_MS,
-    TAIL_MS,
-    LINGER_MS: 60000,
-    LINGER_STAR: { x: 0.11, y: 0.78, r: 1.1, a: 0.6 },
-    blinkDelay: (random) => 40000 + random * 50000,
-    // How lit the two stars are, t ms into a blink: 1 is normal.
-    blinkLight(t) {
-      if (t < OUT_MS) return 1 - t / OUT_MS;
-      if (t <= OUT_MS + DARK_MS) return 0;
-      return Math.min(1, (t - OUT_MS - DARK_MS) / BACK_MS);
+    breath: (ms) => 0.775 - 0.225 * Math.cos((ms / BREATH_MS) * 2 * Math.PI),
+    surge: (ms) => (ms <= 0 || ms >= SURGE_MS ? 0 : Math.min(1, ms / 150) * (1 - ms / SURGE_MS) ** 1.5),
+    flowSpeed: (loading) => (loading ? FLOW * 8 : FLOW),
+    edgeLight(centre, height) {
+      const off = Math.min(1, Math.abs(centre / height - 0.5) * 2);
+      return 0.25 + 0.75 * (0.5 + 0.5 * Math.cos(off * Math.PI));
     },
-    PULSE_OUT_MS,
-    ORIGIN,
-    // How far out the pulse is, t ms into the notice: 0 to 1. Fast out, slow back.
-    noticeShift(t) {
-      if (t <= 0 || t >= NOTICE_MS) return 0;
-      if (t < PULSE_OUT_MS) return 1 - (1 - t / PULSE_OUT_MS) ** 3;
-      return (1 + Math.cos(((t - PULSE_OUT_MS) / (NOTICE_MS - PULSE_OUT_MS)) * Math.PI)) / 2;
-    },
-    // Where a star goes at the top of the pulse, in px from its place. The distance grows with the square of how far it
-    // is from the origin, so the far ones are thrown much further.
-    push(star, width, height) {
-      const dx = (star.x - ORIGIN.x) * width, dy = (star.y - ORIGIN.y) * height;
-      const far = Math.hypot(dx, dy) / Math.hypot(width, height);
-      const scale = (PUSH_PX * far) / Math.hypot(width, height);
-      return { x: dx * scale, y: dy * scale };
-    },
-    // The tail of a moving star, t ms into the notice: parts from the star backwards, each fainter. Every part runs
-    // between two earlier places; parts where the star did not move are left out.
-    tail(t) {
-      const was = (part) => rules.noticeShift(t - (part * TAIL_MS) / TAIL_PARTS);
-      return Array.from({ length: TAIL_PARTS }, (_, i) => ({ from: was(i), to: was(i + 1), alpha: 1 - (i + 1) / (TAIL_PARTS + 1) }))
-        .filter((part) => Math.abs(part.from - part.to) > 0.001);
-    },
-    // A star and its nearest neighbour.
-    pair(stars, random) {
-      const first = Math.min(stars.length - 1, Math.floor(random * stars.length));
-      const far = (i) => Math.hypot(stars[i].x - stars[first].x, stars[i].y - stars[first].y);
-      let second = first === 0 ? 1 : 0;
-      for (let i = 0; i < stars.length; i++) if (i !== first && far(i) < far(second)) second = i;
-      return [first, second];
+    shimmerDelay: (random) => 2500 + random * 5500,
+    pickTile(count, last, random) {
+      if (count < 2) return 0;
+      const i = Math.floor(random * (count - 1));
+      return i >= last && last >= 0 ? i + 1 : i;
     },
   };
   window.hubArtRules = rules;
   if (typeof document === "undefined") return;
 
-  // The same sky on every page: it is in one place.
+  const root = document.documentElement;
   let seed = 7;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-  const stars = Array.from({ length: 38 }, () => ({ x: next(), y: next(), r: 0.5 + next() * 0.8, a: 0.18 + next() * 0.42 }));
+  const gauss = () => (next() + next() + next() - 1.5) / 1.5;
+  const dust = Array.from({ length: DOTS }, (_, i) => {
+    const core = next() < 0.16;
+    return {
+      core,
+      r: core ? Math.abs(gauss()) * 0.16 : next() ** 0.85,
+      arm: core ? next() * 2 * Math.PI : (i % 2) * Math.PI + gauss() * 0.75,
+      phase: next() * 2 * Math.PI,
+      a: 0.3 + next() * 0.7,
+    };
+  });
 
-  // Kept for the whole visit to a page: the art is redrawn when the page is hidden and shown again.
-  const opened = performance.now();
-  let notice = null; // when the last notice began
-  let wake = () => {};
-
-  const root = document.documentElement;
-  const isLogin = () => root.dataset.app === "login"; // the airlock: the stillest screen
+  const waits = new Set();
+  const loading = () => [...waits].some((el) => el.getClientRects().length && LOADING.test(el.textContent));
+  let saved = -Infinity;
 
   function backdrop(layer, { still }) {
-    if (root.dataset.tool) return undefined; // a reference page: no art behind code
+    if (root.dataset.tool) return undefined;
+    const calm = still || root.dataset.app === "login";
     const canvas = document.createElement("canvas");
     canvas.style.cssText = "width:100%;height:100%;display:block";
     layer.append(canvas);
     const pen = canvas.getContext("2d");
-    const colour = getComputedStyle(root).getPropertyValue("--text").trim();
-    let blink = null, frame = 0, timer = 0, lingerTimer = 0;
+    let W = 0, H = 0, scale = 1, image, pixels, light, frame = 0, last = 0, flowed = 0, speed = FLOW;
 
+    function size() {
+      const box = canvas.getBoundingClientRect();
+      scale = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = canvas.width = Math.max(1, Math.round(box.width * scale));
+      H = canvas.height = Math.max(1, Math.round(box.height * scale));
+      image = pen.createImageData(W, H);
+      pixels = new Uint32Array(image.data.buffer);
+      light = new Uint16Array(W * H);
+    }
+    function dot(x, y, v) {
+      x |= 0; y |= 0;
+      if (x >= 0 && y >= 0 && x < W && y < H) light[y * W + x] += v;
+    }
     function paint(now) {
-      const { width, height } = canvas.getBoundingClientRect();
-      const scale = window.devicePixelRatio || 1;
-      if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
-        canvas.width = Math.round(width * scale);
-        canvas.height = Math.round(height * scale);
-      }
-      pen.setTransform(scale, 0, 0, scale, 0, 0);
-      pen.clearRect(0, 0, width, height);
-      pen.fillStyle = colour;
-      const shift = still || notice === null ? 0 : rules.noticeShift(now - notice);
-      const tail = still || notice === null ? [] : rules.tail(now - notice);
-      pen.strokeStyle = colour;
-      pen.lineCap = "round";
-      const lit = blink ? rules.blinkLight(now - blink.at) : 1;
-      const sky = now - opened >= rules.LINGER_MS && !isLogin() ? [...stars, rules.LINGER_STAR] : stars;
-      sky.forEach((star, i) => {
-        const out = rules.push(star, width, height);
-        const x = (lean) => star.x * width + out.x * lean, y = (lean) => star.y * height + out.y * lean;
-        const alpha = star.a * (blink?.pair.includes(i) ? lit : 1);
-        for (const part of tail) {
-          pen.globalAlpha = alpha * part.alpha;
-          pen.lineWidth = star.r * 2 * part.alpha; // thinner as it fades
-          pen.beginPath();
-          pen.moveTo(x(part.from), y(part.from));
-          pen.lineTo(x(part.to), y(part.to));
-          pen.stroke();
+      const t = calm ? 0 : now / 1000, age = now - saved;
+      const power = calm ? 0 : rules.surge(age) * SURGE;
+      const cx = W * 0.82, cy = H * 0.17, R = Math.max(W, H) * 0.85;
+      const gain = GLARE * 24 * (calm ? 0.775 : rules.breath(now));
+      light.fill(0);
+      for (const d of dust) {
+        const r = d.core ? d.r : (d.r + flowed) % 1;
+        const a = d.arm + (d.core ? flowed * 20 : Math.log(r + 0.08) * 3.3);
+        const x = Math.cos(a) * r, y = Math.sin(a) * r * 0.72;
+        const wave = Math.sin(r * 26 - t * 1.35 + d.arm * 2), glint = Math.sin(t * (2 + (d.phase % 1.7)) + d.phase * 7);
+        const fade = d.core ? 1 : Math.min(1, r * 8, (1 - r) * 3);
+        const v = gain * d.a * fade * Math.max(0.1, 1 + SHIMMER * (0.55 * wave + 0.35 * glint - 0.25));
+        const px = cx + (x * 0.94 - y * 0.34) * R, py = cy + (x * 0.34 + y * 0.94) * R;
+        if (!power) {
+          dot(px, py, v);
+          if (d.a > 0.93) { dot(px + 1, py, v); dot(px, py + 1, v); }
+          continue;
         }
-        pen.globalAlpha = alpha;
-        pen.beginPath();
-        pen.arc(x(shift), y(shift), star.r, 0, Math.PI * 2);
-        pen.fill();
-      });
+        const dx = px - cx, dy = py - cy, far = Math.hypot(dx, dy) || 1;
+        const shake = Math.sin((age / 1000) * 115 + d.phase * 5) * power * 9 * scale;
+        for (let k = 0; k < 5; k++) {
+          const m = 1 + power * 0.1 * k;
+          dot(cx + dx * m - (dy / far) * shake, cy + dy * m + (dx / far) * shake, v * (0.7 - k * 0.11));
+        }
+      }
+      for (let p = 0; p < light.length; p++) {
+        const v = light[p] < 255 ? light[p] : 255;
+        pixels[p] = 0xff000000 | (v << 16) | (v << 8) | v;
+      }
+      pen.putImageData(image, 0, 0);
     }
-
-    // Frames run only while something is happening; otherwise the sky is motionless.
+    // 30 frames a second at rest to spare the battery, every frame during a surge.
     function run(now) {
-      frame = 0;
-      if (blink && now - blink.at >= rules.BLINK_MS) blink = null;
-      paint(now);
-      if (blink || (notice !== null && now - notice < NOTICE_MS + TAIL_MS)) frame = requestAnimationFrame(run);
+      if (now - saved < SURGE_MS + 100 || now - last > 32) {
+        const passed = Math.min(100, now - last) / 1000;
+        speed += (rules.flowSpeed(loading()) - speed) * Math.min(1, passed * 4);
+        flowed += passed * speed * 0.0025;
+        last = now;
+        paint(now);
+      }
+      frame = requestAnimationFrame(run);
     }
-    const start = () => { if (!frame) frame = requestAnimationFrame(run); };
-
-    function scheduleBlink() {
-      timer = setTimeout(() => {
-        blink = { at: performance.now(), pair: rules.pair(stars, Math.random()) };
-        start();
-        scheduleBlink();
-      }, rules.blinkDelay(Math.random()));
-    }
-
-    const resize = () => paint(performance.now());
+    const resize = () => { size(); paint(performance.now()); };
     addEventListener("resize", resize);
-    paint(performance.now());
-    const wait = rules.LINGER_MS - (performance.now() - opened);
-    if (wait > 0) lingerTimer = setTimeout(start, wait);
-    if (!still) {
-      wake = start;
-      if (!isLogin()) scheduleBlink();
-    }
+    resize();
+    if (!calm) frame = requestAnimationFrame(run);
     return () => {
       removeEventListener("resize", resize);
-      clearTimeout(timer);
-      clearTimeout(lingerTimer);
       cancelAnimationFrame(frame);
-      wake = () => {};
     };
+  }
+
+  // Card edges: brightest in the middle of the view.
+  const cards = new Map();
+  let queued = 0;
+  function lightCards() {
+    queued = 0;
+    for (const [layer, still] of cards) {
+      const box = layer.getBoundingClientRect();
+      const centre = Math.max(box.top, 0) / 2 + Math.min(box.bottom, innerHeight) / 2;
+      layer.style.opacity = still ? 0.6 : rules.edgeLight(centre, innerHeight);
+    }
+  }
+  const moved = () => { if (!queued) queued = requestAnimationFrame(lightCards); };
+  addEventListener("scroll", moved, { capture: true, passive: true });
+  addEventListener("resize", moved);
+
+  // Hub icons: one at a time, with a random rest between.
+  const tiles = [];
+  let lastTile = -1, timer = 0;
+  function shimmer() {
+    timer = setTimeout(() => {
+      if (tiles.length) {
+        lastTile = rules.pickTile(tiles.length, lastTile, Math.random());
+        tiles[lastTile].animate(
+          [{ backgroundPosition: "150% 0", opacity: 0 }, { opacity: 1 }, { backgroundPosition: "-50% 0", opacity: 0 }],
+          { duration: SHIMMER_MS, easing: "ease-in-out" },
+        );
+      }
+      timer = 0;
+      if (tiles.length) shimmer();
+    }, SHIMMER_MS + rules.shimmerDelay(Math.random()));
   }
 
   window.hubArt = {
     backdrop,
-    // The notice after a save. It draws nothing of its own: the stars pulse in the backdrop.
+    panel(layer, { still }) {
+      cards.set(layer, still);
+      moved();
+      return () => cards.delete(layer);
+    },
+    tile(layer, { still }) {
+      if (still) return undefined;
+      tiles.push(layer);
+      if (!timer) shimmer();
+      return () => tiles.splice(tiles.indexOf(layer), 1);
+    },
+    wait(layer) {
+      const host = layer.parentNode;
+      waits.add(host);
+      return () => waits.delete(host);
+    },
     done(layer, { still }) {
-      if (still) return;
-      notice = performance.now();
-      wake();
+      if (!still) saved = performance.now();
     },
   };
 })();

@@ -1,25 +1,25 @@
 /* Theme attentive-dark: values every app shares. The names are what apps and base.css read. */
 [data-theme="attentive-dark"] {
   color-scheme: dark; /* the browser draws its own controls dark too */
-  --bg: #050508;
-  --bg2: #08080d;
-  --surface: #0c0c13;
-  --surface-hover: #181722;
-  --text: #d9d5cc;
-  --muted: #948fa3;
-  --faint: #6b667f; /* controls that should recede: a delete x, a drag handle */
-  --border: #6b667f;
-  --accent: #d9a96a;
-  --accent-2: #c98870;
-  --on-accent: #100b05;
+  --bg: #000000;
+  --bg2: #050505;
+  --surface: #08080a;
+  --surface-hover: #1a1a1a;
+  --text: #f2f2f2;
+  --muted: #a8a8a8;
+  --faint: #6b6b6b; /* controls that should recede: a delete x, a drag handle */
+  --border: #6b6b6b;
+  --accent: #f2f2f2;
+  --accent-2: #a8a8a8;
+  --on-accent: #000000;
   --danger: #e27d78;
   --success: #a9b57c;
-  --scrim: rgba(2, 2, 4, 0.82);
-  --panel-bg-top: #0c0c13;
-  --panel-bg-bottom: #0c0c13;
-  --panel-border: #24222f;
-  --surface-2: #11111a;
-  --text-soft: #c6c2ba;
+  --scrim: rgba(0, 0, 0, 0.86);
+  --panel-bg-top: #08080a;
+  --panel-bg-bottom: #08080a;
+  --panel-border: #333333;
+  --surface-2: #101010;
+  --text-soft: #cccccc;
   --shadow-panel: none;
   --radius: 4px;
   /* Look and feel. The two scales multiply every text size and every gap, padding and margin. */
@@ -66,62 +66,45 @@
   --number-variant: normal;
 }
 
-/* Slots and gestures. Story: docs/stories/attentive-dark.md. It sits off screen, below and to the left: every rim of
-   cold light is on a left or bottom edge. */
-[data-theme="attentive-dark"] { --rim: #8f86d9; }
+/* Slots and gestures. Story: docs/stories/attentive-dark.md. */
+[data-theme="attentive-dark"] { --rim: #ffffff; }
+/* A black halo keeps text readable where the dust passes behind it. */
+[data-theme="attentive-dark"] body { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg); }
+[data-theme="attentive-dark"] button, [data-theme="attentive-dark"] .primary { text-shadow: none; }
 
-/* panel: the rim. Once in a few minutes it drifts near: 8 s brighter, then it fades. */
-[data-theme="attentive-dark"] .panel,
-[data-theme="attentive-dark"] .card {
-  box-shadow: inset 1px -1px 0 color-mix(in srgb, var(--rim) 34%, transparent);
-  animation: attentive-drift 210s linear infinite;
-}
-@keyframes attentive-drift {
-  0%, 92.4%, 100% { box-shadow: inset 1px -1px 0 color-mix(in srgb, var(--rim) 34%, transparent); }
-  96.2% { box-shadow: inset 1px -1px 0 color-mix(in srgb, var(--rim) 52%, transparent); }
+/* panel: cold rim on the left and bottom; art.js sets how bright from where the card is in view. */
+[data-theme="attentive-dark"] [data-art="panel"] {
+  border-radius: inherit;
+  box-shadow: inset 2px -2px 0 -1px var(--rim), inset 8px -8px 14px -10px var(--rim);
+  opacity: 0.6;
 }
 
-/* header: a hairline brighter at its left end. */
+/* header: a glint crosses the hairline once per breath. */
 [data-theme="attentive-dark"] .bar {
   padding-bottom: calc(10px * var(--space-scale));
   margin-bottom: calc(18px * var(--space-scale));
-  background: linear-gradient(90deg, color-mix(in srgb, var(--rim) 75%, transparent), color-mix(in srgb, var(--border) 55%, transparent) 35%, color-mix(in srgb, var(--border) 20%, transparent)) left bottom / 100% var(--border-width) no-repeat;
+  background:
+    linear-gradient(90deg, transparent, var(--rim), transparent) -80px bottom / 80px var(--border-width) no-repeat,
+    linear-gradient(var(--panel-border), var(--panel-border)) left bottom / 100% var(--border-width) no-repeat;
+  animation: void-glint 7s linear infinite;
 }
+@keyframes void-glint { 40%, 100% { background-position: calc(100% + 80px) bottom, left bottom; } }
 
-/* divider: a rule with a short gap, as if something passes in front of it. */
-[data-theme="attentive-dark"] .sec-title {
-  padding-bottom: calc(8px * var(--space-scale));
-  margin-bottom: calc(14px * var(--space-scale));
-  background: linear-gradient(90deg, var(--panel-border) 0 58%, transparent 58% 66%, var(--panel-border) 66%) left bottom / 100% var(--border-width) no-repeat;
+/* divider: a gap creeps along the rule. */
+[data-theme="attentive-dark"] .sec-title, [data-theme="attentive-dark"] .section-label::after {
+  background:
+    linear-gradient(var(--bg), var(--bg)) 0 bottom / 8% var(--border-width) no-repeat,
+    linear-gradient(var(--panel-border), var(--panel-border)) left bottom / 100% var(--border-width) no-repeat;
+  animation: void-gap 21s ease-in-out infinite alternate;
 }
-[data-theme="attentive-dark"] .section-label::after {
-  border: 0;
-  height: var(--border-width);
-  background: linear-gradient(90deg, var(--panel-border) 0 58%, transparent 58% 66%, var(--panel-border) 66%);
-}
+[data-theme="attentive-dark"] .sec-title { padding-bottom: calc(8px * var(--space-scale)); margin-bottom: calc(14px * var(--space-scale)); }
+[data-theme="attentive-dark"] .section-label::after { border: 0; height: var(--border-width); }
+@keyframes void-gap { to { background-position: 100% bottom, left bottom; } }
 
 /* empty: nothing but room around it. */
-[data-theme="attentive-dark"] .empty {
-  padding-top: calc(48px * var(--space-scale));
-  padding-bottom: calc(48px * var(--space-scale));
-  text-align: center;
-}
+[data-theme="attentive-dark"] .empty { padding-top: calc(48px * var(--space-scale)); padding-bottom: calc(48px * var(--space-scale)); text-align: center; }
 
-/* wait: a short line whose bright end slowly turns toward the lower left. */
-[data-theme="attentive-dark"] .status:not(:empty)::after,
-[data-theme="attentive-dark"] .list-end:not(:empty)::after {
-  content: "";
-  display: block;
-  width: 32px;
-  height: var(--border-width);
-  margin: calc(16px * var(--space-scale)) auto;
-  background: linear-gradient(90deg, var(--rim), transparent);
-  transform: rotate(-24deg);
-  animation: attentive-turn 7s ease-in-out infinite alternate;
-}
-@keyframes attentive-turn { from { transform: rotate(0); } to { transform: rotate(-38deg); } }
-
-/* tile: a thin crescent of cold light around the lower left of the icon. */
+/* tile: a crescent of cold light; the shimmer is a band art.js runs across one tile at a time. */
 [data-theme="attentive-dark"] .tile .icon { position: relative; }
 [data-theme="attentive-dark"] .tile .icon::after {
   content: "";
@@ -131,6 +114,14 @@
   box-shadow: inset 2px -2px 1px -1px color-mix(in srgb, var(--rim) 80%, transparent);
   pointer-events: none;
 }
+[data-theme="attentive-dark"] [data-art="tile"] {
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--rim) 45%, transparent) 50%, transparent 65%) 150% 0 / 250% 100% no-repeat;
+  opacity: 0;
+}
 
-/* Links are yours too: warm. */
 [data-theme="attentive-dark"] a:not([class]) { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="attentive-dark"] .bar, [data-theme="attentive-dark"] .sec-title, [data-theme="attentive-dark"] .section-label::after { animation: none; }
+}
