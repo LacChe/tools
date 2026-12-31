@@ -17,10 +17,10 @@ and no words. It only breathes. The light is stark and bleak: pure black, hard w
 
 | Where | What happens |
 | --- | --- |
-| Spiral | 4000 dots, core top right. Shimmering bands flow outward; the glow swells and fades every 7 s |
+| Spiral | 4000 dots, core bottom right. Shimmering bands flow outward; the glow swells and fades every 7 s |
 | Save | The dots stretch away from the core and shake, settled within 2 s |
 | Loading | Only the flow speeds up |
-| Cards | The lit left and bottom edge is brightest mid-view and fades smoothly while scrolling |
+| Cards and rows | The lit left and bottom edge is brightest mid-view and fades smoothly while scrolling |
 | Header | A glint crosses the hairline once per 7 s |
 | Dividers | A gap creeps along the line |
 | Hub icons | One at a time, at random intervals, a shimmer passes |

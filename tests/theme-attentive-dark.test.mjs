@@ -45,11 +45,12 @@ test("AD16 loading only speeds up the flow", () => {
   assert.ok(rules.flowSpeed(true) >= rules.flowSpeed(false) * 4);
 });
 
-test("AD16 a card edge is brightest mid-view and fades smoothly toward the edges", () => {
-  assert.equal(rules.edgeLight(400, 800), 1);
-  const near = rules.edgeLight(200, 800), top = rules.edgeLight(0, 800);
-  assert.ok(near < 1 && near > top);
-  assert.equal(rules.edgeLight(-500, 800), top);
+test("AD16 the edges of every kind of box follow its place in view while scrolling", () => {
+  const css = files["shared.css"];
+  for (const box of [".card", ".panel", ".row", ".ex-row", ".hist-row", ".entry-row", ".tool-card", ".tile"]) {
+    assert.ok(css.includes(`[data-theme="attentive-dark"] ${box}`), box);
+  }
+  assert.match(css, /animation-timeline: view\(\)/);
 });
 
 test("AD16 one hub icon shimmers at a time, at random intervals, never twice running", () => {

@@ -72,11 +72,24 @@
 [data-theme="attentive-dark"] body { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg); }
 [data-theme="attentive-dark"] button, [data-theme="attentive-dark"] .primary { text-shadow: none; }
 
-/* panel: cold rim on the left and bottom; art.js sets how bright from where the card is in view. */
-[data-theme="attentive-dark"] [data-art="panel"] {
-  border-radius: inherit;
-  box-shadow: inset 2px -2px 0 -1px var(--rim), inset 8px -8px 14px -10px var(--rim);
-  opacity: 0.6;
+/* boxes: a cold rim on the left and bottom, brightest mid-view. The scroll position drives it; a browser without
+   view timelines, or reduce motion, keeps it steady. */
+[data-theme="attentive-dark"] .card,
+[data-theme="attentive-dark"] .panel,
+[data-theme="attentive-dark"] .row,
+[data-theme="attentive-dark"] .ex-row,
+[data-theme="attentive-dark"] .hist-row,
+[data-theme="attentive-dark"] .entry-row,
+[data-theme="attentive-dark"] .tool-card,
+[data-theme="attentive-dark"] .tile {
+  --edge: color-mix(in srgb, var(--rim) 60%, transparent);
+  box-shadow: inset 2px -2px 0 -1px var(--edge), inset 10px -10px 16px -12px var(--edge);
+  animation: void-edge linear both;
+  animation-timeline: view();
+}
+@keyframes void-edge {
+  0%, 100% { box-shadow: inset 2px -2px 0 -1px color-mix(in srgb, var(--rim) 8%, transparent), inset 10px -10px 16px -12px transparent; }
+  50% { box-shadow: inset 3px -3px 0 -1px var(--rim), inset 16px -16px 22px -12px var(--rim); }
 }
 
 /* header: a glint crosses the hairline once per breath. */

@@ -1,5 +1,5 @@
 // Shimmering Void: the drawn art (docs/stories/attentive-dark.md). A spiral of dust that breathes and flows, a
-// stretch after a save, card edges lit by where they are in view, and one hub icon shimmering now and then.
+// stretch after a save, and one hub icon shimmering now and then.
 // It reads nothing recorded. The one thing it looks for is whether a loading line is showing.
 (() => {
   const BREATH_MS = 7000, SURGE_MS = 2000, SHIMMER_MS = 1200;
@@ -10,10 +10,6 @@
     breath: (ms) => 0.775 - 0.225 * Math.cos((ms / BREATH_MS) * 2 * Math.PI),
     surge: (ms) => (ms <= 0 || ms >= SURGE_MS ? 0 : Math.min(1, ms / 150) * (1 - ms / SURGE_MS) ** 1.5),
     flowSpeed: (loading) => (loading ? FLOW * 8 : FLOW),
-    edgeLight(centre, height) {
-      const off = Math.min(1, Math.abs(centre / height - 0.5) * 2);
-      return 0.25 + 0.75 * (0.5 + 0.5 * Math.cos(off * Math.PI));
-    },
     shimmerDelay: (random) => 2500 + random * 5500,
     pickTile(count, last, random) {
       if (count < 2) return 0;
@@ -68,7 +64,7 @@
     function paint(now) {
       const t = calm ? 0 : now / 1000, age = now - saved;
       const power = calm ? 0 : rules.surge(age) * SURGE;
-      const cx = W * 0.82, cy = H * 0.17, R = Math.max(W, H) * 0.85;
+      const cx = W * 0.82, cy = H * 0.83, R = Math.max(W, H) * 0.85;
       const gain = GLARE * 24 * (calm ? 0.775 : rules.breath(now));
       light.fill(0);
       for (const d of dust) {
@@ -118,21 +114,6 @@
     };
   }
 
-  // Card edges: brightest in the middle of the view.
-  const cards = new Map();
-  let queued = 0;
-  function lightCards() {
-    queued = 0;
-    for (const [layer, still] of cards) {
-      const box = layer.getBoundingClientRect();
-      const centre = Math.max(box.top, 0) / 2 + Math.min(box.bottom, innerHeight) / 2;
-      layer.style.opacity = still ? 0.6 : rules.edgeLight(centre, innerHeight);
-    }
-  }
-  const moved = () => { if (!queued) queued = requestAnimationFrame(lightCards); };
-  addEventListener("scroll", moved, { capture: true, passive: true });
-  addEventListener("resize", moved);
-
   // Hub icons: one at a time, with a random rest between.
   const tiles = [];
   let lastTile = -1, timer = 0;
@@ -152,11 +133,6 @@
 
   window.hubArt = {
     backdrop,
-    panel(layer, { still }) {
-      cards.set(layer, still);
-      moved();
-      return () => cards.delete(layer);
-    },
     tile(layer, { still }) {
       if (still) return undefined;
       tiles.push(layer);
