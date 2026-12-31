@@ -5,20 +5,20 @@
   --surface: #08080a;
   --surface-hover: #1a1a1a;
   --border: #6b6b6b;
-  --accent: #f2f2f2;
-  --accent-2: #cf7a62;
+  --accent: #e8b64c;
+  --accent-2: #52b7d4;
   --on-accent: #000000;
   --panel-bg-top: #08080a;
   --panel-bg-bottom: #08080a;
   --panel-border: #333333;
   --surface-2: #101010;
   /* One color per book, in the order of BOOKS in tools/wachter/app.js; 3 to 6 are spare. */
-  --book-1: #dba96b;
-  --book-2: #d16959;
-  --book-3: #96b166;
-  --book-4: #e6d9a8;
-  --book-5: #c480a5;
-  --book-6: #6ca49d;
+  --book-1: #e8b64c;
+  --book-2: #52b7d4;
+  --book-3: #e8806f;
+  --book-4: #8fcb7a;
+  --book-5: #b79cf0;
+  --book-6: #e58bbd;
   --wachter-edge-opacity: 0.75;
   --wachter-optional-opacity: 0.5;
   --wachter-optional-dash: 4 5;
