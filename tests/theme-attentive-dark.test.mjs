@@ -67,9 +67,10 @@ test("AD17 every hub icon is silver, lit from the same point as the box edges", 
   }
   assert.match(css, /--icon-1: #[0-9a-f]{6};[\s\S]*--icon-4: #[0-9a-f]{6};/);
   assert.doesNotMatch(css, /visibility:\s*hidden/);
-  assert.match(css, /radial-gradient\(circle at 32% 30%, color-mix\(in srgb, var\(--rim\) 70%, transparent\), transparent 28vmax\) fixed/);
-  assert.match(files["shared.css"], /--rim: #b7c0ca/);
-  assert.match(files["shared.css"], /radial-gradient\(circle at 32% 30%, var\(--rim\), transparent 28vmax\)/);
+  assert.match(css, /radial-gradient\(circle at 32% 30%, color-mix\(in srgb, var\(--rim\) 78%, transparent\), transparent 18vmax\) fixed/);
+  assert.match(files["shared.css"], /--rim: #d6dbe0/);
+  assert.match(files["shared.css"], /border-right-color: transparent/);
+  assert.match(files["shared.css"], /radial-gradient\(circle at 32% 30%, var\(--rim\), transparent 18vmax\)/);
 });
 
 test("AD16 one hub icon shimmers at a time, at random intervals, never twice running", () => {

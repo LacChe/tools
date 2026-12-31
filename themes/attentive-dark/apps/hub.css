@@ -1,20 +1,20 @@
 /* Theme attentive-dark, hub. */
 
-/* Keep each icon's separate details, recolored as silver; overlay the same fixed light as the box edges. */
+/* Keep each icon's separate details in steel shades; add a strong silver highlight at the shared light source. */
 [data-theme="attentive-dark"] .tile .icon {
   position: relative;
   width: var(--control-height-sm);
   height: var(--control-height-sm);
-  --icon-1: #929ba6;
-  --icon-2: #b2bac4;
-  --icon-3: #78838f;
-  --icon-4: #a1aab5;
+  --icon-1: #90969d;
+  --icon-2: #c3c8ce;
+  --icon-3: #757c84;
+  --icon-4: #aeb4bb;
 }
 [data-theme="attentive-dark"] .tile .icon::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--rim) 70%, transparent), transparent 28vmax) fixed;
+  background: radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--rim) 78%, transparent), transparent 18vmax) fixed;
   -webkit-mask: center / contain no-repeat;
   mask: center / contain no-repeat;
 }
