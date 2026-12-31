@@ -33,8 +33,16 @@ const dot = (cx, cy, r, color) => {
   return c;
 };
 
+// A very thin four-point star. Hidden unless the theme shows it.
+const star = (cx, cy, color) => {
+  const s = svg("path", { d: `M${cx - 3} ${cy}h6M${cx} ${cy - 6}v12`, class: "star-mark" });
+  s.style.stroke = color;
+  return s;
+};
+
 // points: [[x, y] | null]. Each unbroken run is a line; a run of one is a dot.
-const drawLine = (root, points, color, width) => {
+const drawLine = (root, points, color, width, stars = true) => {
+  if (stars) for (const p of points) if (p) root.append(star(...p, color));
   let run = [];
   for (const p of [...points, null]) {
     if (p) { run.push(p); continue; }
@@ -73,8 +81,8 @@ export const weightChart = (node, { count, points, labels }) => {
   const lo = Math.min(...all);
   const hi = Math.max(...all);
   const { root, x, y } = frame(100, count, lo, hi, [...new Set([lo, hi])]);
-  for (const p of points) root.append(dot(x(p.x), y(p.value), 2.5, "var(--muted)"));
+  for (const p of points) root.append(dot(x(p.x), y(p.value), 2.5, "var(--muted)"), star(x(p.x), y(p.value), "var(--muted)"));
   const line = points.map((p) => [x(p.x), y(p.trend)]);
-  if (line.length > 1) drawLine(root, line, "var(--text)", "--nutrition-weight-line-width"); // one point already has its dot
+  if (line.length > 1) drawLine(root, line, "var(--text)", "--nutrition-weight-line-width", false); // one point already has its dot
   node.replaceChildren(root, labelRow(labels));
 };

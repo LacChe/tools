@@ -16,3 +16,10 @@
   --exercise-dot-width: 2;
   --exercise-focus-width: 3;
 }
+
+/* Constellation trend: a hairline joining thin crosses, with no dot. The point in use has a heavier cross. */
+[data-theme="attentive-dark"][data-app="exercise"] { --exercise-line-width: 0.6; }
+[data-theme="attentive-dark"][data-app="exercise"] .star-mark { display: inline; stroke: var(--accent); stroke-width: 0.7; }
+[data-theme="attentive-dark"][data-app="exercise"] .pr-dot { opacity: 0; }
+[data-theme="attentive-dark"][data-app="exercise"] .pr-chart g:has(.pr-dot.active) .star-mark { stroke-width: 1.6; }
+[data-theme="attentive-dark"][data-app="exercise"] .pr-chart g:focus-visible .star-mark { stroke-width: 2.4; }

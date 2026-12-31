@@ -2,7 +2,7 @@
 // Gets the store through ctx; must not import the store or any other view.
 import { displayWeight } from "./units.js?v=3";
 import { lastDays, dailyPercent, weightTrend } from "./stats.js?v=7";
-import { percentChart, weightChart } from "./charts.js?v=3";
+import { percentChart, weightChart } from "./charts.js?v=4";
 import { drawCalendar } from "./calendar.js?v=8";
 import { getLang } from "./i18n.js?v=10";
 import { el } from "../../shared/dom.js";

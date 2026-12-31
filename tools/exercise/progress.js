@@ -108,7 +108,7 @@ const drawChart = (host, r) => {
     const g = svg("g", { tabindex: "0", role: "button", "aria-label": `${longDate(p.date)} ${m.fmt(p.value)}` });
     g.append(svg("circle", { class: "pr-hit", cx: x(p.date), cy: y(p.value), r: 14 }));
     const dot = svg("circle", { class: "pr-dot", cx: x(p.date), cy: y(p.value), r: 4 });
-    g.append(dot);
+    g.append(svg("path", { class: "star-mark", d: `M${x(p.date) - 3.5} ${y(p.value)}h7M${x(p.date)} ${y(p.value) - 7}v14` }), dot);
     dots.push(dot);
     g.addEventListener("pointerenter", () => select(i));
     g.addEventListener("click", () => select(i));

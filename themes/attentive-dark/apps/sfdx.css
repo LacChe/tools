@@ -10,8 +10,3 @@
 /* A tool: --tool is its hue. Cards on the SFDX home carry data-tool, and a tool's page sets it on <html>,
    where it becomes the page accent ("in my query", counts, links). New tool = one block here. */
 [data-theme="attentive-dark"][data-app="sfdx"] [data-tool="soql"], [data-theme="attentive-dark"][data-app="sfdx"][data-tool="soql"] { --tool: #6cb4f0; }
-[data-theme="attentive-dark"][data-app="sfdx"] .item.selected {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface) 85%);
-  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
-}
-[data-theme="attentive-dark"][data-app="sfdx"] .item.selected button { color: var(--accent); }

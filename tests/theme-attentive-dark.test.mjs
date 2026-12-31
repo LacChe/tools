@@ -73,33 +73,41 @@ test("AD17 every hub icon is silver, lit from the same point as the box edges", 
   assert.match(files["shared.css"], /radial-gradient\(circle at 32% 30%, var\(--rim\), transparent 18vmax\)/);
 });
 
-test("AD19 app data colors stay aligned with default while large controls use tinted fills", () => {
+test("AD19 app data colors match default, except the cycle day colors", () => {
   const colorTokens = (path) => Object.fromEntries(
     [...readFileSync(path, "utf8").matchAll(/(--(?:accent(?:-2)?|book-\d|cat-[\w-]+|cycle-[\w-]+|macro-[\w-]+|tool):\s*#[\da-f]{6})/gi)]
       .map(([, declaration]) => declaration.replace(/\s+/g, "").toLowerCase().split(":")),
   );
   for (const app of ["wachter", "expenses", "exercise", "cycle", "nutrition", "sfdx", "todo"]) {
-    const defaults = colorTokens(`themes/default/apps/${app}.css`);
     const themed = colorTokens(`themes/attentive-dark/apps/${app}.css`);
-    for (const [token, value] of Object.entries(defaults)) {
-      if (!/^--(?:accent(?:-2)?|book-|cat-|cycle-|macro-|tool)/.test(token)) continue;
-      if (app === "cycle" && token === "--cycle-pain-off") assert.equal(themed[token], "#3b54c8", `${app} ${token}`);
-      else assert.equal(themed[token], value, `${app} ${token}`);
+    for (const [token, value] of Object.entries(colorTokens(`themes/default/apps/${app}.css`))) {
+      if (!token.startsWith("--cycle-")) assert.equal(themed[token], value, `${app} ${token}`);
     }
   }
-  assert.match(files["shared.css"], /form\.stack button:not\(\.neutral-btn\):not\(\.danger-btn\)[\s\S]*background: linear-gradient\(180deg, color-mix\(in srgb, var\(--accent\) 14%/);
-  assert.match(readFileSync("themes/attentive-dark/apps/sfdx.css", "utf8"), /\.item\.selected \{[\s\S]*color-mix\(in srgb, var\(--accent\) 16%, var\(--surface\)\)/);
-  assert.match(readFileSync("themes/attentive-dark/apps/nutrition.css", "utf8"), /\.cal-day\.cal-logged \{[\s\S]*color-mix\(in srgb, var\(--accent\) 14%, var\(--surface\)\)/);
 });
 
-test("AD18 the hub entry pulse sweeps once across the grid and respects reduced motion", () => {
+test("AD20 cycle days run through star colors: red, orange, yellow, white, blue-white", () => {
+  const css = readFileSync("themes/attentive-dark/apps/cycle.css", "utf8");
+  const stars = { bleed: "#ee6a5f", near: "#ff9d4d", "between-1": "#ffd35c", "between-2": "#fff4e0", mid: "#9cc6ff" };
+  for (const [name, hex] of Object.entries(stars)) assert.ok(css.includes(`--cycle-${name}: ${hex};`), name);
+});
+
+test("AD21 buttons and selected items keep their original solid style", () => {
+  for (const file of ["shared.css", "apps/cycle.css", "apps/nutrition.css", "apps/sfdx.css"]) {
+    assert.doesNotMatch(files[file], /button[^{}]*\{[^}]*background|\.cal-day|\.item\.selected/, file);
+  }
+});
+
+test("AD22 an expense row keeps its category color on the right edge", () => {
+  assert.match(files["apps/expenses.css"], /\.row \{ border-right-color: var\(--cat, var\(--panel-border\)\); \}/);
+});
+
+test("AD18 the hub entry pulse is one band shared by all tiles, once, and respects reduced motion", () => {
   const css = readFileSync("themes/attentive-dark/apps/hub.css", "utf8");
-  const hub = readFileSync("hub.js", "utf8");
-  assert.match(hub, /if \(items\.length && !hubEntryPulsePlayed\)/);
-  assert.match(css, /#grid\.entry-pulse::after/);
-  assert.match(css, /linear-gradient\(102deg/);
-  assert.match(css, /animation: hub-entry-pulse 1\.25s ease-out 1 both/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*#grid\.entry-pulse::after \{ animation: none; \}/);
+  assert.match(readFileSync("hub.js", "utf8"), /if \(items\.length && !hubEntryPulsePlayed\)/);
+  assert.doesNotMatch(css, /#grid\.entry-pulse::after/);
+  assert.match(css, /#grid\.entry-pulse \[data-art="tile"\] \{[^}]*background-attachment: fixed;[^}]*animation: hub-entry-pulse 1\.6s ease-in-out 1;/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*\[data-art="tile"\] \{ animation: none; \}/);
 });
 
 test("AD16 one hub icon shimmers at a time, at random intervals, never twice running", () => {
@@ -107,4 +115,11 @@ test("AD16 one hub icon shimmers at a time, at random intervals, never twice run
   assert.ok(rules.shimmerDelay(1) > rules.shimmerDelay(0));
   for (const random of [0, 0.5, 0.999]) assert.notEqual(rules.pickTile(4, 2, random), 2);
   assert.equal(rules.pickTile(1, 0, 0.5), 0);
+});
+
+test("AD23 charts keep their shape: star details exist only for this theme", () => {
+  for (const [app, name] of [["expenses", "donut-glow"], ["nutrition", "star-mark"], ["exercise", "star-mark"]]) {
+    assert.match(readFileSync(`tools/${app}/style.css`, "utf8"), new RegExp(`\\.${name} \\{ display: none;`), app);
+    assert.ok(files[`apps/${app}.css`].includes(`.${name}`), `${app} theme`);
+  }
 });
