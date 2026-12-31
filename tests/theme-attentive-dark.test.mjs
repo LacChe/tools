@@ -52,3 +52,20 @@ test("AD7 it is never tied to what was recorded: the art reads no data", () => {
   assert.ok(!/\.value\b|textContent|innerText|innerHTML|querySelector/.test(files["art.js"]));
   assert.ok(!readFileSync(new URL("../themes/attentive-dark/art.js", import.meta.url), "utf8").includes("supabase"));
 });
+
+test("AD8 a moving star trails a tail that fades behind it, and a still one has none", () => {
+  assert.equal(rules.tail(0).length, 0);
+  const moving = rules.tail(450);
+  assert.ok(moving.length > 0);
+  moving.forEach((part, i) => {
+    assert.ok(part.to < part.from, "each part lies further back along the way");
+    if (i) assert.ok(part.alpha < moving[i - 1].alpha, "and is fainter");
+  });
+  assert.equal(rules.tail(1200).length, 0, "while everything holds, the tail is gone");
+  assert.ok(rules.tail(1700).length > 0, "it trails on the way back too");
+  assert.equal(rules.tail(rules.NOTICE_MS + rules.TAIL_MS).length, 0);
+});
+
+test("AD9 a save draws no arc", () => {
+  assert.ok(!/createElementNS|<path/.test(files["art.js"]));
+});

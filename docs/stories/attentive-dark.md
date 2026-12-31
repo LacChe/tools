@@ -61,9 +61,9 @@ It never reacts to what you typed. The art reads no data and keeps no memory, so
 
 ### The notice (the signature moment, 2 s)
 
-1. **0–600 ms:** nearby stars slide a few pixels toward the lower left.
-2. **600–1300 ms:** everything holds. A faint cold arc rises from that corner.
-3. **1300–2000 ms:** stars ease back. The arc goes out.
+1. **0–600 ms:** nearby stars slide a short way toward the lower left, each trailing a fading tail.
+2. **600–1300 ms:** everything holds. The tails fade away.
+3. **1300–2000 ms:** stars ease back, trailing again.
 
 No flash, no sound, no shake. The screen stays readable and usable throughout.
 
@@ -80,7 +80,7 @@ No flash, no sound, no shake. The screen stays readable and usable throughout.
 | `tile` | A thin crescent of cold light around the lower left of the icon | CSS or SVG |
 | `done` | The notice | Canvas or SVG |
 
-With reduce motion on: no blinks or drifting. Stars stay uneven and rim light stays. The notice becomes the arc alone, shown without movement.
+With reduce motion on: no blinks or drifting. Stars stay uneven and rim light stays. There is no notice.
 
 ## In each app
 
