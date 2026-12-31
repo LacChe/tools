@@ -1,0 +1,16 @@
+/* Theme attentive-dark, todo. */
+[data-theme="attentive-dark"][data-app="todo"] {
+  /* Two lists, two hues: short-term teal, long-term amber. Keep hex: the widget copies these. */
+  --bg: #050508;
+  --surface: #0c0c13; /* the list card */
+  --border: #6b667f;
+  --muted: #948fa3;
+  --faint: #6b667f; /* the x and the drag handle: quieter than muted */
+  --ring: #8a8494; /* an open bubble */
+  --accent: #d9a96a; /* short-term: its pill, filled bubbles, + */
+  --accent-2: #b86f66; /* long-term: its pill */
+  --on-accent: #100b05;
+  --font: system-ui, -apple-system, Roboto, 'PingFang SC', sans-serif; /* the widget's font */
+  --todo-card-radius: 4px;
+  --todo-pill-radius: 2px;
+}

@@ -1,0 +1,21 @@
+/* Theme attentive-dark, nutrition. */
+[data-theme="attentive-dark"][data-app="nutrition"] {
+  /* Macro colors, read as var(--macro-<name>). The sheet tokens make bottom sheets lighter than the page. */
+  --accent: #d9d5cc; /* cream, so only the macros are strong colors */
+  --macro-protein: #d46a5c;
+  --macro-fat: #e0a24e;
+  --macro-carbs: #9db56c;
+  --macro-kcal: #d394b4;
+  /* Bottom sheets: lighter than the page, with darker fields, so fields stand out. */
+  --sheet-bg: #14131d;
+  --sheet-scrim: rgba(1, 1, 3, 0.88);
+  --field-bg: #08080c;
+  --field-border: #6b667f;
+  --nutrition-line-width: 1.5;
+  --nutrition-kcal-line-width: 3;
+  --nutrition-weight-line-width: 2;
+  --nutrition-guide-width: 1;
+  --nutrition-guide-dash: 3 3;
+  --nutrition-grid-width: 1;
+  --nutrition-disabled-opacity: 0.4;
+}

@@ -1,6 +1,6 @@
 # The Attentive Dark · 凝渊
 
-Theme id: `attentive-dark` · Status: story approved, theme not built yet
+Theme id: `attentive-dark` · Status: built
 
 ## The story
 
