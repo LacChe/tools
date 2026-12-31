@@ -1,6 +1,6 @@
 // Starts a theme as a copy of the default: node scripts/new-theme.mjs <id> "<English name>" "<中文名>"
-// It writes themes/<id>/ and adds it to themes/themes.json. Run it again with only the id after adding files (fonts,
-// story.md) to refresh the list of files the theme saves for offline use.
+// It writes themes/<id>/ and adds it to themes/themes.json. Run it again with only the id after adding files (such as
+// fonts) to refresh the list of files the theme saves for offline use.
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
