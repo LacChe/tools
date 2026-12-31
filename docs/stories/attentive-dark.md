@@ -9,7 +9,7 @@ and no words. It only breathes. The light is stark and bleak: pure black, hard w
 
 ## Rules
 
-1. The world is black and white. Data, danger and success keep their color, and so do the icons.
+1. The world is black and white. Data, danger and success keep their color, and so do the icons inside the apps. Hub icons are silver.
 2. The instruments stay honest: text, numbers, charts and controls never move or change brightness.
 3. Nothing flashes. Reduce motion holds everything still.
 
@@ -23,6 +23,7 @@ and no words. It only breathes. The light is stark and bleak: pure black, hard w
 | Cards and rows | A crisp hairline, brighter near a point opposite the spiral core (upper left of centre); scrolling moves boxes past it |
 | Header | A glint crosses the hairline once per 7 s |
 | Dividers | A gap creeps along the line |
+| Hub icons | Silver, lit from the same point as the card edges |
 | Hub icons | One at a time, at random intervals, a shimmer passes |
 
 Empty lists and sign-in are still. SFDX reference pages have no spiral.

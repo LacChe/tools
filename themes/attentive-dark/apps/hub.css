@@ -1,4 +1,21 @@
 /* Theme attentive-dark, hub. */
-/* Nothing of its own: the shared values are the look. */
-[data-theme="attentive-dark"][data-app="hub"] {
+
+/* Icons are silver, lit like the box edges: brighter near the same point fixed in the view. Each icon's own drawing
+   masks the silver, so its soft fills stay soft. */
+[data-theme="attentive-dark"] .tile .icon {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  background:
+    radial-gradient(circle at 32% 30%, var(--rim), transparent 46vmax) fixed,
+    linear-gradient(#7d838c, #7d838c);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
 }
+[data-theme="attentive-dark"] .tile .icon > * { visibility: hidden; }
+[data-theme="attentive-dark"] .tile .icon[data-app="wachter"] { -webkit-mask-image: url(../../../tools/wachter/icon.svg?v=4); mask-image: url(../../../tools/wachter/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="expenses"] { -webkit-mask-image: url(../../../tools/expenses/icon.svg?v=4); mask-image: url(../../../tools/expenses/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="exercise"] { -webkit-mask-image: url(../../../tools/exercise/icon.svg?v=4); mask-image: url(../../../tools/exercise/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="cycle"] { -webkit-mask-image: url(../../../tools/cycle/icon.svg?v=4); mask-image: url(../../../tools/cycle/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="nutrition"] { -webkit-mask-image: url(../../../tools/nutrition/icon.svg?v=4); mask-image: url(../../../tools/nutrition/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="sfdx"] { -webkit-mask-image: url(../../../tools/sfdx/icon.svg?v=4); mask-image: url(../../../tools/sfdx/icon.svg?v=4); }
+[data-theme="attentive-dark"] .tile .icon[data-app="todo"] { -webkit-mask-image: url(../../../tools/todo/icon.svg?v=4); mask-image: url(../../../tools/todo/icon.svg?v=4); }

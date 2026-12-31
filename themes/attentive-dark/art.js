@@ -3,12 +3,14 @@
 // It reads nothing recorded. The one thing it looks for is whether a loading line is showing.
 (() => {
   const BREATH_MS = 7000, SURGE_MS = 2000, SHIMMER_MS = 1200;
-  const DOTS = 4000, FLOW = 1, SHIMMER = 1, GLARE = 10, SURGE = 0.2;
+  const DOTS = 4000, FLOW = 1, SHIMMER = 1, GLARE = 10, SURGE = 0.1;
   const LOADING = /^(Loading…|加载中…)/;
 
   const rules = {
     breath: (ms) => 0.775 - 0.225 * Math.cos((ms / BREATH_MS) * 2 * Math.PI),
     surge: (ms) => (ms <= 0 || ms >= SURGE_MS ? 0 : Math.min(1, ms / 150) * (1 - ms / SURGE_MS) ** 1.5),
+    // Brightness of the stretched copies behind each dot. All zero at rest, so a surge starts and ends seamlessly.
+    trail: (strength) => [0.32, 0.24, 0.16, 0.08].map((weight) => weight * strength),
     flowSpeed: (loading) => (loading ? FLOW * 8 : FLOW),
     shimmerDelay: (random) => 2500 + random * 5500,
     pickTile(count, last, random) {
@@ -63,7 +65,8 @@
     }
     function paint(now) {
       const t = calm ? 0 : now / 1000, age = now - saved;
-      const power = calm ? 0 : rules.surge(age) * SURGE;
+      const strength = calm ? 0 : rules.surge(age);
+      const power = strength * SURGE, trail = rules.trail(strength);
       const cx = W * 0.82, cy = H * 0.83, R = Math.max(W, H) * 0.85;
       const gain = GLARE * 24 * (calm ? 0.775 : rules.breath(now));
       light.fill(0);
@@ -75,17 +78,16 @@
         const fade = d.core ? 1 : Math.min(1, r * 8, (1 - r) * 3);
         const v = gain * d.a * fade * Math.max(0.1, 1 + SHIMMER * (0.55 * wave + 0.35 * glint - 0.25));
         const px = cx + (x * 0.94 - y * 0.34) * R, py = cy + (x * 0.34 + y * 0.94) * R;
-        if (!power) {
-          dot(px, py, v);
-          if (d.a > 0.93) { dot(px + 1, py, v); dot(px, py + 1, v); }
-          continue;
-        }
         const dx = px - cx, dy = py - cy, far = Math.hypot(dx, dy) || 1;
-        const shake = Math.sin((age / 1000) * 115 + d.phase * 5) * power * 9 * scale;
-        for (let k = 0; k < 5; k++) {
-          const m = 1 + power * 0.1 * k;
-          dot(cx + dx * m - (dy / far) * shake, cy + dy * m + (dx / far) * shake, v * (0.7 - k * 0.11));
-        }
+        const shake = Math.sin((age / 1000) * 115 + d.phase * 5) * power * 9 * scale || 0;
+        const sx = px - (dy / far) * shake, sy = py + (dx / far) * shake;
+        dot(sx, sy, v);
+        if (d.a > 0.93) { dot(sx + 1, sy, v); dot(sx, sy + 1, v); }
+        if (!strength) continue;
+        trail.forEach((weight, k) => {
+          const stretch = power * 0.1 * (k + 1);
+          dot(sx + dx * stretch, sy + dy * stretch, v * weight);
+        });
       }
       for (let p = 0; p < light.length; p++) {
         const v = light[p] < 255 ? light[p] : 255;

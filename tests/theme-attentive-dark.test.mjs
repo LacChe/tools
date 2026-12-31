@@ -41,6 +41,12 @@ test("AD13 a save stretches and shakes the dots, settled within 2 s", () => {
   assert.equal(rules.surge(2000), 0);
 });
 
+test("AD13 the stretch fades to nothing, so the spiral returns to rest without a jump", () => {
+  assert.ok(rules.trail(0).every((weight) => weight === 0));
+  assert.ok(rules.trail(rules.surge(1999)).every((weight) => weight < 0.001));
+  assert.ok(rules.trail(1).every((weight) => weight > 0));
+});
+
 test("AD16 loading only speeds up the flow", () => {
   assert.ok(rules.flowSpeed(true) >= rules.flowSpeed(false) * 4);
 });
@@ -52,6 +58,14 @@ test("AD16 the edges of every kind of box are lit from one point in the view, so
   }
   assert.match(css, /radial-gradient\(circle at 32% 30%/);
   assert.match(css, /background-attachment: scroll, fixed, scroll/);
+});
+
+test("AD17 every hub icon is silver, lit from the same point as the box edges", () => {
+  const css = readFileSync("themes/attentive-dark/apps/hub.css", "utf8");
+  for (const { id, icon } of JSON.parse(readFileSync("tools.json", "utf8"))) {
+    assert.ok(css.includes(`mask-image: url(../../../${icon})`), id);
+  }
+  assert.match(css, /radial-gradient\(circle at 32% 30%, var\(--rim\)[^;]*fixed/);
 });
 
 test("AD16 one hub icon shimmers at a time, at random intervals, never twice running", () => {
