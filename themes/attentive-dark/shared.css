@@ -72,8 +72,8 @@
 [data-theme="attentive-dark"] body { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg); }
 [data-theme="attentive-dark"] button, [data-theme="attentive-dark"] .primary { text-shadow: none; }
 
-/* boxes: a cold rim on the left and bottom, brightest mid-view. The scroll position drives it; a browser without
-   view timelines, or reduce motion, keeps it steady. */
+/* boxes: a crisp hairline, brighter where it is near a point fixed in the view: opposite the spiral's core, pulled toward
+   the middle. Scrolling carries each box past it. The other layers keep the fill and the plain edge. */
 [data-theme="attentive-dark"] .card,
 [data-theme="attentive-dark"] .panel,
 [data-theme="attentive-dark"] .row,
@@ -82,15 +82,18 @@
 [data-theme="attentive-dark"] .entry-row,
 [data-theme="attentive-dark"] .tool-card,
 [data-theme="attentive-dark"] .tile {
-  --edge: color-mix(in srgb, var(--rim) 60%, transparent);
-  box-shadow: inset 2px -2px 0 -1px var(--edge), inset 10px -10px 16px -12px var(--edge);
-  animation: void-edge linear both;
-  animation-timeline: view();
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  background-image:
+    linear-gradient(var(--box, var(--surface)), var(--box, var(--surface))),
+    radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--rim) 85%, transparent), transparent 46vmax),
+    linear-gradient(var(--panel-border), var(--panel-border));
+  background-origin: border-box;
+  background-clip: padding-box, border-box, border-box;
+  background-attachment: scroll, fixed, scroll;
 }
-@keyframes void-edge {
-  0%, 100% { box-shadow: inset 2px -2px 0 -1px color-mix(in srgb, var(--rim) 8%, transparent), inset 10px -10px 16px -12px transparent; }
-  50% { box-shadow: inset 3px -3px 0 -1px var(--rim), inset 16px -16px 22px -12px var(--rim); }
-}
+[data-theme="attentive-dark"][data-app="nutrition"] .panel { --box: var(--sheet-bg); }
 
 /* header: a glint crosses the hairline once per breath. */
 [data-theme="attentive-dark"] .bar {
@@ -124,7 +127,7 @@
   position: absolute;
   inset: -6px;
   border-radius: 50%;
-  box-shadow: inset 2px -2px 1px -1px color-mix(in srgb, var(--rim) 80%, transparent);
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--rim) 55%, transparent);
   pointer-events: none;
 }
 [data-theme="attentive-dark"] [data-art="tile"] {

@@ -45,12 +45,13 @@ test("AD16 loading only speeds up the flow", () => {
   assert.ok(rules.flowSpeed(true) >= rules.flowSpeed(false) * 4);
 });
 
-test("AD16 the edges of every kind of box follow its place in view while scrolling", () => {
+test("AD16 the edges of every kind of box are lit from one point in the view, so it changes while scrolling", () => {
   const css = files["shared.css"];
   for (const box of [".card", ".panel", ".row", ".ex-row", ".hist-row", ".entry-row", ".tool-card", ".tile"]) {
     assert.ok(css.includes(`[data-theme="attentive-dark"] ${box}`), box);
   }
-  assert.match(css, /animation-timeline: view\(\)/);
+  assert.match(css, /radial-gradient\(circle at 32% 30%/);
+  assert.match(css, /background-attachment: scroll, fixed, scroll/);
 });
 
 test("AD16 one hub icon shimmers at a time, at random intervals, never twice running", () => {
