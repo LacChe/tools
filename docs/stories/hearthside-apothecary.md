@@ -24,6 +24,10 @@ Attentive, fussy, kind, a little proud of its shelves. It chatters, but never sc
 | Twine | Loves tying bows | Section headings |
 | Wick, a candle | Shy, gentle | Title bar |
 
+The shop itself is the heart; no one resident carries it.
+
+Cinder is drawn in profile, chin down, with a real snout, one horn nub and a soft ridge along her back.
+
 ## Rules that never bend
 
 1. One situation, one small action.
