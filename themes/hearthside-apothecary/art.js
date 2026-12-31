@@ -17,6 +17,8 @@
       return Object.values(words ?? {}).some((strings) => Object.entries(strings)
         .some(([key, line]) => !["loading", "end", "prHint"].includes(key) && line === text.trim()) || strings.prHint === text.trim());
     },
+    // Only one resident moves at a time: of those on screen, the first in this order.
+    mover: (onScreen) => ["jar", "copper", "cinder", "bristle", "wick"].find((who) => onScreen.includes(who)) ?? null,
     // t ms into the save: how far the cork has gone in, then how far the wax seal is pressed.
     doneFrame: (t) => ({ cork: clamp(t / 600), seal: clamp((t - 800) / 400) }),
   };
@@ -403,8 +405,7 @@
 
   // Wick in her cup: 40 x 46.
   function wick(b) {
-    const { blot, wash, ink, oval } = b;
-    blot(18, 11, 20, "#ffc24d", 0.65);
+    const { wash, ink, oval } = b;
     const dish = oval(18, 41, 17, 4.2);
     wash(dish, "#b0713c", "#5e3414", "#f0c088", [0, 36, 36, 10]);
     ink(dish, 1);
@@ -416,18 +417,22 @@
     b.g.fill(drip);
     ink(drip, 0.6);
     ink(wax, 1.1);
-    const flame = P("M18 2C28 11 24 19 18 19C11 19 9 11 18 2Z");
-    wash(flame, "#f7a93a", "#e2601e", "#ffe9a0", [9, 2, 18, 17]);
-    blot(18, 14, 5, "#fffbe0", 1);
-    ink(flame, 0.8);
     ink(P("M12 31q2-2.5 4 0M21 31q2-2.5 4 0M16 34q2 2 4 0"), 1);
     b.blush(12, 34, 3.5);
     b.blush(25, 34, 3.5);
   }
 
+  function flame(b) {
+    const fire = P("M18 2C28 11 24 19 18 19C11 19 9 11 18 2Z");
+    b.wash(fire, "#f7a93a", "#e2601e", "#ffe9a0", [9, 2, 18, 17]);
+    b.blot(18, 14, 5, "#fffbe0", 1);
+    b.ink(fire, 0.8);
+  }
+  const glow = (b) => b.blot(20, 20, 20, "#ffc24d", 0.65);
+
   // Bristle, napping against a bare shelf: 150 x 120.
-  function bristle(b) {
-    const { g, blot, wash, ink, hatch, twine, r } = b;
+  function shelf(b) {
+    const { wash, ink, hatch } = b;
     b.shadow(70, 112, 66, 7, 0.4);
     const floor = P("M8 108h134q3 3 0 6h-134q-3-3 0-6z"), shelf = P("M74 34h62q3 4 0 8h-62q-3-4 0-8z");
     for (const [p, box] of [[floor, [6, 108, 138, 6]], [shelf, [72, 34, 68, 8]]]) {
@@ -436,6 +441,9 @@
       ink(p, 1);
     }
     ink(P("M84 42q0 12 12 12M126 42q0 12-12 12"), 1.6);
+  }
+  function broom(b) {
+    const { g, wash, ink, twine, r } = b;
     g.save();
     g.translate(56, 108);
     g.rotate(0.3);
@@ -471,7 +479,6 @@
     b.blush(44, 86, 5);
     b.blush(71, 86, 5);
     g.restore();
-    ink(P("M96 76h8l-8 9h8M110 61h6l-6 7h6"), 1.3);
   }
 
   // Old Copper, the kettle: 76 x 62. The steam is painted apart so it can rise.
@@ -508,6 +515,45 @@
     b.g.stroke(P("M7 17q-7-5 0-9q6-3 3-6q-3-1-3 1"));
   };
 
+  // ---- who is moving ----
+  const stage = new Set(); // { who, el, moves: paused animations }
+  const onScreen = (el) => {
+    if (!el.isConnected || (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) return false;
+    const box = el.getBoundingClientRect();
+    return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+  };
+  function direct() {
+    const acts = [...stage];
+    const seen = acts.filter((act) => onScreen(act.el));
+    const turn = rules.mover(seen.map((act) => act.who));
+    const lead = seen.find((act) => act.who === turn);
+    for (const act of acts) for (const move of act.moves) if (act === lead) move.play(); else move.pause();
+  }
+  const watch = new IntersectionObserver(direct);
+  for (const event of ["transitionend", "scrollend"]) document.addEventListener(event, direct, true);
+
+  // Joins the stage: el is who is seen, parts are [element, keyframes, options] that repeat while it is their turn.
+  function act(who, el, parts) {
+    const moves = parts.map(([part, frames, options]) => {
+      const move = part.animate(frames, { iterations: Infinity, easing: "ease-in-out", ...options });
+      move.pause();
+      return move;
+    });
+    const me = { who, el, moves };
+    stage.add(me);
+    watch.observe(el);
+    direct();
+    return () => {
+      stage.delete(me);
+      watch.unobserve(el);
+      moves.forEach((move) => move.cancel());
+      direct();
+    };
+  }
+  // A sleeper's "z", drifting up and fading.
+  const snore = (size) => (b) => b.ink(P(`M2 2h${size}l-${size} ${size}h${size}`), 1.3);
+  const drift = (z, delay) => [z, [{ translate: "0 4px", opacity: 0 }, { opacity: 1, offset: 0.35 }, { translate: "6px -10px", opacity: 0 }], { duration: 3600, delay, fill: "backwards" }];
+
   const place = (el, css) => { el.style.cssText += `;position:absolute;${css}`; return el; };
 
   function backdrop(layer, { still }) {
@@ -527,7 +573,7 @@
   }
 
   // Herb bundles hanging from the beam, and Wick standing just after the title.
-  function header(layer) {
+  function header(layer, { still }) {
     const bar = layer.parentElement;
     const herb = (b, x, kind) => {
       const cols = { lavender: ["#8e6fae", "#b79bd0"], sage: ["#8ea57c", "#b4c49c"], chamomile: ["#fdf6e4", "#e8b23c"], rose: ["#a8404e", "#cf7078"] }[kind];
@@ -559,12 +605,16 @@
       const canvas = picture(70, 52, (b) => kinds.forEach((k, i) => herb(b, 18 + i * 33, k)), seed);
       return place(canvas, `top:58px;${side}:2px`);
     };
-    layer.append(bunch(["lavender", "chamomile"], "left", 13), bunch(["sage", "rose"], "right", 17));
-    const flame = place(picture(40, 46, wick, 19), "top:8px;left:0;visibility:hidden");
-    layer.append(flame);
+    const bunches = [bunch(["lavender", "chamomile"], "left", 13), bunch(["sage", "rose"], "right", 17)];
+    layer.append(...bunches);
+    const candle = place(document.createElement("span"), "top:8px;left:0;width:40px;height:46px;visibility:hidden");
+    const halo = place(picture(40, 40, glow, 3), "top:-9px;left:-2px");
+    const fire = place(picture(40, 46, flame, 7), "top:0;left:0;transform-origin:18px 19px");
+    candle.append(halo, place(picture(40, 46, wick, 19), "top:0;left:0"), fire);
+    layer.append(candle);
     const settle = () => {
       const title = [...bar.querySelectorAll("h1")].find((h) => h.getClientRects().length);
-      if (!title) { flame.style.visibility = "hidden"; return; }
+      if (!title) { candle.style.visibility = "hidden"; return; }
       const words = document.createRange();
       words.selectNodeContents(title);
       const from = bar.getBoundingClientRect(), text = words.getBoundingClientRect();
@@ -573,14 +623,24 @@
         .filter((box) => box.width && box.left >= text.right).map((box) => box.left);
       const left = text.right - from.left + 4;
       const room = Math.min(from.right, ...taken) - from.left - left;
-      flame.style.left = `${left}px`;
-      flame.style.visibility = text.width && room >= 40 ? "visible" : "hidden";
+      candle.style.left = `${left}px`;
+      candle.style.visibility = text.width && room >= 40 ? "visible" : "hidden";
     };
     const watcher = new ResizeObserver(settle);
     watcher.observe(bar);
     for (const title of bar.querySelectorAll("h1")) watcher.observe(title);
     settle();
-    return () => watcher.disconnect();
+    let leave = () => {};
+    if (!still) {
+      // The herbs swing once as the room is entered, then hang still.
+      bunches.forEach((bunch, i) => bunch.animate([{ rotate: "0deg" }, { rotate: `${i ? -4 : 4}deg` }, { rotate: `${i ? 2.5 : -2.5}deg` }, { rotate: `${i ? -1 : 1}deg` }, { rotate: "0deg" }],
+        { duration: 2200, easing: "ease-in-out" }));
+      leave = act("wick", candle, [
+        [fire, [{ transform: "none" }, { transform: "skewX(5deg) scaleY(1.09)" }, { transform: "skewX(-2deg) scaleY(.95)" }, { transform: "skewX(-5deg) scaleY(1.05)" }, { transform: "none" }], { duration: 2600 }],
+        [halo, [{ opacity: 0.7 }, { opacity: 1 }, { opacity: 0.7 }], { duration: 3800 }],
+      ]);
+    }
+    return () => { watcher.disconnect(); leave(); };
   }
 
   function wait(layer, { still }) {
@@ -591,30 +651,43 @@
     box.className = `ap-${who}`;
     if (who === "cinder") {
       box.style.cssText = "position:absolute;top:0;left:50%;margin-left:-103px";
-      box.append(picture(206, 143, (b) => { b.g.scale(1.75, 1.75); cinder(b); }, 11));
+      const sleeper = picture(206, 143, (b) => { b.g.scale(1.75, 1.75); cinder(b); }, 11);
+      sleeper.style.transformOrigin = "50% 92%";
+      box.append(sleeper);
       layer.append(box);
-      return undefined;
+      if (still) return undefined;
+      const zs = [[46, 58, 7], [58, 40, 10]].map(([x, y, size]) => place(picture(size + 4, size + 4, snore(size), 5), `left:${x}px;top:${y}px;opacity:0`));
+      box.append(...zs);
+      // Slow breathing.
+      return act("cinder", box, [[sleeper, [{ scale: "1 1" }, { scale: "1.012 1.04" }, { scale: "1 1" }], { duration: 4200 }],
+        drift(zs[0], 0), drift(zs[1], 1500)]);
     }
     box.style.cssText = "position:absolute;top:0;left:50%;margin-left:-38px;width:76px;height:84px";
     box.append(place(picture(76, 62, copper, 29), "top:22px;left:0"));
-    const moving = [];
+    const puffs = [];
     for (let i = 0; i < rules.STEAM_CURLS; i++) {
       const steam = place(picture(14, 19, curl, 3), `top:${18 - i * 8}px;left:${66 - i * 7}px;opacity:${1 - i * 0.25}`);
       box.append(steam);
-      if (!still) {
-        moving.push(steam.animate([{ transform: "translateY(4px)", opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: "translateY(-6px)", opacity: 0 }],
-          { duration: 2400, delay: i * 500, iterations: Infinity, fill: "backwards" }));
-      }
+      puffs.push([steam, [{ transform: "translateY(4px)", opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: "translateY(-6px)", opacity: 0 }],
+        { duration: 2400, delay: i * 500, fill: "backwards" }]);
     }
     layer.append(box);
-    return () => moving.forEach((a) => a.cancel());
+    return still ? undefined : act("copper", box, puffs);
   }
 
-  function empty(layer) {
+  function empty(layer, { still }) {
     // Bristle keeps only an empty list company, not a caption or a hint: those the theme has no words for.
     const host = layer.parentElement;
     if (!rules.isEmptyList(host.textContent, window.hubWords?.[root.lang.startsWith("zh") ? "zh" : "en"])) return;
-    layer.append(place(picture(150, 120, bristle, 37), "top:8px;left:50%;margin-left:-75px"));
+    const box = place(document.createElement("span"), "top:8px;left:50%;margin-left:-75px;width:150px;height:120px");
+    const leaning = place(picture(150, 120, broom, 37), "top:0;left:0;transform-origin:56px 108px");
+    const zs = [[94, 72, 8], [108, 57, 6]].map(([x, y, size]) => place(picture(size + 4, size + 4, snore(size), 5), `left:${x}px;top:${y}px`));
+    box.append(place(picture(150, 120, shelf, 39), "top:0;left:0"), leaning, ...zs);
+    layer.append(box);
+    if (still) return undefined;
+    // Nodding off: tips a little, slowly, and catches herself.
+    return act("bristle", box, [[leaning, [{ rotate: "0deg" }, { rotate: "0deg", offset: 0.25 }, { rotate: "4deg", offset: 0.72 }, { rotate: "-1deg", offset: 0.8 }, { rotate: "0deg" }], { duration: 5600 }],
+      drift(zs[0], 0), drift(zs[1], 1400)]);
   }
 
   // A cork pops into one jar, then it is sealed with wax.
@@ -655,10 +728,15 @@
       cork.style.transform = `translateY(${-34 * (1 - c * c)}px)`;
       seal.style.opacity = s;
       seal.style.transform = `scale(${1.8 - 0.8 * s})`;
+      // The jar gives a little when the cork lands.
+      const give = Math.max(0, 1 - Math.abs(t - 680) / 140) * 0.06;
+      jar.style.transformOrigin = "50% 100%";
+      jar.style.scale = `${1 + give} ${1 - give}`;
     };
     if (still) { show(DONE_MS); return undefined; }
     const began = performance.now();
     let frame = 0;
+    const leave = act("jar", holder, []); // the others hold still meanwhile
     const run = (now) => {
       const t = now - began;
       show(t);
@@ -666,7 +744,7 @@
       if (t < DONE_MS) frame = requestAnimationFrame(run);
     };
     run(began);
-    return () => cancelAnimationFrame(frame);
+    return () => { cancelAnimationFrame(frame); leave(); };
   }
 
   window.hubArt = { backdrop, header, wait, empty, done };

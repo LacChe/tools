@@ -52,6 +52,14 @@ test("HA6 Bristle naps only beside an empty list, not a caption", () => {
   assert.equal(rules.isEmptyList("", words), false);
 });
 
+test("HA7 only one resident moves: the jar, then Copper, Cinder, Bristle, Wick", () => {
+  assert.equal(rules.mover(["wick", "bristle"]), "bristle");
+  assert.equal(rules.mover(["cinder", "copper", "wick"]), "copper");
+  assert.equal(rules.mover(["copper", "jar"]), "jar");
+  assert.equal(rules.mover(["wick"]), "wick");
+  assert.equal(rules.mover([]), null);
+});
+
 test("HA5 the art reads no data", () => {
   assert.ok(!/\.value\b|innerText|innerHTML/.test(files["art.js"]));
   assert.ok(!files["art.js"].includes("supabase"));
