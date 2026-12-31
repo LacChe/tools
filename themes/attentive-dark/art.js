@@ -3,11 +3,14 @@
 (() => {
   const OUT_MS = 400, DARK_MS = 600, BACK_MS = 400;
   const SLIDE_END = 600, HOLD_END = 1300, NOTICE_MS = 2000;
-  const SLIDE_PX = 5;
+  const SLIDE_PX = 16; // far enough for the tail to be seen
+  const TAIL_MS = 500, TAIL_PARTS = 10; // the tail is where a star has been in the last half second
   const NEAR = 0.65; // how far from the lower-left corner, in screen units, a star still moves in the notice
 
   const rules = {
     BLINK_MS: OUT_MS + DARK_MS + BACK_MS,
+    NOTICE_MS,
+    TAIL_MS,
     LINGER_MS: 60000,
     LINGER_STAR: { x: 0.11, y: 0.78, r: 1.1, a: 0.6 },
     blinkDelay: (random) => 40000 + random * 50000,
@@ -23,6 +26,13 @@
       if (t < SLIDE_END) return Math.sin((t / SLIDE_END) * (Math.PI / 2));
       if (t <= HOLD_END) return 1;
       return (1 + Math.cos(((t - HOLD_END) / (NOTICE_MS - HOLD_END)) * Math.PI)) / 2;
+    },
+    // The tail of a leaning star, t ms into the notice: parts from the star backwards, each fainter. Every part runs
+    // between two earlier leans; parts where the star did not move are left out.
+    tail(t) {
+      const lean = (part) => rules.noticeShift(t - (part * TAIL_MS) / TAIL_PARTS);
+      return Array.from({ length: TAIL_PARTS }, (_, i) => ({ from: lean(i), to: lean(i + 1), alpha: 1 - (i + 1) / (TAIL_PARTS + 1) }))
+        .filter((part) => Math.abs(part.from - part.to) > 0.001);
     },
     // A star and its nearest neighbour.
     pair(stars, random) {
@@ -69,13 +79,29 @@
       pen.clearRect(0, 0, width, height);
       pen.fillStyle = colour;
       const shift = still || notice === null ? 0 : rules.noticeShift(now - notice) * SLIDE_PX;
+      const tail = still || notice === null ? [] : rules.tail(now - notice);
+      pen.strokeStyle = colour;
+      pen.lineCap = "round";
       const lit = blink ? rules.blinkLight(now - blink.at) : 1;
       const sky = now - opened >= rules.LINGER_MS && !isLogin() ? [...stars, rules.LINGER_STAR] : stars;
       sky.forEach((star, i) => {
-        const near = Math.hypot(star.x, 1 - star.y) < NEAR ? shift : 0;
-        pen.globalAlpha = star.a * (blink?.pair.includes(i) ? lit : 1);
+        const near = Math.hypot(star.x, 1 - star.y) < NEAR;
+        const x = (px) => star.x * width - px * 0.8, y = (px) => star.y * height + px * 0.6;
+        const alpha = star.a * (blink?.pair.includes(i) ? lit : 1);
+        if (near) {
+          for (const part of tail) {
+            pen.globalAlpha = alpha * part.alpha;
+            pen.lineWidth = star.r * 2 * part.alpha; // thinner as it fades
+            pen.beginPath();
+            pen.moveTo(x(part.from * SLIDE_PX), y(part.from * SLIDE_PX));
+            pen.lineTo(x(part.to * SLIDE_PX), y(part.to * SLIDE_PX));
+            pen.stroke();
+          }
+        }
+        const at = near ? shift : 0;
+        pen.globalAlpha = alpha;
         pen.beginPath();
-        pen.arc(star.x * width - near * 0.8, star.y * height + near * 0.6, star.r, 0, Math.PI * 2);
+        pen.arc(x(at), y(at), star.r, 0, Math.PI * 2);
         pen.fill();
       });
     }
@@ -85,7 +111,7 @@
       frame = 0;
       if (blink && now - blink.at >= rules.BLINK_MS) blink = null;
       paint(now);
-      if (blink || (notice !== null && now - notice < NOTICE_MS)) frame = requestAnimationFrame(run);
+      if (blink || (notice !== null && now - notice < NOTICE_MS + TAIL_MS)) frame = requestAnimationFrame(run);
     }
     const start = () => { if (!frame) frame = requestAnimationFrame(run); };
 
@@ -115,27 +141,13 @@
     };
   }
 
-  // Part of a circle far larger than what holds it, so it runs out of the frame.
-  function arc(layer, path) {
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("preserveAspectRatio", "none");
-    const line = document.createElementNS(NS, "path");
-    line.setAttribute("d", path);
-    svg.append(line);
-    layer.append(svg);
-  }
-
   window.hubArt = {
     backdrop,
-    // The notice. The stars lean in the backdrop; here a faint cold arc rises from the lower left.
+    // The notice after a save. It draws nothing of its own: the stars lean in the backdrop.
     done(layer, { still }) {
-      arc(layer, "M -2 83 C 14 85, 26 92, 31 102");
-      if (!still) {
-        notice = performance.now();
-        wake();
-      }
+      if (still) return;
+      notice = performance.now();
+      wake();
     },
   };
 })();
