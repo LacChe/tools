@@ -83,6 +83,24 @@ Behavior belongs to what is on screen, never to one app. A new app needs only it
 
 With reduce motion, each is a still picture.
 
+## Motion
+
+Only one resident moves at a time. Of those on screen, the first here has the turn and the others hold still: the jar
+being sealed, Old Copper, Cinder, Bristle, Wick.
+
+| Who or what | Movement |
+| --- | --- |
+| Wick | The flame flickers and her glow swells and sinks |
+| Old Copper | Three curls of steam rise |
+| Cinder | Slow breathing, small z's |
+| Bristle | Nods off, tips a little and catches herself, small z's |
+| The jar | The cork drops, the jar gives, the seal is pressed |
+| Herbs | One swing when a page opens, then still |
+| Bow | Tied once when a panel opens |
+| Buttons and hub icons | Give a little when pressed |
+
+The page, lists, numbers, charts and headings never move.
+
 ## Words
 
 The cottage speaks. Short and homely. Lines that tell you what to do keep that information. SFDX is not reworded.

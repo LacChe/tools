@@ -102,6 +102,12 @@
 [data-theme="hearthside-apothecary"] .tile .icon { display: flex; flex-direction: column; align-items: center; }
 [data-theme="hearthside-apothecary"] .tile .icon::after { content: ""; width: 58px; height: 8px; border: 1px solid #5a3a1c; border-radius: 4px; background: #c08c56 var(--ap-wood) center / 180px 32px; box-shadow: 0 3px 4px var(--lift); }
 
+/* Motion. A press gives, and Twine ties the bow when a panel opens. */
+[data-theme="hearthside-apothecary"] .btn, [data-theme="hearthside-apothecary"] button, [data-theme="hearthside-apothecary"] .tile { transition: translate var(--motion-fast) var(--ease); }
+[data-theme="hearthside-apothecary"] .btn:active, [data-theme="hearthside-apothecary"] button:enabled:active, [data-theme="hearthside-apothecary"] .tile:active { translate: 0 2px; }
+[data-theme="hearthside-apothecary"] .overlay.open .panel::before { animation: ap-tie 0.55s var(--ease) 0.1s backwards; }
+@keyframes ap-tie { from { scale: 0.2; rotate: -90deg; opacity: 0; } 60% { scale: 1.25; rotate: 10deg; opacity: 1; } to { scale: 1; rotate: 0deg; } }
+
 /* Paper for fields and plain buttons, a pressed look for the main ones. */
 [data-theme="hearthside-apothecary"] input:not([type="checkbox"]):not([type="radio"]), [data-theme="hearthside-apothecary"] select, [data-theme="hearthside-apothecary"] textarea { background-color: var(--surface); background-image: var(--ap-paper); box-shadow: inset 0 2px 4px color-mix(in srgb, #5a3a1c 14%, transparent); }
 [data-theme="hearthside-apothecary"] form.stack button[type="submit"], [data-theme="hearthside-apothecary"] button.primary, [data-theme="hearthside-apothecary"] .add-btn { box-shadow: inset 0 1px 0 color-mix(in srgb, #ffe8bc 45%, transparent), 0 3px 0 #5c2c10; }
