@@ -67,7 +67,7 @@
 }
 
 /* Slots and gestures. Story: docs/stories/attentive-dark.md. */
-[data-theme="attentive-dark"] { --rim: #ffffff; }
+[data-theme="attentive-dark"] { --rim: #b7c0ca; }
 /* A black halo keeps text readable where the dust passes behind it. */
 [data-theme="attentive-dark"] body { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg); }
 [data-theme="attentive-dark"] button, [data-theme="attentive-dark"] .primary { text-shadow: none; }
@@ -87,7 +87,7 @@
   border-left-color: transparent;
   background-image:
     linear-gradient(var(--box, var(--surface)), var(--box, var(--surface))),
-    radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--rim) 85%, transparent), transparent 46vmax),
+    radial-gradient(circle at 32% 30%, var(--rim), transparent 28vmax),
     linear-gradient(var(--panel-border), var(--panel-border));
   background-origin: border-box;
   background-clip: padding-box, border-box, border-box;
