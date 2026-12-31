@@ -1,6 +1,6 @@
 # The Attentive Dark · 凝渊
 
-Theme id: `attentive-dark` · Status: story approved, theme not built yet
+Theme id: `attentive-dark` · Status: built
 
 ## The story
 
@@ -75,7 +75,7 @@ No flash, no sound, no shake. The screen stays readable and usable throughout.
 | `header` | A hairline brighter at its left end | CSS |
 | `panel` | Cold rim on the left and bottom edges only | CSS (cards are many) |
 | `divider` | A rule with a short gap, as if something passes in front | CSS |
-| `empty` | One enormous, very faint curve that runs out of the frame | SVG |
+| `empty` | Nothing but the space around the line | CSS |
 | `wait` | A short line whose bright end slowly turns toward the lower left | CSS |
 | `tile` | A thin crescent of cold light around the lower left of the icon | CSS or SVG |
 | `done` | The notice | Canvas or SVG |

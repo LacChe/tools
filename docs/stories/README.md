@@ -5,7 +5,7 @@ changing how that theme looks, or before dressing a new app in it.
 
 | Theme | Story | Status |
 | --- | --- | --- |
-| The Attentive Dark · 凝渊 | [attentive-dark.md](attentive-dark.md) | Story approved, theme not built |
+| The Attentive Dark · 凝渊 | [attentive-dark.md](attentive-dark.md) | Built |
 
 `default` has no story: it is the look the apps started with.
 

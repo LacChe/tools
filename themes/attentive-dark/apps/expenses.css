@@ -1,0 +1,22 @@
+/* Theme attentive-dark, expenses. */
+[data-theme="attentive-dark"][data-app="expenses"] {
+  /* One color per category slug (--cat-<slug>), read through catColor(); a slug without one uses --muted. */
+  --cat-food: #d9874a;
+  --cat-drink: #5f93a8;
+  --cat-transport: #a4b051;
+  --cat-supplies: #d6d9b7;
+  --cat-clothes: #a45e80;
+  --cat-gift: #f2d25f;
+  --cat-maintenance: #8f6e55;
+  --cat-entertainment: #329775;
+  --cat-health: #d4525a;
+  --cat-housing: #8ecf98;
+  --cat-utilities: #e390a8;
+  --cat-education: #f5b48f;
+  --cat-travel: #98d0db;
+  --cat-other: #a3848e;
+  --expenses-stripe-width: 4px;
+  --expenses-donut-width: 16;
+  --expenses-dim-opacity: 0.35;
+  --expenses-neg-opacity: 0.45;
+}

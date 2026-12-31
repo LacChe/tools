@@ -1,0 +1,16 @@
+/* Theme attentive-dark, cycle. */
+[data-theme="attentive-dark"][data-app="cycle"] {
+  /* Cycle day colours, read through tools/cycle/colors.js. */
+  --cycle-bleed: #e65f70;
+  --cycle-near: #e89255;
+  --cycle-between-1: #edbc62;
+  --cycle-between-2: #b0bd5f;
+  --cycle-mid: #63ad82;
+  --cycle-pain: #b4539f;      /* pain on bleeding days */
+  --cycle-pain-off: #a0674e;  /* pain on other days: stays blue */
+  --cycle-focus-width: 3;
+  --cycle-future-width: 2;
+  --cycle-future-opacity: 0.5;
+  --cycle-expected-width: 2.5;
+  --cycle-disabled-opacity: 0.3;
+}
