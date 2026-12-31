@@ -25,3 +25,22 @@
 [data-theme="attentive-dark"] .tile .icon[data-app="nutrition"]::after { -webkit-mask-image: url(../../../tools/nutrition/icon.svg?v=4); mask-image: url(../../../tools/nutrition/icon.svg?v=4); }
 [data-theme="attentive-dark"] .tile .icon[data-app="sfdx"]::after { -webkit-mask-image: url(../../../tools/sfdx/icon.svg?v=4); mask-image: url(../../../tools/sfdx/icon.svg?v=4); }
 [data-theme="attentive-dark"] .tile .icon[data-app="todo"]::after { -webkit-mask-image: url(../../../tools/todo/icon.svg?v=4); mask-image: url(../../../tools/todo/icon.svg?v=4); }
+
+[data-theme="attentive-dark"] #grid { position: relative; }
+[data-theme="attentive-dark"] #grid.entry-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(102deg, transparent 46%, color-mix(in srgb, var(--rim) 12%, transparent) 48%, color-mix(in srgb, var(--rim) 24%, transparent) 50%, color-mix(in srgb, var(--rim) 12%, transparent) 52%, transparent 54%) 100% 0 / 200% 100% no-repeat;
+  animation: hub-entry-pulse 1.25s ease-out 1 both;
+}
+@keyframes hub-entry-pulse {
+  from { opacity: 1; background-position: 100% 0; }
+  to { opacity: 0; background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="attentive-dark"] #grid.entry-pulse::after { animation: none; }
+}
