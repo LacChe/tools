@@ -33,10 +33,11 @@ Cinder is drawn in profile, chin down, with a real snout, one horn nub and a sof
 
 ## How it is drawn
 
-Painted, never flat: limewashed plaster, grained wood, handmade paper, watercolour with fine ink lines, all made in
-code. Only Cinder, Wick, Bristle and Old Copper have faces; jars, toadstools and herbs do not. Small touches: herbs
-drying under the beam, headings as specimen labels, faded herbal drawings in the margins, a rough stone hearth along
-the bottom, and a wax seal after the cork.
+Painted, never flat: smooth ivory paper, polished walnut with a brass edge, watercolour with fine plum ink lines, all made
+in code. The feeling is a sophisticated, cute and cozy fantasy, clean and glowing, never dusty or rustic-poor. Only Cinder,
+Wick, Bristle and Old Copper have faces; jars, toadstools and herbs do not. Small touches: herbs drying under the beam,
+headings as specimen labels, faded herbal drawings in the margins, a low stone hearth in pale tints along the bottom, and a
+wax seal after the cork. Hub icons are painted from the shapes in each icon.svg.
 
 ## Rules that never bend
 
@@ -50,13 +51,13 @@ the bottom, and a wax seal after the cork.
 
 | Thing | Feel | Starting value |
 | --- | --- | --- |
-| Page | Cream parchment | `#f6ecd6` |
-| Cards | Lighter paper | `#fff8e8` |
-| Ink | Warm brown | `#3b2a1e` |
-| Quiet ink | Faded brown | `#6b5440` |
+| Page | Smooth ivory | `#f9f1e8` |
+| Cards | Lighter paper | `#fffaf3` |
+| Ink | Deep plum | `#3b2440` |
+| Quiet ink | Soft plum | `#5f4862` |
 | Control edges | Honey wood | `#8a6a47` |
-| Main accent | Copper | `#9a4f24` |
-| Second accent | Sage | `#4f6b45` |
+| Main accent | Copper | `#8f481f` |
+| Second accent | Teal | `#2f6b66` |
 | Third | Berry | `#8e3b5e` |
 
 Soft rounded corners, slightly hand-made edges, small warm shadows. A storybook serif (Fraunces) for titles and headings, plain

@@ -3,3 +3,6 @@
 [data-theme="hearthside-apothecary"][data-app="login"] {
 }
 [data-theme="hearthside-apothecary"][data-app="login"] h1 { font-family: var(--font-title); }
+
+/* No title bar here, so the title sits on its own plank. */
+[data-theme="hearthside-apothecary"][data-app="login"] h1 { width: fit-content; padding: 8px 18px; border: 2px solid #b8924a; border-radius: 17px 14px 18px 13px; background: #b57c58 var(--ap-wood) center / var(--ap-wood-size); color: #221022; text-shadow: 0 1px 0 color-mix(in srgb, #ffe8bc 75%, transparent); box-shadow: 0 5px 9px var(--lift); }

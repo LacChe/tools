@@ -1,15 +1,15 @@
 /* Theme hearthside-apothecary, nutrition. */
 [data-theme="hearthside-apothecary"][data-app="nutrition"] {
   /* Macro colors, read as var(--macro-<name>). The sheet tokens make bottom sheets lighter than the page. */
-  --accent: #5a432e; /* brown ink, so only the macros are strong colors */
+  --accent: #6e3b66; /* brown ink, so only the macros are strong colors */
   --macro-protein: #23658f;
   --macro-fat: #b0501a;
   --macro-carbs: #4c7428;
   --macro-kcal: #80488f;
   /* Bottom sheets: lighter than the page, with darker fields, so fields stand out. */
-  --sheet-bg: #f8ebcf;
+  --sheet-bg: #fbf4ec;
   --sheet-scrim: rgb(59 42 30 / 0.65);
-  --field-bg: #fdf6e6;
+  --field-bg: #fffcf8;
   --field-border: #8a6a47;
   --nutrition-line-width: 1.5;
   --nutrition-kcal-line-width: 3;
@@ -22,3 +22,6 @@
 
 [data-theme="hearthside-apothecary"][data-app="nutrition"] .sheet-overlay .sheet { background-color: var(--sheet-bg); border-radius: 24px 22px 0 0; }
 [data-theme="hearthside-apothecary"][data-app="nutrition"] .entry-row { padding-left: 12px; padding-right: 12px; margin-bottom: 5px; }
+
+/* Charts are drawn on a porcelain card. */
+[data-theme="hearthside-apothecary"][data-app="nutrition"] .chart-svg { background: #fffaf3; border-radius: 4px; box-shadow: 0 0 0 6px #fffaf3, 0 0 0 7px #b8924a, 0 5px 10px 7px var(--lift); width: calc(100% - 14px); margin: 7px; }
