@@ -1,6 +1,6 @@
 /* Theme hearthside-apothecary, todo. */
 [data-theme="hearthside-apothecary"][data-app="todo"] {
-  /* Two lists, two hues: short-term teal, long-term amber. Keep hex: the widget copies these. */
+  /* Two lists, two hues: short-term sage, long-term copper. */
   --bg: #f4e4c4;
   --surface: #fcf3df; /* the list card */
   --border: #8a6a47;

@@ -1,6 +1,6 @@
 /* Theme attentive-dark, todo. */
 [data-theme="attentive-dark"][data-app="todo"] {
-  /* Two lists, two hues: short-term teal, long-term amber. Keep hex: the widget copies these. */
+  /* Two lists, two hues: short-term teal, long-term amber. */
   --bg: #000000;
   --surface: #08080a; /* the list card */
   --border: #6b6b6b;

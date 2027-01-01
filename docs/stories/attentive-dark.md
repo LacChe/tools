@@ -37,3 +37,26 @@ Empty lists and sign-in are still. SFDX reference pages have no spiral.
 ## Words
 
 It has no words. Only `end` changes: "End of record." / "记录到此为止。"
+
+## Examples
+
+The ids the tests use. Drafted from the existing tests; **not yet confirmed by the owner**.
+
+| Id | Expected |
+| --- | --- |
+| AD6 | Only the end-of-list line is reworded |
+| AD7 | The art reads nothing recorded: the only text it looks at is whether a loading line shows |
+| AD9 | A save draws no arc |
+| AD11 | The glow swells and fades once per 7 s |
+| AD13 | A save stretches and shakes the dots, settled within 2 s |
+| AD13 | The stretch fades to nothing, so the spiral returns to rest without a jump |
+| AD16 | Loading only speeds up the flow |
+| AD16 | The edges of every kind of box are lit from one point in the view, so it changes while scrolling |
+| AD16 | One hub icon shimmers at a time, at random intervals, never twice running |
+| AD17 | Every hub icon is silver, lit from the same point as the box edges |
+| AD18 | Each showing of the hub, one band crosses all tiles together, and not with reduced motion |
+| AD19 | App data colors match default, except the cycle day colors |
+| AD20 | Cycle days run through star colors: red, orange, yellow, white, blue-white |
+| AD21 | Buttons and selected items keep their original solid style |
+| AD22 | An expense row keeps its category color on the right edge |
+| AD23 | Charts keep their shape: star details exist only for this theme |

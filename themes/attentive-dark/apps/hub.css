@@ -1,14 +1,10 @@
 /* Theme attentive-dark, hub. */
 
-/* Keep each icon's separate details in steel shades; add a strong silver highlight at the shared light source. */
+/* The steel shades are in icons.css. Add a strong silver highlight at the shared light source. */
 [data-theme="attentive-dark"] .tile .icon {
   position: relative;
   width: var(--control-height-sm);
   height: var(--control-height-sm);
-  --icon-1: #90969d;
-  --icon-2: #c3c8ce;
-  --icon-3: #757c84;
-  --icon-4: #aeb4bb;
 }
 [data-theme="attentive-dark"] .tile .icon::after {
   content: "";
@@ -25,17 +21,3 @@
 [data-theme="attentive-dark"] .tile .icon[data-app="nutrition"]::after { -webkit-mask-image: url(../../../tools/nutrition/icon.svg?v=4); mask-image: url(../../../tools/nutrition/icon.svg?v=4); }
 [data-theme="attentive-dark"] .tile .icon[data-app="sfdx"]::after { -webkit-mask-image: url(../../../tools/sfdx/icon.svg?v=4); mask-image: url(../../../tools/sfdx/icon.svg?v=4); }
 [data-theme="attentive-dark"] .tile .icon[data-app="todo"]::after { -webkit-mask-image: url(../../../tools/todo/icon.svg?v=4); mask-image: url(../../../tools/todo/icon.svg?v=4); }
-
-/* Each time the hub is shown (on purpose, not once per visit) every tile shows its own slice of one band. It is placed against the view (fixed), so the slices line up. */
-[data-theme="attentive-dark"] #grid.entry-pulse [data-art="tile"] {
-  background-attachment: fixed;
-  animation: hub-entry-pulse 1.6s ease-in-out 1;
-}
-@keyframes hub-entry-pulse {
-  0% { opacity: 0; background-position: 150% 0; }
-  50% { opacity: 1; }
-  100% { opacity: 0; background-position: -50% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-theme="attentive-dark"] #grid.entry-pulse [data-art="tile"] { animation: none; }
-}

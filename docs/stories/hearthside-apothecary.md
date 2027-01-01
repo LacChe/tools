@@ -131,3 +131,17 @@ The cottage speaks. Short and homely. Lines that tell you what to do keep that i
 ## It would never
 
 Scold, beg, rush, crowd the screen, or bury a number under decoration.
+
+## Examples
+
+The ids the tests use. Drafted from the existing tests; **not yet confirmed by the owner**.
+
+| Id | Expected |
+| --- | --- |
+| HA1 | The words are the ones in the story's table |
+| HA2 | Old Copper waits while loading, Cinder sleeps at the end of a list, an empty line has neither |
+| HA3 | Old Copper puffs three small curls of steam |
+| HA4 | After a save a cork pops into one jar, then it is sealed, all within 2 seconds |
+| HA5 | The art reads no data |
+| HA6 | Bristle naps only beside an empty list, not a caption |
+| HA7 | Only one resident moves: the jar, then Copper, Cinder, Bristle, Wick |

@@ -84,6 +84,15 @@ its CSS, as The Hearthside Apothecary does. It goes away with the layer, and the
 `layer` sits behind the content, takes no taps and is hidden from screen readers. Draw only inside it. With `still` true
 (reduced motion, or the page is hidden) draw without movement. The cleanup stops timers and animation frames.
 
+## Chart details
+
+Apps carry a few extras that only a theme shows. They draw nothing in the default look:
+
+| Detail | A theme turns it on with | Where |
+| --- | --- | --- |
+| Dust around a donut slice (`.donut-glow`) | `--expenses-glow-dots` above 0 | Expenses reports |
+| A star on each chart point (`.star-mark`) | `.star-mark { display: inline; }` | Nutrition trends, Exercise progress |
+
 ## Words
 
 Only the keys in `FLAVOR` (`shared/theme-rules.js`) can change: empty states, waiting and end-of-list messages. Each

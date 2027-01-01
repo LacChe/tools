@@ -1,34 +1,13 @@
-/* The Attentive Dark: warm paint, the owner's own marks. */
-[data-theme="attentive-dark"][data-app="wachter"] {
-  --icon-1: #e8b64c;
-  --icon-2: #52b7d4;
-}
-[data-theme="attentive-dark"][data-app="expenses"] {
-  --icon-1: #c9a24b;
-  --icon-2: #e8894a;
-  --icon-3: #3f8fd8;
-  --icon-4: #7fdc9c;
-}
-[data-theme="attentive-dark"][data-app="exercise"] {
-  --icon-1: #5cc9ad;
-  --icon-2: #e5b567;
-}
-[data-theme="attentive-dark"][data-app="cycle"] {
-  --icon-1: #ff9d4d;
-  --icon-2: #ffd35c;
-  --icon-3: #9cc6ff;
-  --icon-4: #ee6a5f;
-}
-[data-theme="attentive-dark"][data-app="nutrition"] {
-  --icon-1: #e8925a;
-  --icon-2: #62a8ea;
-  --icon-3: #7fc47f;
-}
-[data-theme="attentive-dark"][data-app="sfdx"] {
-  --icon-1: #e8e0c8;
-  --icon-2: #6cb4f0;
-}
+/* Theme attentive-dark: every hub icon is silver, its details in steel shades. */
+[data-theme="attentive-dark"][data-app="wachter"],
+[data-theme="attentive-dark"][data-app="expenses"],
+[data-theme="attentive-dark"][data-app="exercise"],
+[data-theme="attentive-dark"][data-app="cycle"],
+[data-theme="attentive-dark"][data-app="nutrition"],
+[data-theme="attentive-dark"][data-app="sfdx"],
 [data-theme="attentive-dark"][data-app="todo"] {
-  --icon-1: #8fbfb0;
-  --icon-2: #a08a55;
+  --icon-1: #90969d;
+  --icon-2: #c3c8ce;
+  --icon-3: #757c84;
+  --icon-4: #aeb4bb;
 }

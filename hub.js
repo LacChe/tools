@@ -43,9 +43,6 @@ async function showTiles(rows) {
   const items = await Promise.all(visibleTools(tools, rows).map(tile));
   $("grid").replaceChildren(...items);
   renderTiles();
-  // Lets a theme play an entry effect on the tiles. The class stays on purpose: the effect plays again each time the
-  // hub is shown (opened, or returned to, when theme art is redrawn).
-  if (items.length) $("grid").classList.add("entry-pulse");
 }
 // The tiles you had last time show at once. Not awaited: the settings below work meanwhile.
 cache.cached("hub.apps", async () => check(await sb.from("hub_app_access").select("app_id").order("app_id")), showTiles)

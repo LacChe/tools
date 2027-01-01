@@ -75,4 +75,3 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .tbar { width: 100%; display: flex; flex-direction: column-reverse; border-radius: var(--radius-xs) var(--radius-xs) 0 0; overflow: hidden; }
 .tseg { flex: 1 1 0; min-height: 1px; background: var(--cat); }
 .trend-axis { display: flex; justify-content: space-between; margin-top: calc(4px * var(--space-scale)); font-size: calc(11px * var(--text-scale)); color: var(--muted); }
-.donut-glow { display: none; } /* a theme may show it */

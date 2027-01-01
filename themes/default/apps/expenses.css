@@ -17,6 +17,7 @@
   --cat-other: #9aa0ad;
   --expenses-stripe-width: 4px;
   --expenses-donut-width: 16;
+  --expenses-glow-dots: 0; /* dust around the donut; 0 draws none */
   --expenses-dim-opacity: 0.35;
   --expenses-neg-opacity: 0.45;
 }
