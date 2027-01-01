@@ -26,7 +26,7 @@
 [data-theme="attentive-dark"] .tile .icon[data-app="sfdx"]::after { -webkit-mask-image: url(../../../tools/sfdx/icon.svg?v=4); mask-image: url(../../../tools/sfdx/icon.svg?v=4); }
 [data-theme="attentive-dark"] .tile .icon[data-app="todo"]::after { -webkit-mask-image: url(../../../tools/todo/icon.svg?v=4); mask-image: url(../../../tools/todo/icon.svg?v=4); }
 
-/* On entry every tile shows its own slice of one band. It is placed against the view (fixed), so the slices line up. */
+/* Each time the hub is shown (on purpose, not once per visit) every tile shows its own slice of one band. It is placed against the view (fixed), so the slices line up. */
 [data-theme="attentive-dark"] #grid.entry-pulse [data-art="tile"] {
   background-attachment: fixed;
   animation: hub-entry-pulse 1.6s ease-in-out 1;

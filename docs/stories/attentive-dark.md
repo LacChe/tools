@@ -24,7 +24,7 @@ and no words. It only breathes. The light is stark and bleak: pure black, hard w
 | Header | A glint crosses the hairline once per 7 s |
 | Dividers | A gap creeps along the line |
 | Hub icons | Distinct steel-to-silver shades, with a strong highlight from the same point as the card edges |
-| Hub entry | The tile shimmer crosses all tiles together, as one band, left to right |
+| Hub entry | Each time the hub is shown, the tile shimmer crosses all tiles together, as one band, left to right |
 | Hub icons | One at a time, at random intervals, a shimmer passes |
 
 Empty lists and sign-in are still. SFDX reference pages have no spiral.

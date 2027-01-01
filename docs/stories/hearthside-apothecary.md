@@ -95,7 +95,7 @@ being sealed, Old Copper, Cinder, Bristle, Wick.
 | Cinder | Slow breathing, small z's |
 | Bristle | Nods off, tips a little and catches herself, small z's |
 | The jar | The cork drops, the jar gives, the seal is pressed |
-| Herbs | One swing when a page opens, then still |
+| Herbs | One swing each time a page is shown, then still |
 | Bow | Tied once when a panel opens |
 | Buttons and hub icons | Give a little when pressed |
 

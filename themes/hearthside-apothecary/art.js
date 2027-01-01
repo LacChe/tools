@@ -632,7 +632,7 @@
     settle();
     let leave = () => {};
     if (!still) {
-      // The herbs swing once as the room is entered, then hang still.
+      // The herbs swing once each time the page is shown (opened or returned to), then hang still. The replay is on purpose.
       bunches.forEach((bunch, i) => bunch.animate([{ rotate: "0deg" }, { rotate: `${i ? -4 : 4}deg` }, { rotate: `${i ? 2.5 : -2.5}deg` }, { rotate: `${i ? -1 : 1}deg` }, { rotate: "0deg" }],
         { duration: 2200, easing: "ease-in-out" }));
       leave = act("wick", candle, [
