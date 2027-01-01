@@ -15,7 +15,13 @@
   // The server's answer, saved for later; the saved copy when the server cannot be reached or is slow. A late answer
   // is still saved, for next time. load(request), match(key) and put(key, response) are passed in. keep(promise) stops
   // the worker ending first. state remembers slowness between requests.
+  // A font is the exception: it never changes under the same name, so a saved one is used without asking.
   async function networkFirst(key, request, { load, match, put, keep = () => {}, state = { slowUntil: 0 }, slowMs = SLOW_MS }) {
+    const copy = () => match(key).catch(() => undefined);
+    if (key.endsWith(".woff2")) {
+      const font = await copy();
+      if (font !== undefined) return font;
+    }
     let saving;
     const fresh = load(request).then((response) => {
       // full storage: serve anyway
@@ -23,7 +29,6 @@
       return response;
     });
     keep(fresh.then(() => saving, () => {}));
-    const copy = () => match(key).catch(() => undefined);
     if (Date.now() < state.slowUntil) {
       const now = await copy();
       if (now !== undefined) return now;

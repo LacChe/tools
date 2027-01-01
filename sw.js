@@ -1,5 +1,5 @@
 // Service worker for the hub and every tool. It keeps a copy of the app's files so pages open offline, shows a
-// notification when a push arrives, and opens the right page when it is tapped. The network is tried first, with a
+// notification when a push arrives, and opens the right page when it is tapped. The network is tried first (fonts excepted), with a
 // saved copy used if it fails or is slow, so the ?v=N versioning in CONVENTIONS.md keeps working. It only connects events to sw-rules.js.
 // Requests to other origins (Supabase) are never touched.
 //
