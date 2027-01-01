@@ -122,16 +122,21 @@
       return p;
     };
     const blush = (x, y, rad = 4) => blot(x, y, rad, "#d8405c", 0.55);
+    // A narrow satin ribbon: dark edge, rose-plum body, a line of sheen. (Twine, the resident, ties it.)
     const twine = (x1, y1, x2, y2, sag) => {
       const p = P(`M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + sag} ${x2} ${y2}`);
-      g.strokeStyle = "#6e4f2a";
-      g.lineWidth = 2.4;
-      g.stroke(p);
-      g.strokeStyle = "#d9bd86";
-      g.lineWidth = 1.3;
-      g.setLineDash([2.2, 1.8]);
-      g.stroke(p);
-      g.setLineDash([]);
+      g.lineCap = "round";
+      for (const [col, width] of [["#4e2350", 2.8], ["#9c5a8e", 1.9], ["#f0cbe6", 0.6]]) {
+        g.strokeStyle = col;
+        g.lineWidth = width;
+        g.stroke(p);
+      }
+    };
+    // A gilt four-point star.
+    const star = (x, y, k) => {
+      const p = P(`M${x} ${y - k}Q${x} ${y} ${x + k} ${y}Q${x} ${y} ${x} ${y + k}Q${x} ${y} ${x - k} ${y}Q${x} ${y} ${x} ${y - k}Z`);
+      g.fillStyle = "#b8924a";
+      g.fill(p);
     };
     const leaf = (x, y, a, L, col, dk) => {
       g.save();
@@ -156,7 +161,7 @@
       g.stroke();
       g.restore();
     };
-    return { g, R, r, blot, shadow, grain, fibers, ink, wash, hatch, oval, blush, twine, leaf };
+    return { g, R, r, blot, shadow, grain, fibers, ink, wash, hatch, oval, blush, twine, leaf, star };
   }
 
   // A canvas w by h CSS pixels, painted by paint(brush).
@@ -222,7 +227,13 @@
         g.stroke(b.oval(kx, ky, 2 + j * 2.6, 1 + j * 1.1));
       }
       g.globalAlpha = 1;
-      b.grain(0, 0, w, h, (w * h) / 6, 0.3);
+      b.grain(0, 0, w, h, (w * h) / 10, 0.22);
+      const sheen = g.createLinearGradient(0, 0, 0, h * 0.55);
+      sheen.addColorStop(0, "rgba(255,240,225,0)");
+      sheen.addColorStop(0.4, "rgba(255,240,225,.28)");
+      sheen.addColorStop(1, "rgba(255,240,225,0)");
+      g.fillStyle = sheen;
+      g.fillRect(0, 0, w, h * 0.55);
     };
   }
 
@@ -304,41 +315,48 @@
     const { g, r } = b;
     if (!root.dataset.tool && root.dataset.app !== "login") {
       g.globalAlpha = 0.22;
-      const plant = (x, y, lean, tall, bloom) => {
-        g.strokeStyle = "#5f6b3a";
-        g.lineWidth = 1.2;
+      const sprig = (x, y, lean, tall, kind) => {
         const ex = x + lean * tall, ey = y - tall;
+        g.strokeStyle = "#4f7a68";
+        g.lineWidth = 1.2;
         g.beginPath();
         g.moveTo(x, y);
         g.quadraticCurveTo(x, y - tall * 0.6, ex, ey);
         g.stroke();
-        for (let i = 1; i < 6; i++) {
-          const t = i / 6;
-          b.leaf(x + (ex - x) * t * t, y + (ey - y) * t, i % 2 ? -0.5 : -2.6, r(20, 32) * (1 - t / 2), "#8aa268", "#56703f");
+        for (let i = 1; i < 5; i++) {
+          const t = i / 5;
+          b.leaf(x + (ex - x) * t * t, y + (ey - y) * t, i % 2 ? -0.5 : -2.6, r(18, 28) * (1 - t / 2), "#93b7a2", "#4f7a68");
         }
-        for (let k = 0; k < 9; k++) b.leaf(ex, ey, k * 0.7, 11, bloom, "#7c2435");
+        if (kind === "lavender") {
+          for (let i = 0; i < 14; i++) b.leaf(ex + r(-4, 4), ey + 26 - i * 3, i % 2 ? -0.5 : -2.6, r(6, 9), "#a98bc6", "#6a4d8c");
+          return;
+        }
+        for (let k = 0; k < 5; k++) b.leaf(ex, ey, k * 1.2566, 17, "#d9cdee", "#8e7ab8");
+        b.blot(ex, ey, 6, "#f3cf6a", 1);
       };
-      plant(-6, h * 0.62, 0.1, 170, "#b79bd0");
-      plant(w + 6, h * 0.42, -0.1, 150, "#8e6fae");
+      sprig(-4, h * 0.62, 0.12, 170, "moon");
+      sprig(w + 4, h * 0.42, -0.12, 150, "lavender");
+      g.globalAlpha = 0.55;
+      for (const [x, y, k] of [[9, h * 0.3, 5], [w - 8, h * 0.6, 6], [12, h * 0.8, 4], [w - 13, h * 0.2, 4]]) b.star(x, y, k);
       g.globalAlpha = 1;
     }
-    // A low hearth of rough stones, kept pale so anything scrolling over them stays readable.
-    const tones = [["#f1e6d8", "#b7a0a4"], ["#dbe6df", "#8faea6"], ["#f4e9d4", "#c2a67c"]];
-    let x = -14;
-    for (let i = 0; x < w; i++) {
-      const sw = r(34, 92), sh = r(11, 24), top = h - sh, stone = new Path2D();
-      stone.moveTo(x, h + 6);
-      stone.bezierCurveTo(x - 2, top + r(2, 9), x + sw * 0.12, top + r(-2, 4), x + sw * r(0.35, 0.5), top + r(-3, 3));
-      stone.bezierCurveTo(x + sw * 0.75, top + r(-4, 5), x + sw + 3, top + r(1, 10), x + sw, h + 6);
-      stone.closePath();
-      const [base, dark] = tones[i % 3];
-      b.wash(stone, base, dark, "#f8ecd2", [x - 3, top - 4, sw + 8, sh + 10]);
-      b.hatch(stone, x + sw * 0.7, h - sh * 0.3, sw * 0.25, sh * 0.3, 14, "#8a6a47");
-      g.strokeStyle = "rgba(59,36,64,.55)";
+    // A low hearth of glazed tiles, kept pale so anything scrolling over them stays readable.
+    const wide = 48;
+    for (let i = 0, x = -10; x < w; i++, x += wide) {
+      const tile = new Path2D();
+      tile.roundRect(x + 1, h - 18, wide - 2, 26, 7);
+      const [base, dark] = i % 2 ? ["#bfd9d3", "#6f9f98"] : ["#f6ecdd", "#cbb29a"];
+      b.wash(tile, base, dark, "#fffaf3", [x, h - 20, wide, 24]);
+      g.strokeStyle = "rgba(59,36,64,.5)";
       g.lineWidth = 1.1;
-      g.stroke(stone);
-      x += sw - 1;
+      g.stroke(tile);
+      g.strokeStyle = "rgba(255,255,255,.9)"; // the glaze catching the light
+      g.lineWidth = 2;
+      g.stroke(P(`M${x + 7} ${h - 7}q0-6 9-7`));
+      if (i % 2) b.star(x + wide / 2, h - 8, 5);
     }
+    g.fillStyle = "#b8924a";
+    g.fillRect(0, h - 22, w, 2.5);
     b.blot(w / 2, h + 50, Math.max(w, 300) * 0.8, "#f08a35", 0.22);
   }
 
@@ -432,15 +450,26 @@
 
   // Bristle, napping against a bare shelf: 150 x 120.
   function shelf(b) {
-    const { wash, ink, hatch } = b;
+    const { wash, ink } = b;
     b.shadow(70, 112, 66, 7, 0.4);
     const floor = P("M8 108h134q3 3 0 6h-134q-3-3 0-6z"), shelf = P("M74 34h62q3 4 0 8h-62q-3-4 0-8z");
     for (const [p, box] of [[floor, [6, 108, 138, 6]], [shelf, [72, 34, 68, 8]]]) {
-      wash(p, "#c08c56", "#6b3f1c", "#e9c08a", box);
-      hatch(p, box[0] + box[2] / 2, box[1] + box[3] / 2, box[2] / 2, box[3] / 2, box[2], "#6b3f1c");
+      wash(p, "#b57c58", "#653624", "#f3cfae", box);
       ink(p, 1);
     }
-    ink(P("M84 42q0 12 12 12M126 42q0 12-12 12"), 1.6);
+    const brackets = P("M84 42q0 13 13 13q6 0 5-5q-1-3-4-1M126 42q0 13-13 13q-6 0-5-5q1-3 4-1");
+    ink(brackets, 2.8);
+    b.g.strokeStyle = "#d8b56a";
+    b.g.lineWidth = 1.4;
+    b.g.stroke(brackets);
+    const jar = P("M108 15h12q0 4 4 6q3 2 3 6q0 7-7 7h-12q-7 0-7-7q0-4 3-6q4-2 4-6z");
+    wash(jar, "#dcedf0", "#8fb4bd", "#ffffff", [101, 14, 26, 20]);
+    ink(jar, 1);
+    const stopper = P("M114 4l6 6l-3 5h-6l-3-5z");
+    wash(stopper, "#c9b6e4", "#7d64a8", "#ffffff", [108, 4, 12, 11]);
+    ink(stopper, 0.9);
+    b.twine(108, 17, 120, 17, 2);
+    b.star(132, 16, 4);
   }
   function broom(b) {
     const { g, wash, ink, twine, r } = b;
@@ -576,7 +605,7 @@
   function header(layer, { still }) {
     const bar = layer.parentElement;
     const herb = (b, x, kind) => {
-      const cols = { lavender: ["#8e6fae", "#b79bd0"], sage: ["#8ea57c", "#b4c49c"], chamomile: ["#fdf6e4", "#e8b23c"], rose: ["#a8404e", "#cf7078"] }[kind];
+      const cols = { lavender: ["#8e6fae", "#b79bd0"], sage: ["#8ea57c", "#b4c49c"], moonflower: ["#ded3f2", "#e8b23c"], rose: ["#a8404e", "#cf7078"] }[kind];
       const { g, r, leaf, twine } = b;
       twine(x, 0, x, 9, 0);
       for (let s = 0; s < 7; s++) {
@@ -592,20 +621,26 @@
           leaf(x + (ex - x) * t, 7 + (ey - 7) * t, 1.57 - a + (i % 2 ? 0.8 : -0.8), r(5, 9), kind === "sage" ? "#a9bd92" : "#8aa268", "#56703f");
         }
         if (kind === "lavender") for (let i = 0; i < 8; i++) leaf(ex + r(-2.5, 2.5), ey - i * 2, r(0.6, 2.5), r(3.2, 4.6), cols[i % 2], "#5d4580");
-        if (kind === "chamomile" || kind === "rose") {
-          for (let k = 0; k < 9; k++) leaf(ex, ey, k * 0.7, kind === "rose" ? 4.4 : 4.8, cols[0], kind === "rose" ? "#7c2435" : "#e9dcc0");
+        if (kind === "moonflower" || kind === "rose") {
+          for (let k = 0; k < 9; k++) leaf(ex, ey, k * 0.7, kind === "rose" ? 4.4 : 4.8, cols[0], kind === "rose" ? "#7c2435" : "#9c88c4");
           g.fillStyle = cols[1];
           g.fill(b.oval(ex, ey, 1.8, 1.8));
         }
       }
       for (let i = 0; i < 4; i++) twine(x - 4, 6 + i * 1.8, x + 4, 7 + i * 1.8, 1);
-      twine(x + 3, 9, x + 9, 20, 2);
+      twine(x + 2, 9, x + 7, 20, 2);
+      for (const side of [-1, 1]) {
+        const loop = P(`M${x} 9C${x + side * 5} 2 ${x + side * 11} 5 ${x + side * 9} 10C${x + side * 7} 14 ${x + side * 3} 12 ${x} 9Z`);
+        g.fillStyle = "#9c5a8e";
+        g.fill(loop);
+        b.ink(loop, 0.7);
+      }
     };
     const bunch = (kinds, side, seed) => {
       const canvas = picture(70, 52, (b) => kinds.forEach((k, i) => herb(b, 18 + i * 33, k)), seed);
       return place(canvas, `top:58px;${side}:2px`);
     };
-    const bunches = [bunch(["lavender", "chamomile"], "left", 13), bunch(["sage", "rose"], "right", 17)];
+    const bunches = [bunch(["lavender", "moonflower"], "left", 13), bunch(["sage", "rose"], "right", 17)];
     layer.append(...bunches);
     const candle = place(document.createElement("span"), "top:8px;left:0;width:40px;height:46px;visibility:hidden");
     const halo = place(picture(40, 40, glow, 3), "top:-9px;left:-2px");
@@ -750,11 +785,16 @@
   // ---- hub icons: the same shapes as icon.svg, painted ----
   function paintIcon(b, svg) {
     const { g } = b;
-    // A gradient has no canvas form here: its first stop stands in.
     const colour = (value) => {
-      const id = /url\(["']?(#[\w-]+)/.exec(value)?.[1];
-      const stop = id && svg.querySelector(`${id} stop`);
-      return stop ? getComputedStyle(stop).stopColor : value;
+      const grad = /url\(["']?(#[\w-]+)/.exec(value)?.[1];
+      const from = grad && svg.querySelector(grad);
+      if (from) {
+        const m = svg.querySelector("path, rect, circle").getCTM(), at = (n) => Number(from.getAttribute(n));
+        const line = g.createLinearGradient(at("x1") * m.a + m.e, at("y1") * m.d + m.f, at("x2") * m.a + m.e, at("y2") * m.d + m.f);
+        for (const stop of from.querySelectorAll("stop")) line.addColorStop(Number(stop.getAttribute("offset")), getComputedStyle(stop).stopColor);
+        return line;
+      }
+      return value;
     };
     g.lineCap = g.lineJoin = "round";
     for (const el of svg.querySelectorAll("path, rect, circle")) {

@@ -11,7 +11,7 @@ When you step in, the floorboards say hello and the lamps perk up. You are its a
 day to help. It believes no task is small: a note of what was spent, a bowl of soup, a mark on the moon chart. Each is an
 ingredient, and each deserves a proper jar. The Great Work here is ordinary care, turning a plain day into gold.
 
-It is not a shop. Nothing is bought or sold here: this is earthy, homely provisioning, herbs drying, jars filling, a fire
+It is not a shop. Nothing is bought or sold here: this is earthy, homely provisioning, herbs gathered, jars filling, a fire
 kept in.
 
 ## Personality
@@ -35,8 +35,8 @@ Cinder is drawn in profile, chin down, with a real snout, one horn nub and a sof
 
 Painted, never flat: smooth ivory paper, polished walnut with a brass edge, watercolour with fine plum ink lines, all made
 in code. The feeling is a sophisticated, cute and cozy fantasy, clean and glowing, never dusty or rustic-poor. Only Cinder,
-Wick, Bristle and Old Copper have faces; jars, toadstools and herbs do not. Small touches: herbs drying under the beam,
-headings as specimen labels, faded herbal drawings in the margins, a low stone hearth in pale tints along the bottom, and a
+Wick, Bristle and Old Copper have faces; jars, toadstools and herbs do not. Small touches: ribboned herb bunches under the beam,
+headings as specimen labels, moonflowers, lavender and a few gilt stars in the margins, a low hearth of glazed tiles with a brass trim along the bottom, and a
 wax seal after the cork. Hub icons are painted from the shapes in each icon.svg.
 
 ## Rules that never bend
@@ -75,7 +75,7 @@ Behavior belongs to what is on screen, never to one app. A new app needs only it
 | Page | `backdrop` | Still parchment and wood |
 | Title | `header` | Wick gives a steady glow |
 | Card | `panel` | Paper with a tied corner |
-| Heading | `divider` | A twine string with one dried sprig |
+| Heading | `divider` | A satin ribbon with one fresh sprig |
 | Loading | `wait` (`.status`) | Old Copper puffs three small curls of steam |
 | End of list | `wait` (`.list-end`) | Cinder is curled beside the last jar |
 | Empty | `empty` | Bristle naps against a bare shelf |
