@@ -102,9 +102,9 @@ test("AD22 an expense row keeps its category color on the right edge", () => {
   assert.match(files["apps/expenses.css"], /\.row \{ border-right-color: var\(--cat, var\(--panel-border\)\); \}/);
 });
 
-test("AD18 the hub entry pulse is one band shared by all tiles, once, and respects reduced motion", () => {
+test("AD18 the hub entry pulse is one band shared by all tiles, once per showing, and respects reduced motion", () => {
   const css = readFileSync("themes/attentive-dark/apps/hub.css", "utf8");
-  assert.match(readFileSync("hub.js", "utf8"), /if \(items\.length && !hubEntryPulsePlayed\)/);
+  assert.match(readFileSync("hub.js", "utf8"), /if \(items\.length\) \$\("grid"\)\.classList\.add\("entry-pulse"\)/);
   assert.doesNotMatch(css, /#grid\.entry-pulse::after/);
   assert.match(css, /#grid\.entry-pulse \[data-art="tile"\] \{[^}]*background-attachment: fixed;[^}]*animation: hub-entry-pulse 1\.6s ease-in-out 1;/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*\[data-art="tile"\] \{ animation: none; \}/);
