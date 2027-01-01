@@ -1,7 +1,7 @@
 /* Theme hearthside-apothecary, sfdx. */
 [data-theme="hearthside-apothecary"][data-app="sfdx"] {
   /* The hub is plain brown ink; each tool brings its own hue (see the [data-tool] blocks below). */
-  --accent: #5a432e;
+  --accent: #6e3b66;
   --accent-2: #285f8c;
   --sfdx-side-line-width: 3px;
   --sfdx-optional-bar: #8a6a47; /* a clause that is not required: about 3:1 on the page */

@@ -27,3 +27,7 @@
 [data-theme="hearthside-apothecary"][data-app="expenses"] .day::before { content: ""; position: absolute; z-index: 1; right: 16px; bottom: 12px; width: 40px; height: 44px; background: var(--ap-jar) bottom / contain no-repeat; }
 [data-theme="hearthside-apothecary"][data-app="expenses"] .day:nth-child(3n+2)::before { right: auto; left: 16px; width: 44px; height: 34px; background-image: var(--ap-toadstool); }
 [data-theme="hearthside-apothecary"][data-app="expenses"] .day:nth-child(3n)::before { width: 40px; height: 40px; background-image: var(--ap-pot); }
+
+/* The donut sits on a porcelain disc. */
+[data-theme="hearthside-apothecary"][data-app="expenses"] .donut-wrap { isolation: isolate; }
+[data-theme="hearthside-apothecary"][data-app="expenses"] .donut-wrap::before { content: ""; position: absolute; z-index: -1; inset: -6px; border: 1px solid #b8924a; border-radius: 50%; background: #fffaf3; box-shadow: 0 5px 10px var(--lift); }

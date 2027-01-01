@@ -1,8 +1,8 @@
 /* Theme hearthside-apothecary, exercise. */
 [data-theme="hearthside-apothecary"][data-app="exercise"] {
-  --bg: #f4e4c4;
-  --surface: #fcf3df;
-  --surface-hover: #f3e2bc;
+  --bg: #f9f1e8;
+  --surface: #fffaf3;
+  --surface-hover: #f3e8dc;
   --border: #8a6a47;
   --accent: #8f481f;
   --accent-2: #4a6a3f;
@@ -18,3 +18,9 @@
 }
 
 [data-theme="hearthside-apothecary"][data-app="exercise"] .log-group { position: relative; padding-bottom: 20px; }
+
+/* The second level of heading, under the specimen labels. */
+[data-theme="hearthside-apothecary"][data-app="exercise"] .log-name { font-family: var(--font-heading); text-decoration: underline 2px #b8924a; text-underline-offset: 5px; }
+
+/* Charts are drawn on a porcelain card. */
+[data-theme="hearthside-apothecary"][data-app="exercise"] .pr-chart { background: #fffaf3; border-radius: 4px; box-shadow: 0 0 0 6px #fffaf3, 0 0 0 7px #b8924a, 0 5px 10px 7px var(--lift); width: calc(100% - 14px); margin: 7px; }

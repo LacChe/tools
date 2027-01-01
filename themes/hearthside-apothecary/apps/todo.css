@@ -1,10 +1,10 @@
 /* Theme hearthside-apothecary, todo. */
 [data-theme="hearthside-apothecary"][data-app="todo"] {
   /* Two lists, two hues: short-term sage, long-term copper. */
-  --bg: #f4e4c4;
-  --surface: #fcf3df; /* the list card */
+  --bg: #f9f1e8;
+  --surface: #fffaf3; /* the list card */
   --border: #8a6a47;
-  --muted: #634c38;
+  --muted: #5f4862;
   --faint: #8a6a47; /* the x and the drag handle: quieter than muted */
   --ring: #8a6a47; /* an open bubble */
   --accent: #4a6a3f; /* short-term: its pill, filled bubbles, + */

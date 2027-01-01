@@ -14,3 +14,8 @@
   --cycle-expected-width: 2.5;
   --cycle-disabled-opacity: 0.3;
 }
+
+[data-theme="hearthside-apothecary"][data-app="cycle"] form.stack .segmented button:first-child { border-radius: 17px 0 0 13px; }
+[data-theme="hearthside-apothecary"][data-app="cycle"] form.stack .segmented button:last-child { border-radius: 0 14px 18px 0; }
+/* The spiral sits on a porcelain tile; its strokes keep their meaning. */
+[data-theme="hearthside-apothecary"][data-app="cycle"] .spiral { background: #fffaf3; border: 1px solid #b8924a; border-radius: 22px 18px 23px 19px; box-shadow: 0 5px 10px var(--lift); }

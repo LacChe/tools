@@ -26,7 +26,7 @@
   if (typeof document === "undefined") return;
 
   const root = document.documentElement;
-  const INK = "#3d2618";
+  const INK = "#3b2440";
   const P = (d) => new Path2D(d);
 
   // Painting tools. `brush(canvas context, seed)` gives a set that paints the same picture every time.
@@ -122,16 +122,21 @@
       return p;
     };
     const blush = (x, y, rad = 4) => blot(x, y, rad, "#d8405c", 0.55);
+    // A narrow satin ribbon: dark edge, rose-plum body, a line of sheen. (Twine, the resident, ties it.)
     const twine = (x1, y1, x2, y2, sag) => {
       const p = P(`M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + sag} ${x2} ${y2}`);
-      g.strokeStyle = "#6e4f2a";
-      g.lineWidth = 2.4;
-      g.stroke(p);
-      g.strokeStyle = "#d9bd86";
-      g.lineWidth = 1.3;
-      g.setLineDash([2.2, 1.8]);
-      g.stroke(p);
-      g.setLineDash([]);
+      g.lineCap = "round";
+      for (const [col, width] of [["#4e2350", 2.8], ["#9c5a8e", 1.9], ["#f0cbe6", 0.6]]) {
+        g.strokeStyle = col;
+        g.lineWidth = width;
+        g.stroke(p);
+      }
+    };
+    // A gilt four-point star.
+    const star = (x, y, k) => {
+      const p = P(`M${x} ${y - k}Q${x} ${y} ${x + k} ${y}Q${x} ${y} ${x} ${y + k}Q${x} ${y} ${x - k} ${y}Q${x} ${y} ${x} ${y - k}Z`);
+      g.fillStyle = "#b8924a";
+      g.fill(p);
     };
     const leaf = (x, y, a, L, col, dk) => {
       g.save();
@@ -156,7 +161,7 @@
       g.stroke();
       g.restore();
     };
-    return { g, R, r, blot, shadow, grain, fibers, ink, wash, hatch, oval, blush, twine, leaf };
+    return { g, R, r, blot, shadow, grain, fibers, ink, wash, hatch, oval, blush, twine, leaf, star };
   }
 
   // A canvas w by h CSS pixels, painted by paint(brush).
@@ -192,15 +197,15 @@
     return (b) => {
       const { g, R, r } = b;
       const q = g.createLinearGradient(0, 0, 0, h);
-      q.addColorStop(0, "#d7a56c");
-      q.addColorStop(0.45, "#c08c56");
-      q.addColorStop(1, "#a06d3b");
+      q.addColorStop(0, "#cf9a74");
+      q.addColorStop(0.45, "#b57c58");
+      q.addColorStop(1, "#96603f");
       g.fillStyle = q;
       g.fillRect(0, 0, w, h);
       const knots = [[w * 0.14, h * 0.55], [w * 0.83, h * 0.35]];
       for (let i = 0; i < h * 1.4; i++) {
         const Y = R() * h, ph = R() * 9;
-        g.strokeStyle = R() < 0.7 ? "#6b3f1c" : "#f0c995";
+        g.strokeStyle = R() < 0.7 ? "#653624" : "#f3cfae";
         g.globalAlpha = r(0.12, 0.42);
         g.lineWidth = r(0.3, 1.3);
         g.beginPath();
@@ -222,7 +227,13 @@
         g.stroke(b.oval(kx, ky, 2 + j * 2.6, 1 + j * 1.1));
       }
       g.globalAlpha = 1;
-      b.grain(0, 0, w, h, (w * h) / 6, 0.3);
+      b.grain(0, 0, w, h, (w * h) / 10, 0.22);
+      const sheen = g.createLinearGradient(0, 0, 0, h * 0.55);
+      sheen.addColorStop(0, "rgba(255,240,225,0)");
+      sheen.addColorStop(0.4, "rgba(255,240,225,.28)");
+      sheen.addColorStop(1, "rgba(255,240,225,0)");
+      g.fillStyle = sheen;
+      g.fillRect(0, 0, w, h * 0.55);
     };
   }
 
@@ -289,8 +300,8 @@
     if (textures) return textures;
     const tile = (w, h, paint, seed) => ({ url: picture(w, h, paint, seed, 2).toDataURL(), w, h });
     const made = {
-      plaster: tile(320, 320, speckled(320, 320, 120, ["#dcc393", "#fbf1da", "#cfae7c"], 0.26, 7000, 150, "#f4e4c4"), 5),
-      paper: tile(240, 240, speckled(240, 240, 55, ["#ecd6a6", "#fffdf6"], 0.3, 3200, 300, "#fcf3df"), 9),
+      plaster: tile(320, 320, speckled(320, 320, 120, ["#ecdcc8", "#fffaf3", "#e4d3d6"], 0.17, 3500, 70, "#f9f1e8"), 5),
+      paper: tile(240, 240, speckled(240, 240, 55, ["#f3e6d6", "#ffffff"], 0.2, 1800, 140, "#fffaf3"), 9),
       wood: tile(360, 64, woodTile(360, 64), 23),
     };
     for (const [name, [w, h, paint]] of Object.entries(things)) made[name] = tile(w, h, paint, 31);
@@ -303,50 +314,57 @@
   function paintPage(b, w, h) {
     const { g, r } = b;
     if (!root.dataset.tool && root.dataset.app !== "login") {
-      g.globalAlpha = 0.16;
-      const plant = (x, y, lean, tall, bloom) => {
-        g.strokeStyle = "#5f6b3a";
-        g.lineWidth = 1.2;
+      g.globalAlpha = 0.22;
+      const sprig = (x, y, lean, tall, kind) => {
         const ex = x + lean * tall, ey = y - tall;
+        g.strokeStyle = "#4f7a68";
+        g.lineWidth = 1.2;
         g.beginPath();
         g.moveTo(x, y);
         g.quadraticCurveTo(x, y - tall * 0.6, ex, ey);
         g.stroke();
-        for (let i = 1; i < 8; i++) {
-          const t = i / 8;
-          b.leaf(x + (ex - x) * t * t, y + (ey - y) * t, i % 2 ? -0.5 : -2.6, r(16, 30) * (1 - t / 2), "#8aa268", "#56703f");
+        for (let i = 1; i < 5; i++) {
+          const t = i / 5;
+          b.leaf(x + (ex - x) * t * t, y + (ey - y) * t, i % 2 ? -0.5 : -2.6, r(18, 28) * (1 - t / 2), "#93b7a2", "#4f7a68");
         }
-        for (let k = 0; k < 9; k++) b.leaf(ex, ey, k * 0.7, 11, bloom, "#7c2435");
+        if (kind === "lavender") {
+          for (let i = 0; i < 14; i++) b.leaf(ex + r(-4, 4), ey + 26 - i * 3, i % 2 ? -0.5 : -2.6, r(6, 9), "#a98bc6", "#6a4d8c");
+          return;
+        }
+        for (let k = 0; k < 5; k++) b.leaf(ex, ey, k * 1.2566, 17, "#d9cdee", "#8e7ab8");
+        b.blot(ex, ey, 6, "#f3cf6a", 1);
       };
-      plant(-6, h * 0.62, 0.22, 170, "#c98a3c");
-      plant(w + 6, h * 0.42, -0.24, 150, "#8e6fae");
-      plant(w + 4, h * 0.86, -0.3, 130, "#a8404e");
+      sprig(-4, h * 0.62, 0.12, 170, "moon");
+      sprig(w + 4, h * 0.42, -0.12, 150, "lavender");
+      g.globalAlpha = 0.55;
+      for (const [x, y, k] of [[9, h * 0.3, 5], [w - 8, h * 0.6, 6], [12, h * 0.8, 4], [w - 13, h * 0.2, 4]]) b.star(x, y, k);
       g.globalAlpha = 1;
     }
-    // A low hearth of rough stones, kept pale so anything scrolling over them stays readable.
-    const tones = [["#e4cfa9", "#b4946a"], ["#dcc7a4", "#a78c6c"], ["#e8d3ab", "#bd9868"]];
-    let x = -14;
-    for (let i = 0; x < w; i++) {
-      const sw = r(34, 92), sh = r(11, 24), top = h - sh, stone = new Path2D();
-      stone.moveTo(x, h + 6);
-      stone.bezierCurveTo(x - 2, top + r(2, 9), x + sw * 0.12, top + r(-2, 4), x + sw * r(0.35, 0.5), top + r(-3, 3));
-      stone.bezierCurveTo(x + sw * 0.75, top + r(-4, 5), x + sw + 3, top + r(1, 10), x + sw, h + 6);
-      stone.closePath();
-      const [base, dark] = tones[i % 3];
-      b.wash(stone, base, dark, "#f8ecd2", [x - 3, top - 4, sw + 8, sh + 10]);
-      b.hatch(stone, x + sw * 0.7, h - sh * 0.3, sw * 0.25, sh * 0.3, 14, "#8a6a47");
-      g.strokeStyle = "rgba(105,74,44,.55)";
+    // A low hearth of glazed tiles, kept pale so anything scrolling over them stays readable.
+    const wide = 48;
+    for (let i = 0, x = -10; x < w; i++, x += wide) {
+      const tile = new Path2D();
+      tile.roundRect(x + 1, h - 18, wide - 2, 26, 7);
+      const [base, dark] = i % 2 ? ["#bfd9d3", "#6f9f98"] : ["#f6ecdd", "#cbb29a"];
+      b.wash(tile, base, dark, "#fffaf3", [x, h - 20, wide, 24]);
+      g.strokeStyle = "rgba(59,36,64,.5)";
       g.lineWidth = 1.1;
-      g.stroke(stone);
-      x += sw - 1;
+      g.stroke(tile);
+      g.strokeStyle = "rgba(255,255,255,.9)"; // the glaze catching the light
+      g.lineWidth = 2;
+      g.stroke(P(`M${x + 7} ${h - 7}q0-6 9-7`));
+      if (i % 2) b.star(x + wide / 2, h - 8, 5);
     }
+    g.fillStyle = "#b8924a";
+    g.fillRect(0, h - 22, w, 2.5);
     b.blot(w / 2, h + 50, Math.max(w, 300) * 0.8, "#f08a35", 0.22);
   }
 
   // ---- residents ----
   // Cinder, asleep, chin down: drawn on a 118 x 82 field.
   function cinder(b) {
-    const { g, r, blot, wash, ink, hatch } = b;
+    const { g, r, blot, wash, hatch } = b;
+    const ink = (path, width = 1.3) => b.ink(path, Math.max(0.5, width / 1.75)); // she is drawn at 1.75 times
     b.shadow(62, 74, 56, 7, 0.5);
     const ridge = P("M60 33l4-9 6 7 6-8 5 9 8-6 2 11 9-2-3 10"),
       body = P("M44 66C40 40 57 29 74 30C95 31 106 48 101 62C97 73 84 74 70 73Z"),
@@ -372,18 +390,18 @@
     wash(ridge, "#b2432c", "#6e1f16", "#e57a4c", [56, 20, 50, 28]);
     ink(ridge, 1);
     wash(body, "#e4763c", "#a43a1c", "#ffbe72", [42, 28, 64, 48]);
-    scales(body, 76, 48, 30, 24, 190);
+    scales(body, 76, 48, 30, 24, 110);
     hatch(body, 88, 66, 22, 10, 70, "#6e2410");
-    for (const [x, y, s] of [[68, 40, 3.4], [80, 43, 2.5], [91, 51, 3.2], [74, 54, 2], [84, 39, 1.6]]) {
-      blot(x, y, s * 2, "#ffd25e", 0.95);
-      blot(x, y, s, "#fff0b0", 0.9);
+    for (const [x, y, s] of [[68, 40, 3], [90, 51, 2.8], [78, 45, 2]]) {
+      blot(x, y, s * 2, "#ffd25e", 0.7);
+      blot(x, y, s, "#fff0b0", 0.6);
     }
-    ink(body, 1.4);
+    ink(body);
     wash(tail, "#d4602f", "#8f2f16", "#f89a58", [6, 48, 108, 30]);
-    scales(tail, 70, 71, 40, 6, 80);
-    ink(tail, 1.4);
+    scales(tail, 70, 71, 40, 6, 45);
+    ink(tail);
     wash(head, "#ee8d4c", "#b0421f", "#ffcb85", [8, 36, 58, 38]);
-    scales(head, 50, 50, 14, 10, 45);
+    scales(head, 50, 50, 14, 10, 25);
     g.save();
     g.clip(head);
     g.fillStyle = "#fbdcaa";
@@ -392,7 +410,7 @@
     g.restore();
     hatch(head, 56, 66, 10, 8, 30, "#8a2e18");
     b.blush(44, 59, 7);
-    ink(head, 1.4);
+    ink(head);
     wash(horn, "#f6ddaa", "#a87b45", "#fff6de", [50, 32, 18, 18]);
     ink(horn, 1);
     ink(P("M11 66Q26 70 45 65Q50 63 52 60"), 1.1);
@@ -432,15 +450,26 @@
 
   // Bristle, napping against a bare shelf: 150 x 120.
   function shelf(b) {
-    const { wash, ink, hatch } = b;
+    const { wash, ink } = b;
     b.shadow(70, 112, 66, 7, 0.4);
     const floor = P("M8 108h134q3 3 0 6h-134q-3-3 0-6z"), shelf = P("M74 34h62q3 4 0 8h-62q-3-4 0-8z");
     for (const [p, box] of [[floor, [6, 108, 138, 6]], [shelf, [72, 34, 68, 8]]]) {
-      wash(p, "#c08c56", "#6b3f1c", "#e9c08a", box);
-      hatch(p, box[0] + box[2] / 2, box[1] + box[3] / 2, box[2] / 2, box[3] / 2, box[2], "#6b3f1c");
+      wash(p, "#b57c58", "#653624", "#f3cfae", box);
       ink(p, 1);
     }
-    ink(P("M84 42q0 12 12 12M126 42q0 12-12 12"), 1.6);
+    const brackets = P("M84 42q0 13 13 13q6 0 5-5q-1-3-4-1M126 42q0 13-13 13q-6 0-5-5q1-3 4-1");
+    ink(brackets, 2.8);
+    b.g.strokeStyle = "#d8b56a";
+    b.g.lineWidth = 1.4;
+    b.g.stroke(brackets);
+    const jar = P("M108 15h12q0 4 4 6q3 2 3 6q0 7-7 7h-12q-7 0-7-7q0-4 3-6q4-2 4-6z");
+    wash(jar, "#dcedf0", "#8fb4bd", "#ffffff", [101, 14, 26, 20]);
+    ink(jar, 1);
+    const stopper = P("M114 4l6 6l-3 5h-6l-3-5z");
+    wash(stopper, "#c9b6e4", "#7d64a8", "#ffffff", [108, 4, 12, 11]);
+    ink(stopper, 0.9);
+    b.twine(108, 17, 120, 17, 2);
+    b.star(132, 16, 4);
   }
   function broom(b) {
     const { g, wash, ink, twine, r } = b;
@@ -576,7 +605,7 @@
   function header(layer, { still }) {
     const bar = layer.parentElement;
     const herb = (b, x, kind) => {
-      const cols = { lavender: ["#8e6fae", "#b79bd0"], sage: ["#8ea57c", "#b4c49c"], chamomile: ["#fdf6e4", "#e8b23c"], rose: ["#a8404e", "#cf7078"] }[kind];
+      const cols = { lavender: ["#8e6fae", "#b79bd0"], sage: ["#8ea57c", "#b4c49c"], moonflower: ["#ded3f2", "#e8b23c"], rose: ["#a8404e", "#cf7078"] }[kind];
       const { g, r, leaf, twine } = b;
       twine(x, 0, x, 9, 0);
       for (let s = 0; s < 7; s++) {
@@ -592,20 +621,26 @@
           leaf(x + (ex - x) * t, 7 + (ey - 7) * t, 1.57 - a + (i % 2 ? 0.8 : -0.8), r(5, 9), kind === "sage" ? "#a9bd92" : "#8aa268", "#56703f");
         }
         if (kind === "lavender") for (let i = 0; i < 8; i++) leaf(ex + r(-2.5, 2.5), ey - i * 2, r(0.6, 2.5), r(3.2, 4.6), cols[i % 2], "#5d4580");
-        if (kind === "chamomile" || kind === "rose") {
-          for (let k = 0; k < 9; k++) leaf(ex, ey, k * 0.7, kind === "rose" ? 4.4 : 4.8, cols[0], kind === "rose" ? "#7c2435" : "#e9dcc0");
+        if (kind === "moonflower" || kind === "rose") {
+          for (let k = 0; k < 9; k++) leaf(ex, ey, k * 0.7, kind === "rose" ? 4.4 : 4.8, cols[0], kind === "rose" ? "#7c2435" : "#9c88c4");
           g.fillStyle = cols[1];
           g.fill(b.oval(ex, ey, 1.8, 1.8));
         }
       }
       for (let i = 0; i < 4; i++) twine(x - 4, 6 + i * 1.8, x + 4, 7 + i * 1.8, 1);
-      twine(x + 3, 9, x + 9, 20, 2);
+      twine(x + 2, 9, x + 7, 20, 2);
+      for (const side of [-1, 1]) {
+        const loop = P(`M${x} 9C${x + side * 5} 2 ${x + side * 11} 5 ${x + side * 9} 10C${x + side * 7} 14 ${x + side * 3} 12 ${x} 9Z`);
+        g.fillStyle = "#9c5a8e";
+        g.fill(loop);
+        b.ink(loop, 0.7);
+      }
     };
     const bunch = (kinds, side, seed) => {
       const canvas = picture(70, 52, (b) => kinds.forEach((k, i) => herb(b, 18 + i * 33, k)), seed);
       return place(canvas, `top:58px;${side}:2px`);
     };
-    const bunches = [bunch(["lavender", "chamomile"], "left", 13), bunch(["sage", "rose"], "right", 17)];
+    const bunches = [bunch(["lavender", "moonflower"], "left", 13), bunch(["sage", "rose"], "right", 17)];
     layer.append(...bunches);
     const candle = place(document.createElement("span"), "top:8px;left:0;width:40px;height:46px;visibility:hidden");
     const halo = place(picture(40, 40, glow, 3), "top:-9px;left:-2px");
@@ -747,5 +782,76 @@
     return () => { cancelAnimationFrame(frame); leave(); };
   }
 
-  window.hubArt = { backdrop, header, wait, empty, done };
+  // ---- hub icons: the same shapes as icon.svg, painted ----
+  function paintIcon(b, svg) {
+    const { g } = b;
+    const colour = (value) => {
+      const grad = /url\(["']?(#[\w-]+)/.exec(value)?.[1];
+      const from = grad && svg.querySelector(grad);
+      if (from) {
+        const m = svg.querySelector("path, rect, circle").getCTM(), at = (n) => Number(from.getAttribute(n));
+        const line = g.createLinearGradient(at("x1") * m.a + m.e, at("y1") * m.d + m.f, at("x2") * m.a + m.e, at("y2") * m.d + m.f);
+        for (const stop of from.querySelectorAll("stop")) line.addColorStop(Number(stop.getAttribute("offset")), getComputedStyle(stop).stopColor);
+        return line;
+      }
+      return value;
+    };
+    g.lineCap = g.lineJoin = "round";
+    for (const el of svg.querySelectorAll("path, rect, circle")) {
+      const n = (name) => Number(el.getAttribute(name) ?? 0);
+      let local;
+      if (el.tagName === "path") local = P(el.getAttribute("d"));
+      else {
+        local = new Path2D();
+        if (el.tagName === "rect") local.roundRect(n("x"), n("y"), n("width"), n("height"), n("rx"));
+        else local.arc(n("cx"), n("cy"), n("r"), 0, Math.PI * 2);
+      }
+      const m = el.getCTM(), path = new Path2D();
+      path.addPath(local, new DOMMatrix([m.a, m.b, m.c, m.d, m.e, m.f]));
+      const style = getComputedStyle(el), scale = Math.hypot(m.a, m.b);
+      const line = parseFloat(style.strokeWidth) * scale, paint = colour(style.stroke);
+      if (style.fill !== "none") {
+        const size = g.canvas.clientWidth || 48;
+        g.save();
+        g.clip(path);
+        g.fillStyle = "#fffaf3";
+        g.fillRect(0, 0, size, size);
+        g.globalAlpha = 0.34;
+        g.fillStyle = paint;
+        g.fillRect(0, 0, size, size);
+        g.globalAlpha = 1;
+        for (let i = 0; i < 5; i++) b.blot(b.r(0, size), b.r(0, size * 0.5), b.r(5, 12), "#ffffff", b.r(0.25, 0.55));
+        b.grain(0, 0, size, size, size * 6, 0.18);
+        g.restore();
+      }
+      g.strokeStyle = INK;
+      g.lineWidth = line + 0.8;
+      g.stroke(path);
+      g.strokeStyle = paint;
+      g.lineWidth = Math.max(1, line - 0.6);
+      g.stroke(path);
+    }
+  }
+
+  // The flat icon is hidden only once its painting is there.
+  function tile(layer) {
+    const svg = layer.parentElement.querySelector(".icon svg");
+    if (!svg) return undefined;
+    let canvas = null;
+    const draw = () => {
+      const box = svg.getBoundingClientRect(), from = layer.getBoundingClientRect();
+      if (!box.width) return;
+      const next = place(picture(box.width, box.height, (b) => paintIcon(b, svg), 61), `left:${box.left - from.left}px;top:${box.top - from.top}px`);
+      canvas?.remove();
+      canvas = next;
+      layer.append(canvas);
+      svg.style.visibility = "hidden";
+    };
+    const watcher = new ResizeObserver(draw);
+    watcher.observe(layer.parentElement);
+    draw();
+    return () => { watcher.disconnect(); svg.style.visibility = ""; };
+  }
+
+  window.hubArt = { backdrop, header, wait, empty, done, tile };
 })();

@@ -6,26 +6,26 @@
 
 [data-theme="hearthside-apothecary"] {
   color-scheme: light; /* the browser draws its own controls light too */
-  --bg: #f4e4c4;
-  --bg2: #efdcb6;
-  --surface: #fcf3df;
-  --surface-hover: #f3e2bc;
-  --text: #3b2a1e;
-  --muted: #634c38;
+  --bg: #f9f1e8;
+  --bg2: #f2e7dc;
+  --surface: #fffaf3;
+  --surface-hover: #f3e8dc;
+  --text: #3b2440;
+  --muted: #5f4862;
   --faint: #8a6a47; /* controls that should recede: a delete x, a drag handle */
   --border: #8a6a47;
   --accent: #8f481f;
-  --accent-2: #4f6b45;
+  --accent-2: #2f6b66;
   --on-accent: #fff8e8;
   --danger: #952a2a;
   --success: #47623e;
   --scrim: rgb(59 42 30 / 0.6);
-  --panel-bg-top: #fdf6e6;
-  --panel-bg-bottom: #f8ebcf;
+  --panel-bg-top: #fffcf8;
+  --panel-bg-bottom: #fbf4ec;
   --panel-border: #a07a52;
-  --surface-2: #f6e7c8;
-  --text-soft: #4d3a2c;
-  --shadow-panel: 0 10px 28px color-mix(in srgb, #3b2a1e 32%, transparent);
+  --surface-2: #f6ede2;
+  --text-soft: #4e3752;
+  --shadow-panel: 0 10px 28px color-mix(in srgb, #3b2440 32%, transparent);
   --radius: 18px;
   /* Look and feel. The two scales multiply every text size and every gap, padding and margin. */
   --text-scale: 1;
@@ -77,23 +77,23 @@
 /* backdrop: limewashed plaster. */
 [data-theme="hearthside-apothecary"] body { background-image: var(--ap-plaster); background-size: var(--ap-plaster-size); min-height: 100vh; }
 
-/* header: a wooden beam. Herbs hang below it, and Wick stands on it (art.js). */
+/* header: a walnut beam with a brass edge. Herbs hang below it, and Wick stands on it (art.js). */
 [data-theme="hearthside-apothecary"] .bar { position: relative; isolation: isolate; padding: calc(8px * var(--space-scale)) calc(10px * var(--space-scale)) 58px; margin-bottom: calc(6px * var(--space-scale)); }
-[data-theme="hearthside-apothecary"] .bar::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 60px; border: 1px solid #5a3a1c; border-radius: 22px 19px 23px 18px; background: #c08c56 var(--ap-wood) center / var(--ap-wood-size); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff1d0 60%, transparent), inset 0 -4px 0 color-mix(in srgb, #3d2010 30%, transparent), 0 5px 9px var(--lift); }
-[data-theme="hearthside-apothecary"] .bar h1 { color: #241408; text-shadow: 0 1px 0 color-mix(in srgb, #ffe8bc 75%, transparent); }
+[data-theme="hearthside-apothecary"] .bar::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 60px; border: 2px solid #b8924a; border-radius: 22px 19px 23px 18px; background: #b57c58 var(--ap-wood) center / var(--ap-wood-size); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff1d0 60%, transparent), inset 0 -4px 0 color-mix(in srgb, #3d2010 30%, transparent), 0 5px 9px var(--lift); }
+[data-theme="hearthside-apothecary"] .bar h1 { color: #221022; text-shadow: 0 1px 0 color-mix(in srgb, #ffe8bc 75%, transparent); }
 [data-theme="hearthside-apothecary"] .bar .btn, [data-theme="hearthside-apothecary"] .bar button { background: var(--surface) var(--ap-paper); color: var(--text); border-color: #6f4a2c; box-shadow: inset 0 0 0 3px var(--rim), 0 2px 0 #7a5030; }
 
 /* panel: handmade paper with a tied corner. */
 [data-theme="hearthside-apothecary"] .panel, [data-theme="hearthside-apothecary"] .card { background-color: var(--panel-bg-top); background-image: var(--ap-paper); background-size: var(--ap-paper-size); border: 1px solid var(--panel-border); border-radius: 22px 18px 23px 19px; box-shadow: inset 0 0 0 4px var(--rim), 0 5px 10px var(--lift); }
 [data-theme="hearthside-apothecary"] .panel, [data-theme="hearthside-apothecary"] .card { position: relative; }
-[data-theme="hearthside-apothecary"] .panel::before, [data-theme="hearthside-apothecary"] .card::before { content: ""; position: absolute; left: -8px; top: -10px; width: 34px; height: 29px; background: var(--ap-bow) center / contain no-repeat; transform: rotate(-22deg); pointer-events: none; }
-[data-theme="hearthside-apothecary"] .panel::before { left: 0; top: 0; width: 26px; height: 22px; }
+[data-theme="hearthside-apothecary"] .panel::before, [data-theme="hearthside-apothecary"] .card::before { content: ""; position: absolute; left: -8px; top: -10px; width: 38px; height: 32px; background: var(--ap-bow) center / contain no-repeat; transform: rotate(-12deg); pointer-events: none; }
+[data-theme="hearthside-apothecary"] .panel::before { left: 0; top: 0; width: 30px; height: 25px; }
 
 /* divider: a specimen label with a sprig tucked into it. */
-[data-theme="hearthside-apothecary"] .sec-title { width: fit-content; padding: 4px 38px 4px 12px; background: var(--ap-sprig) right 5px center / 28px 17px no-repeat, var(--surface) var(--ap-paper); border: 1px solid #a07a52; border-radius: 4px 10px 10px 4px; box-shadow: inset 3px 0 0 #b9925c, 0 2px 4px var(--lift); font-style: italic; }
+[data-theme="hearthside-apothecary"] .sec-title { width: fit-content; padding: 4px 38px 4px 12px; background: var(--ap-sprig) right 5px center / 28px 17px no-repeat, var(--surface) var(--ap-paper); border: 1px solid #a07a52; border-radius: 4px 10px 10px 4px; box-shadow: inset 3px 0 0 #9c5a8e, 0 2px 4px var(--lift); font-style: italic; }
 [data-theme="hearthside-apothecary"]:lang(zh) .sec-title { font-style: normal; } /* Chinese has no italic: it would be a faked slant */
 [data-theme="hearthside-apothecary"] .section-label::before { content: ""; flex: none; width: 28px; height: 17px; background: var(--ap-sprig) center / contain no-repeat; }
-[data-theme="hearthside-apothecary"] .section-label::after { border-top: 2px dashed #a9855a; }
+[data-theme="hearthside-apothecary"] .section-label::after { border-top: 2px solid #b8924a; }
 
 /* empty: room for Bristle. */
 [data-theme="hearthside-apothecary"] .empty { text-align: center; }
@@ -106,7 +106,7 @@
 /* tile: a little shelf, perfectly still. */
 [data-theme="hearthside-apothecary"] .tile { background: var(--surface) var(--ap-paper); box-shadow: inset 0 0 0 4px var(--rim), 0 4px 8px var(--lift); }
 [data-theme="hearthside-apothecary"] .tile .icon { display: flex; flex-direction: column; align-items: center; }
-[data-theme="hearthside-apothecary"] .tile .icon::after { content: ""; width: 58px; height: 8px; border: 1px solid #5a3a1c; border-radius: 4px; background: #c08c56 var(--ap-wood) center / 180px 32px; box-shadow: 0 3px 4px var(--lift); }
+[data-theme="hearthside-apothecary"] .tile .icon::after { content: ""; width: 58px; height: 8px; border: 1px solid #4e2350; border-radius: 4px; background: #b57c58 var(--ap-wood) center / 180px 32px; box-shadow: 0 3px 4px var(--lift); }
 
 /* Rows, in every app that has them, are slips of paper. */
 [data-theme="hearthside-apothecary"][data-app="exercise"] .ex-row,
@@ -119,7 +119,7 @@
 
 /* Wooden planks: under a day of expenses and under a group of logged sets. */
 [data-theme="hearthside-apothecary"][data-app="exercise"] .log-group::after,
-[data-theme="hearthside-apothecary"][data-app="expenses"] .day::after { content: ""; position: absolute; left: -5px; right: -5px; bottom: 0; height: 11px; border: 1px solid #5a3a1c; border-radius: 6px; background: #c08c56 var(--ap-wood) center / var(--ap-wood-size); box-shadow: inset 0 -3px 0 color-mix(in srgb, #3d2010 30%, transparent), 0 4px 6px var(--lift); }
+[data-theme="hearthside-apothecary"][data-app="expenses"] .day::after { content: ""; position: absolute; left: -5px; right: -5px; bottom: 0; height: 11px; border: 1px solid #4e2350; border-radius: 6px; background: #b57c58 var(--ap-wood) center / var(--ap-wood-size); box-shadow: inset 0 -3px 0 color-mix(in srgb, #3d2010 30%, transparent), 0 4px 6px var(--lift); }
 [data-theme="hearthside-apothecary"][data-app="exercise"] .log-group::after { bottom: 4px; }
 [data-theme="hearthside-apothecary"][data-app="expenses"] .day::after { height: 14px; }
 
@@ -133,3 +133,7 @@
 [data-theme="hearthside-apothecary"] input:not([type="checkbox"]):not([type="radio"]), [data-theme="hearthside-apothecary"] select, [data-theme="hearthside-apothecary"] textarea { background-color: var(--surface); background-image: var(--ap-paper); box-shadow: inset 0 2px 4px color-mix(in srgb, #5a3a1c 14%, transparent); }
 [data-theme="hearthside-apothecary"] form.stack button[type="submit"], [data-theme="hearthside-apothecary"] button.primary, [data-theme="hearthside-apothecary"] .add-btn { box-shadow: inset 0 1px 0 color-mix(in srgb, #ffe8bc 45%, transparent), 0 3px 0 #5c2c10; }
 [data-theme="hearthside-apothecary"] a:not([class]) { color: var(--accent); }
+
+/* One ink and one hand-cut corner for fields and main buttons. */
+[data-theme="hearthside-apothecary"] { --ap-ink: #3b2440; --ap-gilt: #b8924a; --ap-hand-radius: 17px 14px 18px 13px; }
+[data-theme="hearthside-apothecary"] input:not([type="checkbox"]):not([type="radio"]), [data-theme="hearthside-apothecary"] select, [data-theme="hearthside-apothecary"] textarea, [data-theme="hearthside-apothecary"] form.stack button[type="submit"], [data-theme="hearthside-apothecary"] button.primary { border-radius: var(--ap-hand-radius); }
