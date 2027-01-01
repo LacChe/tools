@@ -20,3 +20,19 @@
   --expenses-dim-opacity: 0.35;
   --expenses-neg-opacity: 0.45;
 }
+/* The shared box edge clears side colors; an expense row keeps its category stripe. */
+[data-theme="attentive-dark"][data-app="expenses"] .row { border-right-color: var(--cat, var(--panel-border)); }
+
+/* Eclipse donut: black disk, a thin rim per type and its dust. The wide slice stays, unseen, as the tap target. */
+[data-theme="attentive-dark"][data-app="expenses"] .donut-track { stroke-width: 0; fill: #000000; }
+[data-theme="attentive-dark"][data-app="expenses"] .donut-slice { stroke-opacity: 0; pointer-events: stroke; }
+[data-theme="attentive-dark"][data-app="expenses"] .donut-glow { display: inline; fill: currentColor; pointer-events: none; }
+[data-theme="attentive-dark"][data-app="expenses"] .donut-glow path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+[data-theme="attentive-dark"][data-app="expenses"] .donut-glow.neg { opacity: var(--expenses-neg-opacity); }
+[data-theme="attentive-dark"][data-app="expenses"] .donut-glow.dim { opacity: var(--expenses-dim-opacity); }
+
+/* Spectral lines: each bar is a thin line of its color, ending in a star. */
+[data-theme="attentive-dark"][data-app="expenses"] .day-seg { background: linear-gradient(var(--cat), var(--cat)) center / 100% 1.5px no-repeat; }
+[data-theme="attentive-dark"][data-app="expenses"] .tbar { position: relative; overflow: visible; }
+[data-theme="attentive-dark"][data-app="expenses"] .tseg { background: linear-gradient(var(--cat), var(--cat)) center / 1.5px 100% no-repeat; }
+[data-theme="attentive-dark"][data-app="expenses"] .tbar::after { content: ""; position: absolute; top: -3px; left: calc(50% - 3px); width: 6px; height: 6px; background: radial-gradient(circle, #ffffff 1px, #ffffff55 2px, transparent 3px); }

@@ -14,10 +14,10 @@
   --icon-2: #e5b567;
 }
 [data-theme="attentive-dark"][data-app="cycle"] {
-  --icon-1: #5b82d6;
-  --icon-2: #46b3b4;
-  --icon-3: #62bc7e;
-  --icon-4: #ee6c85;
+  --icon-1: #ff9d4d;
+  --icon-2: #ffd35c;
+  --icon-3: #9cc6ff;
+  --icon-4: #ee6a5f;
 }
 [data-theme="attentive-dark"][data-app="nutrition"] {
   --icon-1: #e8925a;

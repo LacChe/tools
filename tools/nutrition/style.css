@@ -126,3 +126,4 @@ div.stack { display: flex; flex-direction: column; gap: calc(12px * var(--space-
 .cal-day.cal-partial { background: none; border: var(--border-width-strong) dashed var(--accent); color: var(--text); }
 .cal-day.cal-empty { background: none; border: var(--border-width) solid var(--border); color: var(--muted); }
 .cal-day:disabled { opacity: var(--nutrition-disabled-opacity); }
+.star-mark { display: none; } /* a theme may show it */

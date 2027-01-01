@@ -65,7 +65,7 @@ const pctText = (p) => (p >= 10 ? `${Math.round(p)}%` : `${Math.round(p * 10) / 
 
 const paintSelection = () => {
   if (!view) return;
-  for (const el of document.querySelectorAll("#donut .donut-slice")) {
+  for (const el of document.querySelectorAll("#donut [data-slug]")) {
     el.classList.toggle("dim", Boolean(selected) && el.dataset.slug !== selected);
   }
   // List: only the selected type stays, with that type's individual entries under it.
@@ -111,6 +111,34 @@ const drawDetail = (slug) => {
 };
 const select = (slug) => { selected = selected === slug ? null : slug; paintSelection(); };
 
+// A thin rim with dust drifting outward along one slice. Only a theme that wants it shows it.
+const glow = (slug, negative, start, len) => {
+  const g = document.createElementNS(SVG, "g");
+  g.setAttribute("class", negative ? "donut-glow neg" : "donut-glow");
+  g.dataset.slug = slug;
+  g.style.color = catColor(slug);
+  const at = (r, along) => {
+    const a = along / R - Math.PI / 2;
+    return [(60 + r * Math.cos(a)).toFixed(2), (60 + r * Math.sin(a)).toFixed(2)];
+  };
+  const rim = document.createElementNS(SVG, "path");
+  const full = Math.min(len, C - 0.01);
+  rim.setAttribute("d", `M${at(R, start)} A${R} ${R} 0 ${full > C / 2 ? 1 : 0} 1 ${at(R, start + full)}`);
+  g.append(rim);
+  const noise = (x) => Math.abs(Math.sin(x) * 43758.5453) % 1; // repeatable, without a visible pattern
+  for (let i = 0, n = Math.ceil(len * 3); i < n; i += 1) {
+    const spread = noise(start + i * 12.9898) ** 2; // repeatable scatter, densest at the rim
+    const [cx, cy] = at(R + 0.8 + spread * 9, start + noise(start + i * 78.233) * len);
+    const dot = document.createElementNS(SVG, "circle");
+    dot.setAttribute("cx", cx);
+    dot.setAttribute("cy", cy);
+    dot.setAttribute("r", "0.45");
+    dot.setAttribute("opacity", (1 - spread * 0.8).toFixed(2));
+    g.append(dot);
+  }
+  return g;
+};
+
 const drawDonut = (slices, absSum) => {
   const svg = $("donut");
   svg.replaceChildren();
@@ -140,7 +168,7 @@ const drawDonut = (slices, absSum) => {
     c.style.stroke = catColor(slug);
     c.dataset.slug = slug;
     c.addEventListener("click", () => select(slug));
-    svg.append(c);
+    svg.append(c, glow(slug, v < 0, acc, Math.max(len - gap, 0.01)));
     acc += len;
   }
 };

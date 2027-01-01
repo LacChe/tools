@@ -106,3 +106,4 @@ form.stack .icon-btn, .icon-btn { flex: none; width: var(--control-height-sm); m
 
 /* Page-level status line (loading / load error) */
 #status .neutral-btn { width: auto; display: inline-block; padding: 0 calc(14px * var(--space-scale)); }
+.star-mark { display: none; } /* a theme may show it */
