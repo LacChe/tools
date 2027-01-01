@@ -2,11 +2,18 @@
 // stretch after a save, and one hub icon shimmering now and then.
 // It reads nothing recorded. The one thing it looks for is whether a loading line is showing.
 (() => {
-  const BREATH_MS = 7000, SURGE_MS = 2000, SHIMMER_MS = 1200;
+  const BREATH_MS = 7000, SURGE_MS = 2000, SHIMMER_MS = 1200, ENTRY_MS = 1600;
   const DOTS = 4000, FLOW = 1, SHIMMER = 1, GLARE = 10, SURGE = 0.1;
   const LOADING = /^(Loading…|加载中…)/;
 
   const rules = {
+    ENTRY_MS,
+    // The band that crosses every tile each time the hub is shown.
+    entry: [
+      { opacity: 0, backgroundPosition: "150% 0", easing: "ease-in-out" },
+      { opacity: 1, offset: 0.5, easing: "ease-in-out" },
+      { opacity: 0, backgroundPosition: "-50% 0" },
+    ],
     breath: (ms) => 0.775 - 0.225 * Math.cos((ms / BREATH_MS) * 2 * Math.PI),
     surge: (ms) => (ms <= 0 || ms >= SURGE_MS ? 0 : Math.min(1, ms / 150) * (1 - ms / SURGE_MS) ** 1.5),
     // Brightness of the stretched copies behind each dot. All zero at rest, so a surge starts and ends seamlessly.
@@ -137,6 +144,10 @@
     backdrop,
     tile(layer, { still }) {
       if (still) return undefined;
+      // On purpose every time a tile is drawn: the hub opened, or returned to. Placed against the view ("fixed"),
+      // each tile shows its own slice of one band, so the slices line up.
+      layer.style.backgroundAttachment = "fixed";
+      layer.animate(rules.entry, ENTRY_MS).onfinish = () => { layer.style.backgroundAttachment = ""; };
       tiles.push(layer);
       if (!timer) shimmer();
       return () => tiles.splice(tiles.indexOf(layer), 1);

@@ -17,6 +17,7 @@
   --cat-other: #9aa0ad;
   --expenses-stripe-width: 4px;
   --expenses-donut-width: 16;
+  --expenses-glow-dots: 3; /* dust around the donut; 0 draws none */
   --expenses-dim-opacity: 0.35;
   --expenses-neg-opacity: 0.45;
 }
@@ -26,7 +27,7 @@
 /* Eclipse donut: black disk, a thin rim per type and its dust. The wide slice stays, unseen, as the tap target. */
 [data-theme="attentive-dark"][data-app="expenses"] .donut-track { stroke-width: 0; fill: #000000; }
 [data-theme="attentive-dark"][data-app="expenses"] .donut-slice { stroke-opacity: 0; pointer-events: stroke; }
-[data-theme="attentive-dark"][data-app="expenses"] .donut-glow { display: inline; fill: currentColor; pointer-events: none; }
+[data-theme="attentive-dark"][data-app="expenses"] .donut-glow { fill: currentColor; pointer-events: none; }
 [data-theme="attentive-dark"][data-app="expenses"] .donut-glow path { fill: none; stroke: currentColor; stroke-width: 1.2; }
 [data-theme="attentive-dark"][data-app="expenses"] .donut-glow.neg { opacity: var(--expenses-neg-opacity); }
 [data-theme="attentive-dark"][data-app="expenses"] .donut-glow.dim { opacity: var(--expenses-dim-opacity); }

@@ -111,8 +111,9 @@ const drawDetail = (slug) => {
 };
 const select = (slug) => { selected = selected === slug ? null : slug; paintSelection(); };
 
-// A thin rim with dust drifting outward along one slice. Only a theme that wants it shows it.
-const glow = (slug, negative, start, len) => {
+// A thin rim with dust drifting outward along one slice, for a theme that sets --expenses-glow-dots (dots per unit of
+// slice length) above 0.
+const glow = (slug, negative, start, len, dots) => {
   const g = document.createElementNS(SVG, "g");
   g.setAttribute("class", negative ? "donut-glow neg" : "donut-glow");
   g.dataset.slug = slug;
@@ -126,7 +127,7 @@ const glow = (slug, negative, start, len) => {
   rim.setAttribute("d", `M${at(R, start)} A${R} ${R} 0 ${full > C / 2 ? 1 : 0} 1 ${at(R, start + full)}`);
   g.append(rim);
   const noise = (x) => Math.abs(Math.sin(x) * 43758.5453) % 1; // repeatable, without a visible pattern
-  for (let i = 0, n = Math.ceil(len * 3); i < n; i += 1) {
+  for (let i = 0, n = Math.ceil(len * dots); i < n; i += 1) {
     const spread = noise(start + i * 12.9898) ** 2; // repeatable scatter, densest at the rim
     const [cx, cy] = at(R + 0.8 + spread * 9, start + noise(start + i * 78.233) * len);
     const dot = document.createElementNS(SVG, "circle");
@@ -153,6 +154,7 @@ const drawDonut = (slices, absSum) => {
   // Gap between slices: exactly 1 screen pixel (viewBox is 120 units wide).
   const px = 120 / (svg.getBoundingClientRect().width || 120);
   const gap = slices.length > 1 ? px : 0;
+  const dots = parseFloat(getComputedStyle(svg).getPropertyValue("--expenses-glow-dots")) || 0;
   let acc = 0;
   for (const [slug, v] of slices) {
     const len = (Math.abs(v) / absSum) * C;
@@ -168,7 +170,8 @@ const drawDonut = (slices, absSum) => {
     c.style.stroke = catColor(slug);
     c.dataset.slug = slug;
     c.addEventListener("click", () => select(slug));
-    svg.append(c, glow(slug, v < 0, acc, Math.max(len - gap, 0.01)));
+    svg.append(c);
+    if (dots > 0) svg.append(glow(slug, v < 0, acc, Math.max(len - gap, 0.01), dots));
     acc += len;
   }
 };
