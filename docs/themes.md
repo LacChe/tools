@@ -23,7 +23,7 @@ settings and saved per device. `default` is the look the apps started with.
 | `icons.css` | `--icon-1` to `--icon-4` for each app: what paints its hub icon |
 | `art.js` | Drawn art, `window.hubArt = { slot: (layer, { still }) => cleanup }` |
 | `words.js` | Reworded flavor strings, `window.hubWords = { en: { "*": {}, todo: {} }, zh: {} }` |
-| `fonts/*.woff2` | Optional |
+| `fonts/*.woff2` | Optional. Latin subsets, `font-display: swap`, licence in `docs/font-licenses/`. A saved font is never re-fetched, so a changed one needs a new file name |
 
 - An app's file wins over `shared.css`. Apps that set their own page colors (Wachter, Exercise, To-do) need them
   changed there too.

@@ -1,4 +1,9 @@
 /* Theme attentive-dark: values every app shares. The names are what apps and base.css read. */
+/* Type: Futura where the device has it, else Jost, its open cousin, carried with the theme (latin only; Chinese uses the
+   system's). Bold asks for the 400 file, so nothing is faked. A changed font needs a new file name (sw-rules.js). */
+@font-face { font-family: "Jost"; font-weight: 300; font-display: swap; src: url("fonts/jost-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 400 700; font-display: swap; src: url("fonts/jost-latin-400-normal.woff2") format("woff2"); }
+
 [data-theme="attentive-dark"] {
   color-scheme: dark; /* the browser draws its own controls dark too */
   --bg: #000000;
@@ -52,15 +57,15 @@
   --leading-reading: 1.75;
   --font: system-ui, -apple-system, Roboto, 'PingFang SC', sans-serif;
   /* Type roles. --font is body and label text, --font-mono is code. */
-  --font-title: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  --font-title: Futura, 'Jost', 'PingFang SC', sans-serif;
   --font-heading: var(--font-title);
   --font-number: var(--font);
   --title-scale: 1;
-  --title-weight: var(--weight-normal);
-  --title-tracking: 0.03em;
+  --title-weight: 300;
+  --title-tracking: 0.08em;
   --heading-scale: 1;
   --heading-weight: var(--weight-normal);
-  --heading-tracking: 0.08em;
+  --heading-tracking: 0.12em;
   --number-scale: 1;
   --number-weight: var(--weight-strong);
   --number-variant: normal;

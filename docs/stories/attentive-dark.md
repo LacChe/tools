@@ -13,6 +13,11 @@ and no words. It only breathes. The light is stark and bleak: pure black, hard w
 2. The instruments stay honest: text, numbers, charts and controls never move or change brightness.
 3. Nothing flashes. Reduce motion holds everything still.
 
+## Type
+
+Thin, geometric and wide-spaced: Futura where the device has it, else Jost. Titles light, headings regular. Body text
+and figures stay the system's.
+
 ## What moves
 
 | Where | What happens |

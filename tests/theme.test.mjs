@@ -152,3 +152,24 @@ test("TH8 a new app without a file in every theme is named", () => {
   const found = checkTheme({ id: "sample", files, base, apps: [...apps, "garden"] }).map((p) => p.message).join("\n");
   assert.match(found, /apps\/garden\.css/);
 });
+
+test("FO1 a theme's fonts are its own files, saved with it, and text shows while they load", () => {
+  for (const id of ["attentive-dark", "hearthside-apothecary"]) {
+    const saved = listThemes().find((t) => t.id === id).files;
+    const faces = readTheme(id)["shared.css"].match(/@font-face\s*\{[^}]*\}/g) ?? [];
+    assert.ok(faces.length, `${id} has fonts`);
+    for (const face of faces) {
+      const path = face.match(/url\("?(fonts\/[^")]+\.woff2)"?\)/)?.[1];
+      assert.ok(saved.includes(path), `${id}: ${path} is saved for offline use`);
+      assert.match(face, /font-display:\s*swap/);
+    }
+  }
+});
+
+test("FO2 a saved font is used without asking the server", async () => {
+  const key = `${ROOT}themes/sample/fonts/a.woff2`;
+  let asked = 0;
+  const load = async () => { asked++; throw new TypeError("offline"); };
+  assert.equal(await networkFirst(key, {}, { load, match: async () => "saved", put: async () => {} }), "saved");
+  assert.equal(asked, 0);
+});

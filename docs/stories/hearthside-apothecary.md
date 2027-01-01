@@ -59,8 +59,8 @@ the bottom, and a wax seal after the cork.
 | Second accent | Sage | `#4f6b45` |
 | Third | Berry | `#8e3b5e` |
 
-Soft rounded corners, slightly hand-made edges, small warm shadows. A storybook serif for titles, plain readable text
-elsewhere. Drawings have simple shapes and a warm brown outline, readable at phone size.
+Soft rounded corners, slightly hand-made edges, small warm shadows. A storybook serif (Fraunces) for titles and headings, plain
+readable text elsewhere. Drawings have simple shapes and a warm brown outline, readable at phone size.
 
 Data colors stay distinct. Alchemy can inspire them: the seven classical metals for the cycle's seven day colors, the
 four elements for the four macros. Meaning and contrast come before the theme.
