@@ -115,6 +115,8 @@ The home screen icon and the Android widget keep the default look.
 
 ## Brief for the theme designer
 
+Read [design-bar.md](design-bar.md) first: the quality and depth expected in every area and situation.
+
 **Your job.** Give a small set of personal tools a character. A theme is a story, not a color scheme. Someone should
 sense who it is from an empty list or the moment after a save.
 
